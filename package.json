@@ -2,6 +2,7 @@
   "name": "ephemeral-frontends",
   "private": true,
   "type": "module",
-  "scripts": { "setup": "npm install && npm --prefix kit install" },
+  "scripts": { "setup": "npm install && npm --prefix kit install && npm run skills",
+    "skills": "git -C .ethskills pull -q --ff-only 2>/dev/null || git clone -q --depth 1 https://github.com/austintgriffith/ethskills .ethskills" },
   "dependencies": { "playwright-core": "1.56.1", "viem": "^2.57.13" }
 }

@@ -25,9 +25,10 @@ tool, or training.
 | (nothing) | only the rules and the task. It must know the Safe Apps SDK, the addresses and the ABIs itself. |
 | `kit` | `KIT.md`: how to use the kit, with one whole example app |
 | `facts` | `tasks/<name>/facts.md`: this app's addresses, functions and traps, checked on chain |
-| `skills` | [ethskills](https://ethskills.com): frontend-ux, building-blocks, addresses (`~/clawd/ethskills`) |
+| `skills` | [ethskills](https://ethskills.com): frontend-ux, frontend-playbook, building-blocks, addresses, wallets. A fresh copy in `.ethskills` (`npm run skills`). |
 
-Run each task at each level. The level where Qwen starts passing is what it needs.
+`./all.sh` runs six levels: `kit,facts,skills`, `kit,facts`, `kit,skills`, `kit`, `skills`, nothing. With and without
+ethskills side by side shows what it adds, and whether it can stand in for our hand-written facts.
 
 ## Tasks
 

@@ -23,12 +23,15 @@ const level = withs.join("+") || "bare";
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8").trim();
 
 // What each --with adds to the prompt.
-const SKILLS_DIR = process.env.ETHSKILLS || path.join(process.env.HOME, "clawd/ethskills");
+// ethskills: our own fresh copy of the repo behind ethskills.com (npm run skills updates it)
+const SKILLS_DIR = process.env.ETHSKILLS || path.join(ROOT, ".ethskills");
+const SKILLS = ["frontend-ux", "frontend-playbook", "building-blocks", "addresses", "wallets"];
 const context = {
   kit: () => read("KIT.md"),
   facts: () => (fs.existsSync(path.join(ROOT, "tasks", task, "facts.md")) ? "# Facts for this app (checked on chain)\n\n" + read(`tasks/${task}/facts.md`) : ""),
-  skills: () => ["frontend-ux", "building-blocks", "addresses"].map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
+  skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
+if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
 for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills)`);
 const system = read("CONTRACT.md");
 const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + read(`tasks/${task}/task.md`)].join("\n\n---\n\n");
