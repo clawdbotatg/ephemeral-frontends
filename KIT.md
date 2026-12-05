@@ -60,7 +60,7 @@ Never write a bare `<button>` or `<input>`. Use these:
 | `<Result msg={msg} />` | `msg` is `{ ok: true, text? }` (shows "✓ Executed") or `{ ok: false, text }` (red error) or `null`. |
 | `<Net chainId={chainId} />` | a network's logo and name. |
 | `<Only app="My app" nets={[8453]} />` | "My app works on Base." when the wallet is on another network. |
-| `<Progress startedAt={t0} ms={3000} label="Loading" />` | a progress bar for any wait over a few seconds. |
+| `<Progress startedAt={t0} ms={3000} label="Loading" />` | a progress bar for any wait over a few seconds. Add `exact` when the end is known: it counts down. |
 
 Numbers: `fmtUsdc(bigint)` → "1,234.56" (USDC, 6 decimals, 2 shown) and `fmtUsd(number)` → "$1.2M", both from `./ui`.
 For anything a test reads, prefer viem's `formatUnits`.

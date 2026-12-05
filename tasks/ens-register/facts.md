@@ -31,7 +31,10 @@ const universalAbi = parseAbi(["function reverse(bytes lookupAddress, uint256 co
 ```
 
 `label` is the name without ".eth". `duration` = `365n * 24n * 60n * 60n`. Price = `base + premium`, in USDC.
-Primary name now: `universal.reverse(wallet, 60n)` → `primary` (it reverts when there is none).
+Primary name now: `universal.reverse(wallet, 60n)` → `primary` (`""` when there is none; treat a revert the same).
+
+`getRegisterPrice` reverts for a taken name: read it only after `isAvailable` is true. Say "available" or "taken",
+never "not available". Names are 3 characters or more.
 
 Start (one call):
 1. Make a random 32-byte `secret` and a random `salt` (uint256). Keep both (and the label) until Finish.
@@ -39,7 +42,9 @@ Start (one call):
 3. `commitment = registrar.makeCommitment(label, wallet, secret, zeroAddress, resolver, duration, zeroHash)`.
 4. Send `registrar.commit(commitment)`.
 
-Wait `MIN_COMMITMENT_AGE()` seconds (60) after that lands.
+Wait `MIN_COMMITMENT_AGE()` seconds (60) after that lands. Count from when the Start transaction landed, plus 3 s.
+Finishing too early reverts with a custom error. Keep `label`, `secret`, `salt` and `resolver` in `localStorage`
+between the two signatures. Show the wait with `<Progress startedAt ms exact label />`.
 
 Finish (one batch of four calls):
 1. `USDC.approve(registrar, price)`

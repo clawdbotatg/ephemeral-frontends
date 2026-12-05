@@ -15,6 +15,7 @@ export const setup = async ({ fork, safe }) => {
 };
 
 export async function steps(c) {
+  let price = 0n;
   await c.step('says "vitalik" is taken', async () => {
     await c.fill("name", "vitalik");
     await c.app.locator('[data-test="status"]').filter({ hasText: /taken/i }).waitFor({ timeout: 15000 });
@@ -25,6 +26,7 @@ export async function steps(c) {
   });
   await c.step("shows one year's price from the chain", async () => {
     const [base, premium] = await c.fork.read(REGISTRAR, abi, "getRegisterPrice", [label, 31536000n, USDC]);
+    price = base + premium;
     const p = Number(base + premium) / 1e6;
     await c.shows("price", p, p * 0.02);
   });
@@ -32,7 +34,9 @@ export async function steps(c) {
   await c.step("Finish registers it after the wait (second signature)", async () => {
     await c.app.locator('[data-test="finish"]:not([disabled])').waitFor({ timeout: 120000 });
     await c.tx(() => c.click("finish"), "waiting for finish to turn on and pressing it");
-    c.ok((await c.fork.read(REGISTRAR, abi, "isAvailable", [label])) === false, "the name is still unregistered on chain");
+    c.ok((await c.fork.read(REGISTRAR, abi, "isAvailable", [label])) === false, "after Finish the name is still available on chain: it was not registered");
+    c.ok((await c.fork.allowance(USDC, c.safe, REGISTRAR)) === 0n, "USDC is still approved to the registrar after Finish: approve the exact price");
+    c.near(500_000_000n - (await c.fork.erc20(USDC, c.safe)), price, price / 50n, "USDC spent (one year's price, 6 decimals)");
   });
   await c.step("the name is the wallet's primary name on chain", async () => {
     const r = await c.fork.read(UNIVERSAL, abi, "reverse", [c.safe, 60n]).catch(() => [""]);
