@@ -1,0 +1,305 @@
+// The test wallet: builds one App.tsx on the kit, frames it the way Instant Wallet does (the Safe Apps protocol),
+// and runs what it asks to sign on an anvil fork. Nothing here touches a real wallet.
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+import { createPublicClient, encodeAbiParameters, erc20Abi, http as viemHttp, keccak256, pad, parseEther, toHex } from "viem";
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const KIT = path.join(ROOT, "kit");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const freePort = () =>
+  new Promise(r => {
+    const s = http.createServer().listen(0, "127.0.0.1", () => {
+      const p = s.address().port;
+      s.close(() => r(p));
+    });
+  });
+
+export function env(name) {
+  if (process.env[name]) return process.env[name];
+  const f = path.join(ROOT, ".env");
+  const m = fs.existsSync(f) && fs.readFileSync(f, "utf8").match(new RegExp(`^${name}=(.*)$`, "m"));
+  if (!m) throw new Error(`${name} is not set (put it in .env)`);
+  return m[1].trim();
+}
+
+/** Put the kit and this App.tsx in a work folder, type-check, build. → { ok, errors, dist } */
+export function build(appSource, work) {
+  fs.rmSync(work, { recursive: true, force: true });
+  fs.mkdirSync(work, { recursive: true });
+  for (const f of ["src", "public", "index.html", "tsconfig.json", "vite.config.ts", "package.json"]) fs.cpSync(path.join(KIT, f), path.join(work, f), { recursive: true });
+  fs.symlinkSync(path.join(KIT, "node_modules"), path.join(work, "node_modules"));
+  fs.writeFileSync(path.join(work, "src/App.tsx"), appSource);
+  const bin = b => path.join(KIT, "node_modules/.bin", b);
+  const tsc = spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: work, encoding: "utf8" });
+  if (tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
+  const vite = spawnSync(bin("vite"), ["build", "--logLevel", "error"], { cwd: work, encoding: "utf8" });
+  if (vite.status !== 0) return { ok: false, stage: "build", errors: (vite.stdout + vite.stderr).trim().slice(0, 4000) };
+  return { ok: true, dist: path.join(work, "dist") };
+}
+
+// One short line per error: tsc's nested "not assignable" trails run to pages and bury the fix.
+function tscErrors(out) {
+  const lines = out.trim().split("\n");
+  const kept = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\S/.test(lines[i])) continue;
+    const last = lines.slice(i + 1).findIndex(l => /^\S/.test(l));
+    const tail = (last < 0 ? lines.slice(i + 1) : lines.slice(i + 1, i + 1 + last)).pop();
+    kept.push(lines[i].slice(0, 400) + (tail ? "\n    " + tail.trim().slice(0, 300) : ""));
+  }
+  return kept.slice(0, 20).join("\n") + (kept.length > 20 ? `\n(${kept.length - 20} more)` : "");
+}
+
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+function staticServer(dir) {
+  return http.createServer((req, res) => {
+    let f = path.join(dir, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dir, "index.html");
+    res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }).end(fs.readFileSync(f));
+  });
+}
+
+/** An anvil fork with free gas. → helpers to read it and to give the wallet coins. */
+export async function startFork(chainId) {
+  const net = { 1: "eth-mainnet", 8453: "base-mainnet" }[chainId];
+  if (!net) throw new Error(`no fork for network ${chainId}`);
+  const port = await freePort();
+  const rpc = `http://127.0.0.1:${port}`;
+  const proc = spawn("anvil", ["--fork-url", `https://${net}.g.alchemy.com/v2/${env("ALCHEMY_API_KEY")}`, "--port", String(port), "--base-fee", "0", "--gas-price", "0", "--auto-impersonate", "--silent"], { stdio: "ignore" });
+  const call = async (method, params = []) => {
+    const r = await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json());
+    if (r.error) throw new Error(r.error.message);
+    return r.result;
+  };
+  for (let i = 0; ; i++) {
+    try {
+      await call("eth_chainId");
+      break;
+    } catch (e) {
+      if (i > 100) throw new Error("anvil did not start");
+      await sleep(200);
+    }
+  }
+  const pub = createPublicClient({ transport: viemHttp(rpc) });
+  const f = {
+    rpc,
+    chainId,
+    call,
+    pub,
+    stop: () => proc.kill(),
+    eth: a => pub.getBalance({ address: a }),
+    erc20: (token, a) => pub.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [a] }),
+    allowance: (token, owner, spender) => pub.readContract({ address: token, abi: erc20Abi, functionName: "allowance", args: [owner, spender] }),
+    read: (address, abi, functionName, args = []) => pub.readContract({ address, abi, functionName, args }),
+    setEth: (a, eth) => call("anvil_setBalance", [a, toHex(parseEther(eth))]),
+    /** Set an ERC-20 balance by writing its storage (slot = where the token keeps balances; USDC: 9). */
+    deal: (token, a, amount, slot = 9) => call("anvil_setStorageAt", [token, keccak256(encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [a, BigInt(slot)])), pad(toHex(amount))]),
+  };
+  return f;
+}
+
+// The page that frames the app. It answers the Safe Apps SDK the way web/lib/safeapps.ts does in the wallet, and
+// "signs" by running each call from the wallet's address on the fork: all of them or none.
+const HOST = `<!doctype html><meta charset="utf-8"><title>test wallet</title>
+<style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe id="app"></iframe><script>
+const Q = new URLSearchParams(location.search), RPC = Q.get("rpc"), SAFE = Q.get("safe"), CHAIN = +Q.get("chain");
+window.__sent = []; window.__reject = false;
+const rpc = async (method, params = []) => {
+  const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json());
+  if (r.error) throw new Error(r.error.message);
+  return r.result;
+};
+const hex = /^0x[0-9a-fA-F]*$/;
+async function send(txs) {
+  const rec = { txs, ok: false, at: Date.now() };
+  window.__sent.push(rec);
+  try {
+    if (window.__reject) throw new Error("User rejected the transaction");
+    if (!Array.isArray(txs) || !txs.length) throw new Error("no transactions");
+    for (const t of txs) {
+      if (!/^0x[0-9a-fA-F]{40}$/.test(t.to || "")) throw new Error("bad 'to': " + t.to);
+      if (!hex.test(t.data || "")) throw new Error("bad 'data' (must be hex, 0x for none): " + t.data);
+      if (typeof t.value !== "string" || !/^\\d+$/.test(t.value)) throw new Error("bad 'value' (must be a decimal string of wei): " + String(t.value));
+    }
+    const snap = await rpc("evm_snapshot");
+    const hashes = [];
+    try {
+      for (const t of txs) {
+        const tx = { from: SAFE, to: t.to, data: t.data, value: "0x" + BigInt(t.value).toString(16) };
+        try { await rpc("eth_call", [tx, "latest"]); } catch (e) { throw new Error("call " + (hashes.length + 1) + " of " + txs.length + " reverts: " + e.message); }
+        // free gas, said out loud: anvil's defaults price it and an exact balance can't pay
+        const fee = { maxFeePerGas: "0x0", maxPriorityFeePerGas: "0x0" };
+        const gas = "0x" + ((BigInt(await rpc("eth_estimateGas", [{ ...tx, ...fee }])) * 13n) / 10n).toString(16);
+        const h = await rpc("eth_sendTransaction", [{ ...tx, ...fee, gas }]);
+        let r = null;
+        for (let i = 0; i < 50 && !r; i++) { r = await rpc("eth_getTransactionReceipt", [h]); if (!r) await new Promise(x => setTimeout(x, 100)); }
+        if (!r || r.status !== "0x1") throw new Error("call " + (hashes.length + 1) + " of " + txs.length + " reverted");
+        hashes.push(h);
+      }
+    } catch (e) { await rpc("evm_revert", [snap]); throw e; }
+    rec.ok = true; rec.hash = hashes[hashes.length - 1];
+    return { safeTxHash: rec.hash };
+  } catch (e) { rec.error = e.message; throw e; }
+}
+const handlers = {
+  getSafeInfo: () => ({ safeAddress: SAFE, chainId: CHAIN, threshold: 1, owners: [SAFE], isReadOnly: false, nonce: 0, implementation: SAFE, modules: [], fallbackHandler: null, guard: null, version: "1.4.1" }),
+  getChainInfo: () => ({ chainName: CHAIN === 1 ? "Ethereum" : "Base", chainId: String(CHAIN), shortName: CHAIN === 1 ? "eth" : "base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18, logoUri: "" }, blockExplorerUriTemplate: { address: "", txHash: "", api: "" } }),
+  getEnvironmentInfo: () => ({ origin: location.origin }),
+  getCurrentTheme: () => ({ darkMode: false }),
+  getSafeBalances: () => ({ fiatTotal: "0", items: [] }),
+  wallet_getPermissions: () => [],
+  wallet_requestPermissions: () => [],
+  requestAddressBook: () => [],
+  rpcCall: p => rpc(p.call, p.params),
+  getTxBySafeTxHash: p => ({ txStatus: "SUCCESS", txHash: p.safeTxHash, safeTxHash: p.safeTxHash }),
+  sendTransactions: p => send(p.txs),
+  signMessage: () => { throw new Error("signing messages is not supported in the test wallet"); },
+  signTypedMessage: () => { throw new Error("signing messages is not supported in the test wallet"); },
+};
+const frame = document.getElementById("app");
+addEventListener("message", async e => {
+  if (e.source !== frame.contentWindow) return;
+  const d = e.data;
+  if (!d || !d.method || d.id === undefined) return;
+  const reply = m => frame.contentWindow.postMessage({ id: d.id, version: "1.18.0", ...m }, "*");
+  try {
+    if (!handlers[d.method]) throw new Error("unknown method " + d.method);
+    reply({ success: true, data: await handlers[d.method](d.params || {}) });
+  } catch (err) { reply({ success: false, error: err.message }); }
+});
+frame.src = Q.get("app");
+</script>`;
+
+function findChrome() {
+  const dir = path.join(process.env.HOME, "Library/Caches/ms-playwright");
+  if (!fs.existsSync(dir)) return undefined;
+  for (const d of fs.readdirSync(dir).filter(d => d.startsWith("chromium_headless_shell-")).sort().reverse())
+    for (const sub of fs.readdirSync(path.join(dir, d))) {
+      const exe = ["headless_shell", "chrome-headless-shell"].map(n => path.join(dir, d, sub, n)).find(fs.existsSync);
+      if (exe) return exe;
+    }
+  return undefined; // playwright's own (npx playwright install chromium)
+}
+
+/** Serve the built app, open it framed in the test wallet. */
+export async function open({ dist, fork, safe }) {
+  const appSrv = staticServer(dist).listen(await freePort(), "127.0.0.1");
+  const hostSrv = http.createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end(HOST)).listen(await freePort(), "127.0.0.1");
+  const exe = process.env.CHROME || findChrome();
+  const browser = await chromium.launch({ executablePath: exe });
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  const errors = [];
+  const external = new Set();
+  page.on("pageerror", e => errors.push(String(e.message).slice(0, 300)));
+  page.on("console", m => m.type() === "error" && errors.push(m.text().slice(0, 300)));
+  page.on("request", r => {
+    const h = new URL(r.url()).hostname;
+    if (h !== "127.0.0.1" && h !== "localhost") external.add(h);
+  });
+  const q = new URLSearchParams({ rpc: fork.rpc, safe, chain: String(fork.chainId), app: `http://127.0.0.1:${appSrv.address().port}/` });
+  await page.goto(`http://127.0.0.1:${hostSrv.address().port}/?${q}`);
+  return {
+    page,
+    app: page.frameLocator("#app"),
+    errors,
+    external,
+    sent: () => page.evaluate(() => window.__sent),
+    close: async () => {
+      await browser.close();
+      appSrv.close();
+      hostSrv.close();
+    },
+  };
+}
+
+/** Run a task's check against one App.tsx. → { build, steps: [{ name, ok, why }], errors, external } */
+export async function grade(taskId, appSource, work) {
+  const b = build(appSource, work);
+  if (!b.ok) return { build: b, steps: [], passed: 0, total: 0 };
+  const task = await import(path.join(ROOT, "tasks", taskId, "check.mjs"));
+  const safe = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe";
+  const fork = await startFork(task.chain);
+  let w;
+  const steps = [];
+  try {
+    await fork.setEth(safe, "0");
+    await task.setup?.({ fork, safe });
+    w = await open({ dist: b.dist, fork, safe });
+    const T = 15000;
+    const $ = name => w.app.locator(`[data-test="${name}"]`).first();
+    const c = {
+      fork,
+      safe,
+      $,
+      app: w.app,
+      page: w.page,
+      // the name may sit on the input or on a wrapper around it
+      fill: (name, v) => w.app.locator(`input[data-test="${name}"], [data-test="${name}"] input`).first().fill(String(v), { timeout: T }),
+      /** A click that gives up fast: for buttons that should be off. */
+      poke: name => $(name).click({ timeout: 2000 }).catch(() => {}),
+      click: name => $(name).click({ timeout: T }),
+      text: name => $(name).innerText({ timeout: T }),
+      reject: on => w.page.evaluate(v => (window.__reject = v), on),
+      sent: w.sent,
+      /** Do something, then wait for the app to ask the wallet for one transaction. Returns it; throws if none came or it failed. */
+      async tx(act, what = "that") {
+        const before = (await w.sent()).length;
+        await act();
+        for (let t = 0; t < 60; t++) {
+          const s = await w.sent();
+          if (s.length > before && (s[before].ok || s[before].error)) {
+            if (!s[before].ok) throw new Error(`After ${what}, the app asked the wallet to sign, but it failed: ${s[before].error}`);
+            return s[before];
+          }
+          await sleep(500);
+        }
+        throw new Error(`After ${what}, the app never asked the wallet to sign anything (waited 30 s).`);
+      },
+      /** Do something that must NOT reach the wallet. */
+      async noTx(act, what = "that") {
+        const before = (await w.sent()).length;
+        await act();
+        await sleep(2500);
+        if ((await w.sent()).length > before) throw new Error(`After ${what}, the app asked the wallet to sign. It should have stopped the user first.`);
+      },
+      /** The element's text must come to show this number (the first number in it), within tol. Waits for the app to refresh. */
+      async shows(name, want, tol = 0.01, wait = 20000) {
+        let got = "(nothing)";
+        for (const end = Date.now() + wait; Date.now() < end; await sleep(500)) {
+          got = await $(name).innerText({ timeout: 1000 }).catch(() => "(not on the page)");
+          const m = got.replace(/,/g, "").match(/-?\d+(\.\d+)?/);
+          if (m && Math.abs(Number(m[0]) - want) <= tol) return;
+        }
+        throw new Error(`"${name}" should show ${want}. It shows: ${got.slice(0, 80)}`);
+      },
+      ok(cond, why) {
+        if (!cond) throw new Error(why);
+      },
+      near(got, want, tol, what) {
+        const d = got > want ? got - want : want - got;
+        if (d > tol) throw new Error(`${what}: expected ${want}, got ${got}`);
+      },
+      async step(name, fn) {
+        try {
+          await fn();
+          steps.push({ name, ok: true });
+        } catch (e) {
+          steps.push({ name, ok: false, why: String(e.message).split("\nCall log")[0].slice(0, 400) });
+        }
+      },
+    };
+    await task.steps(c);
+  } catch (e) {
+    steps.push({ name: "the check itself", ok: false, why: String(e.message).slice(0, 400) });
+  } finally {
+    const out = { build: b, steps, passed: steps.filter(s => s.ok).length, total: steps.length, errors: w ? [...new Set(w.errors)].slice(0, 10) : [], external: w ? [...w.external] : [] };
+    await w?.close();
+    fork.stop();
+    return out;
+  }
+}

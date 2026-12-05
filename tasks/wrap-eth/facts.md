@@ -1,0 +1,2 @@
+- WETH on Base: `0x4200000000000000000000000000000000000006` (18 decimals).
+- Wrap: `deposit()` payable, send the ETH as the call's value. Unwrap: `withdraw(uint256 wad)`.
