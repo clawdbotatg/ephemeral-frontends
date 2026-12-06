@@ -1,0 +1,311 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit",
+  "task": "earn-usdc",
+  "at": "20261205T233547",
+  "model": "qwen4",
+  "rounds": 7,
+  "fixes": 4,
+  "repairs": 2,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-earn-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "best rate first",
+        "ok": true
+      },
+      {
+        "name": "Aave's and Compound's rates match the chain",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into Compound, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in Compound)",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Compound",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "deposits 50 USDC into Aave",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 527,
+      "usage": {
+        "completion_tokens": 24000,
+        "prompt_tokens": 4018,
+        "total_tokens": 28018,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 81727,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 471,
+      "usage": {
+        "completion_tokens": 22689,
+        "prompt_tokens": 4052,
+        "total_tokens": 26741,
+        "prompt_tokens_details": {
+          "cached_tokens": 4014
+        }
+      },
+      "thinking": 56486,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(304,42): error TS18047: 'picked' is possibly 'null'."
+    },
+    {
+      "n": 3,
+      "seconds": 284,
+      "usage": {
+        "completion_tokens": 13837,
+        "prompt_tokens": 9765,
+        "total_tokens": 23602,
+        "prompt_tokens_details": {
+          "cached_tokens": 4048
+        }
+      },
+      "thinking": 24997,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(305,9): error TS2322: Type 'string | undefined' is not assignable to type '`0x${string}` | undefined'.\n    Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 4,
+      "seconds": 188,
+      "usage": {
+        "completion_tokens": 9404,
+        "prompt_tokens": 15522,
+        "total_tokens": 24926,
+        "prompt_tokens_details": {
+          "cached_tokens": 9761
+        }
+      },
+      "thinking": 10162,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 30000ms exceeded."
+          },
+          {
+            "name": "best rate first",
+            "ok": false,
+            "why": "rows are not ordered by rate, highest first: "
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": false,
+            "why": "Cannot read properties of undefined (reading 'rate')"
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 30000ms exceeded."
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: (not on the page)"
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": false,
+            "why": "locator.fill: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 30000ms exceeded."
+          }
+        ],
+        "passed": 0,
+        "total": 8,
+        "errors": [
+          "Minified React error #185; visit https://react.dev/errors/185 for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+        ],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "seconds": 550,
+      "usage": {
+        "completion_tokens": 24000,
+        "prompt_tokens": 21518,
+        "total_tokens": 45518,
+        "prompt_tokens_details": {
+          "cached_tokens": 15518
+        }
+      },
+      "thinking": 87509,
+      "kind": "no code"
+    },
+    {
+      "n": 6,
+      "seconds": 365,
+      "usage": {
+        "completion_tokens": 16861,
+        "prompt_tokens": 21611,
+        "total_tokens": 38472,
+        "prompt_tokens_details": {
+          "cached_tokens": 21514
+        }
+      },
+      "thinking": 37666,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 30000ms exceeded."
+          },
+          {
+            "name": "best rate first",
+            "ok": false,
+            "why": "rows are not ordered by rate, highest first: "
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": false,
+            "why": "Cannot read properties of undefined (reading 'rate')"
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": false,
+            "why": "After pressing max and then withdraw, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 30000ms exceeded."
+          }
+        ],
+        "passed": 3,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "seconds": 500,
+      "usage": {
+        "completion_tokens": 22783,
+        "prompt_tokens": 27865,
+        "total_tokens": 50648,
+        "prompt_tokens_details": {
+          "cached_tokens": 21607
+        }
+      },
+      "thinking": 65811,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

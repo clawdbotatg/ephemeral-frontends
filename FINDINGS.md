@@ -2,6 +2,36 @@
 
 What a model needs to write an app Instant Wallet can run. Newest first. Numbers come from `node report.mjs`.
 
+## One test: Aave with no facts (12-05)
+
+Qwen 4, kit + ethskills, nothing written by hand about Aave. One run each.
+
+| Setup | Result | Time |
+|---|---|---|
+| no tools | 6/9 after 4 tries, with the test's own failures fed back | 27 min |
+| `read` tool + trial run (`--with kit,skills,tools --repair 0`) | 9/9, test failures never shown | 8 min |
+
+Why it failed without tools: it made up the aUSDC address. The made-up address had a bad checksum, so the read
+failed with no error and the position showed 0.
+
+With the tool it guessed about ten more addresses. The tool said "no contract" to each. It then read the token's
+address from the pool when the app runs, which is right.
+
+What Qwen needs:
+
+1. **A `read` tool** (call a view function on a fork, say when there is no contract). Without it, it guesses.
+2. **A trial run** before the user sees the app: type-check, every address in the code is real and has code, no
+   failed reads, no console errors, no outside hosts. `smoke()` in `host/lib.mjs`. Needs no knowledge of the app.
+3. **Room to think**: 24,000 tokens ran out mid-thought on about 1 try in 3. Now 32,000. With the tool it thinks
+   far less (300 to 9,000 tokens a try, down from 15,000 to 24,000).
+4. **The kit and the contract** (one file, fixed parts). With these it never reached for a key or a public RPC.
+
+Not tested yet: the other seven apps with tools, an app nobody has built, and a tool to look up an address or ABI
+by name (it used all 40 reads, mostly on guessed addresses).
+
+With the hand-written facts and no tools, Qwen passed all 8 apps (15 of 15 runs finished), often in 2 to 7 tries.
+Fable passed all 8 in one try each.
+
 ## Before any Qwen run (12-05)
 
 Qwen 4 was busy, so these come from building the bench and from Fable writing the reference answers.

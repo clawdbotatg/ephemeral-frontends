@@ -1,0 +1,98 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit",
+  "task": "wrap-eth",
+  "at": "20261205T231301",
+  "model": "qwen4",
+  "rounds": 1,
+  "fixes": 0,
+  "repairs": 0,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-wrap-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": true
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": true
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 151,
+      "usage": {
+        "completion_tokens": 7197,
+        "prompt_tokens": 3009,
+        "total_tokens": 10206,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 20006,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-wrap-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": true
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": true
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

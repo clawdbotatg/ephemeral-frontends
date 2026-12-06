@@ -1,0 +1,92 @@
+{
+  "who": "fable-oneshot",
+  "level": "facts+kit",
+  "task": "ens-register",
+  "at": "20261205T215633",
+  "rounds": 1,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/fable-oneshot-facts+kit-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efxffqxhkxmmtest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "kind": "given",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/fable-oneshot-facts+kit-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efxffqxhkxmmtest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

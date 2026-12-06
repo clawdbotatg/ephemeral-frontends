@@ -1,0 +1,176 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit",
+  "task": "stake-eth",
+  "at": "20261205T231918",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 1,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-stake-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 wstETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.2511 ETH per wstETH)",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.7993 wstETH)",
+        "ok": true
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 218,
+      "usage": {
+        "completion_tokens": 10426,
+        "prompt_tokens": 3134,
+        "total_tokens": 13560,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 29103,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-stake-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2511 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7993 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 4,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    },
+    {
+      "n": 2,
+      "seconds": 388,
+      "usage": {
+        "completion_tokens": 17650,
+        "prompt_tokens": 5010,
+        "total_tokens": 22660,
+        "prompt_tokens_details": {
+          "cached_tokens": 3130
+        }
+      },
+      "thinking": 56804,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-stake-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2511 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7993 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

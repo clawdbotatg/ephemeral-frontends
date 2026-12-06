@@ -1,0 +1,240 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit+skills",
+  "task": "earn-usdc",
+  "at": "20261205T222324",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 0,
+  "repairs": 2,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-earn-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "best rate first",
+        "ok": true
+      },
+      {
+        "name": "Aave's and Compound's rates match the chain",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into Compound, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in Compound)",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Compound",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "deposits 50 USDC into Aave",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 255,
+      "usage": {
+        "completion_tokens": 11647,
+        "prompt_tokens": 15441,
+        "total_tokens": 27088,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 21299,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": false,
+            "why": "\"position\" should show 100. It shows: (not on the page)"
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "seconds": 146,
+      "usage": {
+        "completion_tokens": 7047,
+        "prompt_tokens": 20913,
+        "total_tokens": 27960,
+        "prompt_tokens_details": {
+          "cached_tokens": 15437
+        }
+      },
+      "thinking": 5657,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": false,
+            "why": "After pressing max and then withdraw, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "seconds": 479,
+      "usage": {
+        "completion_tokens": 19566,
+        "prompt_tokens": 26545,
+        "total_tokens": 46111,
+        "prompt_tokens_details": {
+          "cached_tokens": 20909
+        }
+      },
+      "thinking": 54412,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

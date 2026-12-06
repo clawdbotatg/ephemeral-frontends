@@ -1,0 +1,120 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit",
+  "task": "borrow-usdc",
+  "at": "20261206T002844",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-borrow-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "refuses a loan the ETH can't back",
+        "ok": true
+      },
+      {
+        "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+        "ok": true
+      },
+      {
+        "name": "shows the health factor from the chain",
+        "ok": true
+      },
+      {
+        "name": "Repay all leaves nothing owed",
+        "ok": true
+      },
+      {
+        "name": "Take back all returns the ETH",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 512,
+      "usage": {
+        "completion_tokens": 24000,
+        "prompt_tokens": 3853,
+        "total_tokens": 27853,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 64342,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 372,
+      "usage": {
+        "completion_tokens": 17707,
+        "prompt_tokens": 7652,
+        "total_tokens": 25359,
+        "prompt_tokens_details": {
+          "cached_tokens": 3849
+        }
+      },
+      "thinking": 40017,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit-borrow-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "refuses a loan the ETH can't back",
+            "ok": true
+          },
+          {
+            "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+            "ok": true
+          },
+          {
+            "name": "shows the health factor from the chain",
+            "ok": true
+          },
+          {
+            "name": "Repay all leaves nothing owed",
+            "ok": true
+          },
+          {
+            "name": "Take back all returns the ETH",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

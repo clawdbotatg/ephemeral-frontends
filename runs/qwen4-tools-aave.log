@@ -1,0 +1,53 @@
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function aUSDC(address) view returns (address)","args":["0x833589fCD6eDb6E08f4c7C32D4f71b54 -> Failed: The contract function "aUSDC" reverted.
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function symbol() view returns (string)","args":[]} -> "USDC"
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveData(address asset) view returns (uint256 configuration, uint128 index,  -> Failed: Number "447575808359676933093336226746297754877882122411n" is not in safe integer range (-9007199254740991 to 90
+    read {"address":"0xBba740F4B801845c1eBe217dc8Cf1ec7344Ad93f","signature":"function symbol() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x4e65fE43B9Be1CeaE396c5d56bD57FcEBcE936Ha","signature":"function symbol() view returns (string)","args":[]} -> Failed: Address "0x4e65fe43b9be1ceae396c5d56bd57fcebce936ha" is invalid.
+    read {"address":"0xf506E9737B9DdE0B6c48eF7B78FF0767a9aDffD0","signature":"function UNDERLYING_ASSET_ADDRESS() view returns (address)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x4e65fE43B9Be1CeaE396c5d56bD57FcEBcE936aE","signature":"function symbol() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function allowance(address owner, address spender) view returns (uint256)","args":["0x00000 -> "0"
+    read {"address":"0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9","signature":"function symbol() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0xf506E9737B9DdE0B6c48eF7B78FF -> "0"
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0xBba740F4B801845c1eBe217dc8Cf -> "0"
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0xA238Dd80C259a72e81d7e4664a98 -> "123471942"
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0x4e65fE43B9Be1CeaE396c5d56bD5 -> "0"
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function POOL_ADDRESSES_PROVIDER() view returns (address)","args":[]} -> Failed: The contract function "POOL_ADDRESSES_PROVIDER" reverted.
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function version() view returns (string)","args":[]} -> Failed: The contract function "version" reverted.
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveCfg(address) view returns (uint256)","args":["0x833589fCD6eDb6E08f4c7C32 -> Failed: The contract function "getReserveCfg" reverted.
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function RESERVE_INTEREST_RATE_STRATEGY_SELECTOR_MAP(bytes8) view returns (address)","args" -> Failed: Size of bytes "0x5e1a90cb" (bytes4) does not match expected size (bytes8).
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function RESERVE_INTEREST_RATE_STRATEGY_SELECTOR_MAP(bytes8) view returns (address)","args" -> Failed: The contract function "RESERVE_INTEREST_RATE_STRATEGY_SELECTOR_MAP" reverted.
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveData(address asset) view returns (tuple(uint256 configuration, uint128 i -> Failed: Invalid ABI parameter.
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveData(address) view returns (uint256,uint128,uint128,uint128,uint128,uint -> Failed: Number "447575808359676933093336226746297754877882122411n" is not in safe integer range (-9007199254740991 to 90
+    read {"address":"0x6832584f9e58cA713d6504D6f62F93C8460407Fb","signature":"function UNDERLYING_ASSET_ADDRESS() view returns (address)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xe20fCBdBfFC4Dd138cE8b2E6FBb6CB49777ad64D","signature":"function getPoolAddress() view returns (address)","args":[]} -> Failed: The contract function "getPoolAddress" reverted.
+    read {"address":"0x6832584f9e58cA713d6504D6f62F93C8460407Fb","signature":"function name() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xBba740F4B801845c1eBe217dc8Cf1ec7344Ad93f","signature":"function name() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x4e65fE43B9Be1CeaE396c5d56bD57FcEBcE936aE","signature":"function name() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xf506E9737B9DdE0B6c48eF7B78FF0767a9aDffD0","signature":"function name() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0xd80b6235DEDbCff98b666d92d77f -> "0"
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function balanceOf(address) view returns (uint256)","args":["0x9c23B850D9FV0000000000000000 -> Failed: Address "0x9c23b850d9fv0000000000000000000000000000" is invalid.
+    read {"address":"0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4eC55A0","signature":"function symbol() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452","signature":"function balanceOf(address) view returns (uint256)","args":["0xA238Dd80C259a72e81d7e4664a98 -> "0"
+    read {"address":"0x870714Bef81412D3c4a18e455725b918BC06e48B","signature":"function balanceOf(address) view returns (uint256)","args":["0xA238Dd80C259a72e81d7e4664a98 -> There is no contract at this address on this network.
+    read {"address":"0x4e65fE43B9Be1CeaE396c5d56bD57FcEBcE936aE","signature":"function balanceOf(address) view returns (uint256)","args":["0xf506E9737B9DdE0B6c48eF7B78FF -> There is no contract at this address on this network.
+    read {"address":"0xd80b6235DEDbCff98b666d92d77ff857C6a3cE2B","signature":"function balanceOf(address) view returns (uint256)","args":["0xf506E9737B9DdE0B6c48eF7B78FF -> There is no contract at this address on this network.
+    read {"address":"0xBba740F4B801845c1eBe217dc8Cf1ec7344Ad93f","signature":"function balanceOf(address) view returns (uint256)","args":["0xf506E9737B9DdE0B6c48eF7B78FF -> There is no contract at this address on this network.
+    read {"address":"0x0fFd04c54bE0Ba0c74257665F5FFd5eCbBdb425f","signature":"function name() view returns (string)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x6832584f9e58cA713d6504D6f62F93C8460407Fb","signature":"function balanceOf(address) view returns (uint256)","args":["0xf506E9737B9DdE0B6c48eF7B78FF -> There is no contract at this address on this network.
+    read {"address":"0x4e65fe43b9be1ceae396c5d56bd57fcebce936ae","signature":"function totalSupply() view returns (uint256)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xf506e9737b9dde0b6c48ef7b78ff0767a9addfd0","signature":"function totalSupply() view returns (uint256)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0xf506E9737B9DdE0B6c48eF7B78FF0767a9aDffD0","signature":"function totalSupply() view returns (uint256)","args":[]} -> There is no contract at this address on this network.
+    read {"address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","signature":"function totalSupply() view returns (uint256)","args":[]} -> "4292796823480701"
+  try 1 (214s): no code
+  try 2 (192s): typecheck
+  try 3 (95s): tried 9/9 steps
+qwen4 · kit+skills+tools · aave-usdc: 9/9 steps after 3 tries
+  PASS shows 1000 USDC in the wallet and 0 in Aave
+  PASS deposits 100 USDC, signed once
+  PASS leaves nothing approved
+  PASS both numbers update (900 and 100)
+  PASS says it worked
+  PASS withdraws 40 USDC
+  PASS stops a deposit over the wallet's balance
+  PASS Max then withdraw leaves nothing in Aave
+  PASS the position shows 0

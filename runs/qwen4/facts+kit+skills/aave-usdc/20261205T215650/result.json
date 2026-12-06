@@ -1,0 +1,189 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit+skills",
+  "task": "aave-usdc",
+  "at": "20261205T215650",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 1,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-aave-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 9,
+    "total": 9,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 439,
+      "usage": {
+        "completion_tokens": 8505,
+        "prompt_tokens": 14691,
+        "total_tokens": 23196,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 22480,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "After typing 40 and pressing withdraw, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 4,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    },
+    {
+      "n": 2,
+      "seconds": 369,
+      "usage": {
+        "completion_tokens": 16525,
+        "prompt_tokens": 17009,
+        "total_tokens": 33534,
+        "prompt_tokens_details": {
+          "cached_tokens": 14687
+        }
+      },
+      "thinking": 51986,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 9,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

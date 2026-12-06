@@ -6,7 +6,12 @@
 //   node run.mjs <task> --prompt [--with kit]                       print what the model is told
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, grade, build } from "./host/lib.mjs";
+import { ROOT, grade, build, smoke, startFork } from "./host/lib.mjs";
+import { getAddress, parseAbiItem } from "viem";
+import { Agent, fetch as longFetch } from "undici";
+
+// A local model can read the prompt for many minutes before its first byte: no timeouts.
+const patient = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
 
 const args = process.argv.slice(2);
 const task = args[0];
@@ -29,11 +34,14 @@ const SKILLS = ["frontend-ux", "frontend-playbook", "building-blocks", "addresse
 const context = {
   kit: () => read("KIT.md"),
   facts: () => (fs.existsSync(path.join(ROOT, "tasks", task, "facts.md")) ? "# Facts for this app (checked on chain)\n\n" + read(`tasks/${task}/facts.md`) : ""),
+  tools: () => "", // not words: a tool to read the chain, and a trial run in the wallet before the test
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills)`);
-const system = read("CONTRACT.md");
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools)`);
+const TOOLS = withs.includes("tools");
+const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
+const system = read("CONTRACT.md") + (TOOLS ? "\n\n" + read("TOOLS.md").replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
 const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + read(`tasks/${task}/task.md`)].join("\n\n---\n\n");
 
 if (opt("prompt")) {
@@ -70,31 +78,49 @@ if (opt("app")) {
 // Ask a model.
 const m = JSON.parse(read("models.json"))[who];
 if (!m) throw new Error(`models.json has no "${who}"`);
+const READ = { type: "function", function: { name: "read", description: "Call a view function on a contract on the live chain and get the decoded answer. Also tells you when there is no contract at the address or the function is not there.", parameters: { type: "object", properties: { address: { type: "string" }, signature: { type: "string", description: "Solidity signature with return types, e.g. function balanceOf(address) view returns (uint256)" }, args: { type: "array", items: { type: "string" }, description: "arguments as strings, in order" } }, required: ["address", "signature"] } } };
+let toolFork = null, toolCalls = 0;
+async function runRead({ address, signature, args = [] }) {
+  try {
+    toolFork ??= await startFork(chainId);
+    const to = getAddress(String(address).toLowerCase());
+    if (((await toolFork.pub.getCode({ address: to })) ?? "0x") === "0x") return "There is no contract at this address on this network.";
+    let sig = String(signature).trim();
+    if (!sig.startsWith("function ")) sig = "function " + sig;
+    if (!/\bview\b|\bpure\b/.test(sig)) sig = sig.replace(/\)\s*(returns|$)/, ") view $1");
+    const item = parseAbiItem(sig);
+    const cast = (v, t) => (t.endsWith("]") ? (typeof v === "string" ? JSON.parse(v) : v).map(x => cast(x, t.replace(/\[\d*\]$/, ""))) : /^u?int/.test(t) ? BigInt(v) : t === "bool" ? v === true || v === "true" : t === "address" ? getAddress(String(v).toLowerCase()) : v);
+    const r = await toolFork.pub.readContract({ address: to, abi: [item], functionName: item.name, args: item.inputs.map((x, i) => cast(args[i], x.type)) });
+    return JSON.stringify(r, (_, v) => (typeof v === "bigint" ? v.toString() : v)).slice(0, 3000);
+  } catch (e) {
+    return "Failed: " + String(e.shortMessage || e.message).slice(0, 400);
+  }
+}
 async function ask(messages) {
   const t0 = Date.now();
-  const res = await fetch(m.url + "/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
-    body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, stream: true, stream_options: { include_usage: true } }),
-  });
-  if (!res.ok) throw new Error(`${m.url}: ${res.status} ${(await res.text()).slice(0, 300)}`);
-  let text = "", thinking = "", usage = null, buf = "";
-  const dec = new TextDecoder();
-  for await (const chunk of res.body) {
-    buf += dec.decode(chunk, { stream: true });
-    let i;
-    while ((i = buf.indexOf("\n")) >= 0) {
-      const l = buf.slice(0, i).trim();
-      buf = buf.slice(i + 1);
-      if (!l.startsWith("data:") || l === "data: [DONE]") continue;
-      const d = JSON.parse(l.slice(5));
-      const delta = d.choices?.[0]?.delta;
-      if (delta?.content) text += delta.content;
-      if (delta?.reasoning_content) thinking += delta.reasoning_content;
-      if (d.usage) usage = d.usage;
+  let thinking = "", usage = null;
+  for (;;) {
+    const res = await longFetch(m.url + "/chat/completions", {
+      dispatcher: patient,
+      method: "POST",
+      headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
+      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && toolCalls < 40 ? { tools: [READ] } : {}) }),
+    });
+    if (!res.ok) throw new Error(`${m.url}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+    const d = await res.json();
+    const msg = d.choices[0].message;
+    thinking += msg.reasoning_content || "";
+    usage = d.usage;
+    if (!msg.tool_calls?.length) return { text: msg.content || "", thinking, usage, seconds: Math.round((Date.now() - t0) / 1000) };
+    messages.push({ role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls });
+    for (const c of msg.tool_calls) {
+      toolCalls++;
+      let out;
+      try { out = await runRead(JSON.parse(c.function.arguments)); } catch (e) { out = "Failed: bad arguments: " + e.message; }
+      console.log(`    read ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
+      messages.push({ role: "tool", tool_call_id: c.id, content: out });
     }
   }
-  return { text, thinking, usage, seconds: Math.round((Date.now() - t0) / 1000) };
 }
 /** The longest fenced block in the reply. */
 function code(text) {
@@ -102,11 +128,11 @@ function code(text) {
   return blocks.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
-const FIX = Number(opt("fix", 4)), REPAIR = Number(opt("repair", 2));
+const FIX = Number(opt("fix", 4)), REPAIR = Number(opt("repair", 2)), SMOKE = TOOLS ? Number(opt("smoke", 2)) : 0;
 const messages = [{ role: "system", content: system }, { role: "user", content: user }];
 save("prompt.md", system + "\n\n---\n\n" + user);
 const tries = [];
-let fixes = 0, repairs = 0, final = null, src = null;
+let fixes = 0, repairs = 0, smokes = 0, final = null, src = null;
 for (let n = 1; ; n++) {
   const a = await ask(messages);
   messages.push({ role: "assistant", content: a.text });
@@ -126,6 +152,11 @@ for (let n = 1; ; n++) {
       t.errors = b.errors;
       final = { build: b, steps: [], passed: 0, total: 0 };
       next = fixes++ < FIX ? `It does not ${b.stage}:\n\n${b.errors}\n\nAnswer with the whole corrected src/App.tsx in one \`\`\`tsx block.` : null;
+    } else if (smokes < SMOKE && (t.problems = (await smoke(src, work, chainId)).problems).length) {
+      // the general check: no task knowledge, only what the wallet saw go wrong
+      smokes++;
+      t.kind = "trial run: " + t.problems.length + " problems";
+      next = `It builds. Opened in the wallet, this went wrong:\n\n${t.problems.map(p => "- " + p).join("\n")}\n\nUse the read tool to find out why, then answer with the whole corrected src/App.tsx in one \`\`\`tsx block.`;
     } else {
       const r = await grade(task, src, work);
       t.kind = "tried";
@@ -141,10 +172,11 @@ for (let n = 1; ; n++) {
   }
   console.log(`  try ${n} (${a.seconds}s): ${t.kind}${t.result ? " " + line(t.result) : ""}`);
   save("transcript.json", messages);
-  save("result.json", { who, level, task, at: stamp, model: m.model, rounds: n, fixes, repairs, final, tries });
+  save("result.json", { who, level, task, at: stamp, model: m.model, rounds: n, fixes, repairs, smokes, toolCalls, final, tries });
   if (!next) break;
   messages.push({ role: "user", content: next });
 }
+toolFork?.stop();
 if (src) save("App.tsx", src);
 console.log(`${who} · ${level} · ${task}: ${final ? line(final) : "no code"} after ${tries.length} tries`);
 if (final) show(final);

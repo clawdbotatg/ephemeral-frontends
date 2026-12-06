@@ -1,0 +1,154 @@
+{
+  "who": "qwen4",
+  "level": "kit+skills+tools",
+  "task": "aave-usdc",
+  "at": "20261206T023418",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 40,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills+tools-aave-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 9,
+    "total": 9,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 214,
+      "usage": {
+        "completion_tokens": 303,
+        "prompt_tokens": 20531,
+        "total_tokens": 20834,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 4869,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 192,
+      "usage": {
+        "completion_tokens": 8908,
+        "prompt_tokens": 20866,
+        "total_tokens": 29774,
+        "prompt_tokens_details": {
+          "cached_tokens": 20833
+        }
+      },
+      "thinking": 20855,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(104,32): error TS2339: Property 'aTokenAddress' does not exist on type 'readonly [bigint, bigint, bigint, bigint, bigint, bigint, number, id: number, `0x${string}`, `0x${string}`, `0x${string}`, `0x${string}`, bigint, bigint, bigint]'.\nsrc/App.tsx(144,30): error TS2339: Property 'currentLiquidityRate' does not exist on type 'readonly [bigint, bigint, bigint, bigint, bigint, bigint, number, id: number, `0x${string}`, `0x${string}`, `0x${string}`, `0x${string}`, bigint, bigint, bigint]'."
+    },
+    {
+      "n": 3,
+      "seconds": 95,
+      "usage": {
+        "completion_tokens": 4296,
+        "prompt_tokens": 23768,
+        "total_tokens": 28064,
+        "prompt_tokens_details": {
+          "cached_tokens": 20862
+        }
+      },
+      "thinking": 5381,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills+tools-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 9,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

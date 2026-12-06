@@ -1,0 +1,121 @@
+{
+  "who": "qwen4",
+  "level": "facts+kit+skills",
+  "task": "ens-register",
+  "at": "20261205T225943",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efxfxbxxpxvotest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 462,
+      "usage": {
+        "completion_tokens": 20320,
+        "prompt_tokens": 15644,
+        "total_tokens": 35964,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        }
+      },
+      "thinking": 56139,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(172,34): error TS2339: Property 'primary' does not exist on type 'readonly [primary: string, resolver: `0x${string}`, reverseResolver: `0x${string}`]'."
+    },
+    {
+      "n": 2,
+      "seconds": 92,
+      "usage": {
+        "completion_tokens": 4455,
+        "prompt_tokens": 19868,
+        "total_tokens": 24323,
+        "prompt_tokens_details": {
+          "cached_tokens": 15640
+        }
+      },
+      "thinking": 955,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-facts+kit+skills-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efxfxbxxpxvotest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

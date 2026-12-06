@@ -1,0 +1,279 @@
+{
+  "who": "qwen4",
+  "level": "kit+skills",
+  "task": "aave-usdc",
+  "at": "20261206T010521",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 3,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills-aave-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": false,
+        "why": "\"position\" should show 100. It shows: 0 USDC"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 9,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 520,
+      "usage": {
+        "completion_tokens": 24000,
+        "prompt_tokens": 14393,
+        "total_tokens": 38393,
+        "prompt_tokens_details": {
+          "cached_tokens": 13816
+        }
+      },
+      "thinking": 80463,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 392,
+      "usage": {
+        "completion_tokens": 17711,
+        "prompt_tokens": 15155,
+        "total_tokens": 32866,
+        "prompt_tokens_details": {
+          "cached_tokens": 14389
+        }
+      },
+      "thinking": 52808,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": false,
+            "why": "\"position\" should show 100. It shows: 0 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    },
+    {
+      "n": 3,
+      "seconds": 370,
+      "usage": {
+        "completion_tokens": 17182,
+        "prompt_tokens": 17720,
+        "total_tokens": 34902,
+        "prompt_tokens_details": {
+          "cached_tokens": 15151
+        }
+      },
+      "thinking": 50419,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 1000. It shows: (not on the page)"
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": false,
+            "why": "locator.fill: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: (not on the page)"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "locator.innerText: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "locator.fill: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": false,
+            "why": "locator.fill: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": false,
+            "why": "\"position\" should show 0. It shows: (not on the page)"
+          }
+        ],
+        "passed": 1,
+        "total": 9,
+        "errors": [
+          "Invalid ABI parameter.\n\nDetails: tuple(uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128)\nVersion: abitype@1.2.3"
+        ],
+        "external": []
+      }
+    },
+    {
+      "n": 4,
+      "seconds": 328,
+      "usage": {
+        "completion_tokens": 14536,
+        "prompt_tokens": 21179,
+        "total_tokens": 35715,
+        "prompt_tokens_details": {
+          "cached_tokens": 17716
+        }
+      },
+      "thinking": 39673,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-kit+skills-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": false,
+            "why": "\"position\" should show 100. It shows: 0 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

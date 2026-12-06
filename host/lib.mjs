@@ -6,7 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { createPublicClient, encodeAbiParameters, erc20Abi, http as viemHttp, keccak256, pad, parseEther, toHex } from "viem";
+import { createPublicClient, getAddress, isAddress, decodeFunctionData, decodeFunctionResult, multicall3Abi, encodeAbiParameters, erc20Abi, http as viemHttp, keccak256, pad, parseEther, toHex } from "viem";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KIT = path.join(ROOT, "kit");
@@ -108,7 +108,7 @@ export async function startFork(chainId) {
 const HOST = `<!doctype html><meta charset="utf-8"><title>test wallet</title>
 <style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe id="app"></iframe><script>
 const Q = new URLSearchParams(location.search), RPC = Q.get("rpc"), SAFE = Q.get("safe"), CHAIN = +Q.get("chain");
-window.__sent = []; window.__reject = false;
+window.__sent = []; window.__reject = false; window.__bad = []; window.__multi = [];
 const rpc = async (method, params = []) => {
   const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json());
   if (r.error) throw new Error(r.error.message);
@@ -155,7 +155,17 @@ const handlers = {
   wallet_getPermissions: () => [],
   wallet_requestPermissions: () => [],
   requestAddressBook: () => [],
-  rpcCall: p => rpc(p.call, p.params),
+  // reads that fail are kept: a wrong address or a function that is not there shows up here
+  rpcCall: async p => {
+    if (p.call !== "eth_call") return rpc(p.call, p.params);
+    const t = p.params[0] || {}, note = why => window.__bad.push({ to: t.to, selector: String(t.data || "").slice(0, 10), why });
+    let r;
+    try { r = await rpc(p.call, p.params); } catch (e) { note("reverts: " + e.message); throw e; }
+    // wagmi bundles reads into one Multicall3 call: kept whole, taken apart in smoke()
+    if (String(t.to).toLowerCase() === "0xca11bde05977b3631167028862be2a173976ca11") window.__multi.push({ data: t.data, result: r });
+    else if (r === "0x") note((await rpc("eth_getCode", [t.to, "latest"])) === "0x" ? "there is no contract at this address on this network" : "returned nothing: this contract has no such function");
+    return r;
+  },
   getTxBySafeTxHash: p => ({ txStatus: "SUCCESS", txHash: p.safeTxHash, safeTxHash: p.safeTxHash }),
   sendTransactions: p => send(p.txs),
   signMessage: () => { throw new Error("signing messages is not supported in the test wallet"); },
@@ -209,6 +219,8 @@ export async function open({ dist, fork, safe }) {
     errors,
     external,
     sent: () => page.evaluate(() => window.__sent),
+    bad: () => page.evaluate(() => window.__bad),
+    multi: () => page.evaluate(() => window.__multi),
     close: async () => {
       await browser.close();
       appSrv.close();
@@ -302,4 +314,52 @@ export async function grade(taskId, appSource, work) {
     fork.stop();
     return out;
   }
+}
+
+/** No task check: open the app in the test wallet and say what plainly does not work. → { build, problems: [text] } */
+export async function smoke(appSource, work, chainId) {
+  const b = build(appSource, work);
+  if (!b.ok) return { build: b, problems: [] };
+  const safe = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe";
+  const fork = await startFork(chainId);
+  let w;
+  const problems = [];
+  try {
+    await fork.setEth(safe, "1");
+    // every address written in the code: spelled right, and a contract is there
+    for (const a of new Set(appSource.match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) || [])) {
+      if (a !== a.toLowerCase() && !isAddress(a)) problems.push(`Address ${a} in the code is not a real address (its checksum is wrong, so it was mistyped or made up). Reads from it fail without a word.`);
+      else if (((await fork.pub.getCode({ address: getAddress(a.toLowerCase()) })) ?? "0x") === "0x") problems.push(`Address ${a} in the code has no contract on this network.`);
+    }
+    w = await open({ dist: b.dist, fork, safe });
+    await sleep(9000);
+    const seen = new Set();
+    const bad = await w.bad();
+    for (const m of await w.multi()) {
+      try {
+        const calls = decodeFunctionData({ abi: multicall3Abi, data: m.data }).args[0];
+        const outs = decodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", data: m.result });
+        for (let i = 0; i < calls.length; i++) {
+          const to = calls[i].target, selector = calls[i].callData.slice(0, 10);
+          if (!outs[i].success) bad.push({ to, selector, why: "reverts" });
+          else if (outs[i].returnData === "0x") bad.push({ to, selector, why: ((await fork.pub.getCode({ address: to })) ?? "0x") === "0x" ? "there is no contract at this address on this network" : "returned nothing: this contract has no such function" });
+        }
+      } catch {}
+    }
+    for (const r of bad) {
+      const k = r.to + r.selector;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}`);
+    }
+    for (const e of [...new Set(w.errors)].slice(0, 6)) problems.push("Browser console error: " + e);
+    for (const h of w.external) problems.push(`The app talked to ${h}. It may only talk to the wallet.`);
+    if (!(await w.app.locator("[data-test]").count())) problems.push("Nothing with a data-test name is on the page after 9 s.");
+  } catch (e) {
+    problems.push("The app did not open: " + String(e.message).slice(0, 300));
+  } finally {
+    await w?.close();
+    fork.stop();
+  }
+  return { build: b, problems };
 }
