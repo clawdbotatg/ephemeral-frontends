@@ -12,6 +12,14 @@ Qwen 4, kit + ethskills, nothing written by hand about Aave. One run each.
 | `read` tool + trial run (`--with kit,skills,tools --repair 0`) | 9/9, test failures never shown | 8 min |
 | the same + `abi` tool from a local Sourcify copy (`--with kit,skills,tools,abis --repair 0`) | 9/9 on the first try, 5 tool calls | 2.3 min |
 
+| the same without ethskills (`--with kit,tools,abis --repair 0`) | 8/9 on the first try: Max left dust in Aave | 1.3 min |
+
+Without ethskills Qwen knew the Aave pool's address from memory and it was right. That is luck we should not count
+on: a wrong one costs tries. One run each, so the 9/9 against 8/9 gap is not proven.
+
+**Try them (12-06):** `node site.mjs` builds every app that ran into `site/`; `cd site && vercel deploy --prod --yes`
+puts them at https://ephemeral-frontends.vercel.app. Open one in Instant Wallet: Apps, paste its link.
+
 **Local ABIs (12-06):** `abis/pull.sh` pulls only the ABI, name, address and network columns from Sourcify's public
 download for our 14 networks: 44.6 million contracts, 1.3 million different ABIs, 11 GB, 17 minutes. A lookup takes
 about 120 ms and follows proxies (`node abis/try.mjs 8453 <address>`). Nothing is asked per contract, so nothing

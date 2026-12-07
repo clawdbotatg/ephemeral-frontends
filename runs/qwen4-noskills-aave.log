@@ -1,0 +1,19 @@
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveData(address asset) view returns (tuple(uint256 configuration, uint128 i -> Failed: Invalid ABI parameter.
+    abi {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"} -> InitializableImmutableAdminUpgradeabilityProxy at 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 is a proxy. It runs L2PoolI
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveAToken(address asset) view returns (address)","args":["0x833589fCD6eDb6E -> "0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB"
+    read {"address":"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5","signature":"function getReserveData(address asset) view returns (((uint256 data) configuration, uint128 -> {"configuration":{"data":"7237005577332262213973186568752004119305653209741886965799589611347281182720"},"liquidityIndex
+    abi {"address":"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB"} -> InitializableImmutableAdminUpgradeabilityProxy at 0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB is a proxy. It runs ATokenI
+    read {"address":"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB","signature":"function decimals() view returns (uint8)","args":[]} -> 6
+    read {"address":"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB","signature":"function UNDERLYING_ASSET_ADDRESS() view returns (address)","args":[]} -> "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  try 1 (78s): tried 8/9 steps
+qwen4 · abis+kit+tools · aave-usdc: 8/9 steps after 1 tries
+  PASS shows 1000 USDC in the wallet and 0 in Aave
+  PASS deposits 100 USDC, signed once
+  PASS leaves nothing approved
+  PASS both numbers update (900 and 100)
+  PASS says it worked
+  PASS withdraws 40 USDC
+  PASS stops a deposit over the wallet's balance
+  FAIL Max then withdraw leaves nothing in Aave
+       USDC left in Aave (6 decimals): expected 0, got 5011
+  PASS the position shows 0
