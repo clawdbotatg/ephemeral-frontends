@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, grade, build, smoke, startFork } from "./host/lib.mjs";
 import { getAddress, parseAbiItem } from "viem";
+import { describe, haveAbis } from "./abis/lookup.mjs";
 import { Agent, fetch as longFetch } from "undici";
 
 // A local model can read the prompt for many minutes before its first byte: no timeouts.
@@ -34,14 +35,15 @@ const SKILLS = ["frontend-ux", "frontend-playbook", "building-blocks", "addresse
 const context = {
   kit: () => read("KIT.md"),
   facts: () => (fs.existsSync(path.join(ROOT, "tasks", task, "facts.md")) ? "# Facts for this app (checked on chain)\n\n" + read(`tasks/${task}/facts.md`) : ""),
+  abis: () => "", // with tools: the abi tool, from the local Sourcify copy
   tools: () => "", // not words: a tool to read the chain, and a trial run in the wallet before the test
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools)`);
-const TOOLS = withs.includes("tools");
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis)`);
+const TOOLS = withs.includes("tools") || withs.includes("abis");
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
-const system = read("CONTRACT.md") + (TOOLS ? "\n\n" + read("TOOLS.md").replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
+const system = read("CONTRACT.md") + (TOOLS ? "\n\n" + read("TOOLS.md") + (withs.includes("abis") ? "\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. It does not find addresses: get those from a contract that knows them." : "").replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
 const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + read(`tasks/${task}/task.md`)].join("\n\n---\n\n");
 
 if (opt("prompt")) {
@@ -79,6 +81,19 @@ if (opt("app")) {
 const m = JSON.parse(read("models.json"))[who];
 if (!m) throw new Error(`models.json has no "${who}"`);
 const READ = { type: "function", function: { name: "read", description: "Call a view function on a contract on the live chain and get the decoded answer. Also tells you when there is no contract at the address or the function is not there.", parameters: { type: "object", properties: { address: { type: "string" }, signature: { type: "string", description: "Solidity signature with return types, e.g. function balanceOf(address) view returns (uint256)" }, args: { type: "array", items: { type: "string" }, description: "arguments as strings, in order" } }, required: ["address", "signature"] } } };
+const ABI = { type: "function", function: { name: "abi", description: "The name and every function of a verified contract at an address, with argument and return types. Follows proxies. Use it before calling a contract.", parameters: { type: "object", properties: { address: { type: "string" } }, required: ["address"] } } };
+const ABIS = withs.includes("abis");
+if (ABIS && !haveAbis()) throw new Error("no local ABIs: abis/pull.sh");
+async function runAbi({ address }) {
+  try {
+    toolFork ??= await startFork(chainId);
+    const to = getAddress(String(address).toLowerCase());
+    if (((await toolFork.pub.getCode({ address: to })) ?? "0x") === "0x") return "There is no contract at this address on this network.";
+    return await describe(chainId, to, toolFork.pub);
+  } catch (e) {
+    return "Failed: " + String(e.shortMessage || e.message).slice(0, 400);
+  }
+}
 let toolFork = null, toolCalls = 0;
 async function runRead({ address, signature, args = [] }) {
   try {
@@ -104,7 +119,7 @@ async function ask(messages) {
       dispatcher: patient,
       method: "POST",
       headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
-      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && toolCalls < 40 ? { tools: [READ] } : {}) }),
+      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && toolCalls < 40 ? { tools: ABIS ? [READ, ABI] : [READ] } : {}) }),
     });
     if (!res.ok) throw new Error(`${m.url}: ${res.status} ${(await res.text()).slice(0, 300)}`);
     const d = await res.json();
@@ -116,8 +131,8 @@ async function ask(messages) {
     for (const c of msg.tool_calls) {
       toolCalls++;
       let out;
-      try { out = await runRead(JSON.parse(c.function.arguments)); } catch (e) { out = "Failed: bad arguments: " + e.message; }
-      console.log(`    read ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
+      try { out = await (c.function.name === "abi" ? runAbi : runRead)(JSON.parse(c.function.arguments)); } catch (e) { out = "Failed: bad arguments: " + e.message; }
+      console.log(`    ${c.function.name} ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
       messages.push({ role: "tool", tool_call_id: c.id, content: out });
     }
   }

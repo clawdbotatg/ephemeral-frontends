@@ -10,6 +10,13 @@ Qwen 4, kit + ethskills, nothing written by hand about Aave. One run each.
 |---|---|---|
 | no tools | 6/9 after 4 tries, with the test's own failures fed back | 27 min |
 | `read` tool + trial run (`--with kit,skills,tools --repair 0`) | 9/9, test failures never shown | 8 min |
+| the same + `abi` tool from a local Sourcify copy (`--with kit,skills,tools,abis --repair 0`) | 9/9 on the first try, 5 tool calls | 2.3 min |
+
+**Local ABIs (12-06):** `abis/pull.sh` pulls only the ABI, name, address and network columns from Sourcify's public
+download for our 14 networks: 44.6 million contracts, 1.3 million different ABIs, 11 GB, 17 minutes. A lookup takes
+about 120 ms and follows proxies (`node abis/try.mjs 8453 <address>`). Nothing is asked per contract, so nothing
+leaks. With it Qwen stopped guessing: it asked for the pool's functions, read the token's address from the pool,
+and wrote the app.
 
 Why it failed without tools: it made up the aUSDC address. The made-up address had a bad checksum, so the read
 failed with no error and the position showed 0.
