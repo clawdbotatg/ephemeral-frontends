@@ -11,6 +11,7 @@ import { getAddress } from "viem";
 import { describe, haveAbis } from "./abis/lookup.mjs";
 import { Agent, fetch as longFetch } from "undici";
 import { simulate, lookup, item, cast } from "./host/tools.mjs";
+import { nameErrors } from "./abis/errors.mjs";
 
 // A local model can read the prompt for many minutes before its first byte: no timeouts.
 const patient = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
@@ -171,6 +172,7 @@ async function ask(messages) {
         else out = await runRead(a);
       } catch (e) { out = "Failed: bad arguments: " + e.message; }
       console.log(`    ${c.function.name} ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
+      out = nameErrors(out); // "custom error 0x47bc4b2c" → "error NotEnoughAvailableUserBalance"
       if (left === 5) out += `\n\n(5 tool calls left. Then write the ${researching ? "notes" : "app"}.)`;
       if (left <= 0) out += `\n\n(That was your last tool call. Now write the ${researching ? "notes" : "app"}.)`;
       messages.push({ role: "tool", tool_call_id: c.id, content: out });
@@ -241,6 +243,7 @@ for (let n = 1; ; n++) {
     } else if (!wasLook && smokes < SMOKE && (sm = await smoke(src, work, chainId)) && (t.problems = sm.problems).length) {
       // the general check: no task knowledge, only what the wallet saw go wrong
       smokes++;
+      t.problems = t.problems.map(nameErrors);
       t.kind = "trial run: " + t.problems.length + " problems";
       next = `It builds. Opened in the wallet, this went wrong:\n\n${t.problems.map(p => "- " + p).join("\n")}\n\nUse the read tool to find out why, then answer with the whole corrected src/App.tsx in one \`\`\`tsx block.`;
     } else if (!wasLook && TOOLS && LOOK && looks++ < 1 && sm?.page) {
@@ -255,7 +258,7 @@ for (let n = 1; ; n++) {
       final = r;
       if (r.passed === r.total) next = null;
       else {
-        const bad = r.steps.filter(s => !s.ok).map(s => `- ${s.name}: ${s.why}`).join("\n");
+        const bad = r.steps.filter(s => !s.ok).map(s => `- ${s.name}: ${nameErrors(s.why)}`).join("\n");
         const errs = r.errors.length ? `\n\nErrors in the browser console:\n${r.errors.map(e => "- " + e).join("\n")}` : "";
         next = repairs++ < REPAIR ? `It builds. Tried in the wallet, this went wrong:\n\n${bad}${errs}\n\nAnswer with the whole corrected src/App.tsx in one \`\`\`tsx block.` : null;
       }

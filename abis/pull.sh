@@ -26,3 +26,6 @@ rm -f "$OUT/abis.duckdb.tmp"
 duckdb "$OUT/abis.duckdb.tmp" -c "ATTACH '$DB' AS old (READ_ONLY); CREATE TABLE abi AS SELECT * FROM old.abi; CREATE TABLE contract AS SELECT * FROM old.contract;"
 mv "$OUT/abis.duckdb.tmp" "$OUT/abis.duckdb"; rm -f "$DB"
 echo "$(date +%H:%M:%S) done"; ls -lh "$OUT/abis.duckdb"
+
+# names for custom errors, from the same copy
+node "$(dirname "$0")/errors.mjs"
