@@ -341,6 +341,7 @@ export async function smoke(appSource, work, chainId) {
   const fork = await startFork(chainId);
   let w;
   const problems = [];
+  let page = "";
   try {
     await fork.setEth(safe, "1");
     // every address written in the code: spelled right, and a contract is there
@@ -375,11 +376,13 @@ export async function smoke(appSource, work, chainId) {
     const known = fs.existsSync(lib) ? fs.readdirSync(lib).map(f => fs.readFileSync(path.join(lib, f), "utf8")).join("\n") : "";
     for (const h of w.external) if (!known.includes("https://" + h)) problems.push(`The app talked to ${h}. It may only talk to the wallet.`);
     if (!(await w.app.locator("[data-test]").count())) problems.push("Nothing with a data-test name is on the page after 9 s.");
+    // what a person would see: the model checks its own numbers against a wallet it knows (1 ETH, nothing else)
+    page = (await w.app.locator("body").innerText({ timeout: 3000 }).catch(() => "")).replace(/\n{2,}/g, "\n").trim().slice(0, 1500);
   } catch (e) {
     problems.push("The app did not open: " + String(e.message).slice(0, 300));
   } finally {
     await w?.close();
     fork.stop();
   }
-  return { build: b, problems };
+  return { build: b, problems, page };
 }

@@ -75,9 +75,12 @@ Wrap the page in `<div className="stack">` for even spacing.
   (`onChange={e => { setAmt(e.target.value); setAll(false); }}`), and when it is set send the protocol's "everything"
   call (`maxUint256`, or `redeem` of the whole share balance read just before sending).
 - **A read that needs another read.** `useReadContract({ ..., args: [shares ?? 0n], query: { enabled: shares !== undefined } })`.
-- **Several reads in a row, or a fetch.** Use react-query with the client:
+- **Several reads in a row, or a fetch.** Use react-query (`import { useQuery } from "@tanstack/react-query"`, not
+  from wagmi) with the client:
   `const q = useQuery({ queryKey: ["pos", vault, safe], queryFn: async () => { const shares = await client.readContract({...}); return client.readContract({...}); } })`
   where `client = useClient()` from `./tx`. `q.data`, `q.refetch()` as with wagmi.
+- **`formatUnits(value, decimals)`.** The second argument is the token's decimals (18 for ETH, 6 for USDC), never how
+  many digits to show. To show fewer digits: `Number(formatUnits(v, 18)).toFixed(4)`.
 - **Reads do not refresh by themselves.** Nothing on the page changes until you `refetch()`.
 - **After a transaction**, `refetch()` every read on the page, not only the one you changed.
 - **The network.** `Gate` gives `chainId`. If the app is for one network, show `<Only>` on any other.

@@ -41,10 +41,11 @@ const context = {
   tools: () => "", // not words: a tool to read the chain, and a trial run in the wallet before the test
   sim: () => "", // with tools: try a transaction from the test wallet and see what moves
   library: () => "", // with tools: look a protocol up by name in library/
+  split: () => "", // with tools: look things up first and write notes; then write the app in a fresh chat with only the notes
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library)`);
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split)`);
 const SIM = withs.includes("sim"), LIBRARY = withs.includes("library");
 const TOOLS = withs.includes("tools") || withs.includes("abis") || SIM || LIBRARY;
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
@@ -87,7 +88,7 @@ const m = JSON.parse(read("models.json"))[who];
 if (!m) throw new Error(`models.json has no "${who}"`);
 const READ = { type: "function", function: { name: "read", description: "Call a view function on a contract on the live chain and get the decoded answer. Also tells you when there is no contract at the address or the function is not there.", parameters: { type: "object", properties: { address: { type: "string" }, signature: { type: "string", description: "Solidity signature with return types, e.g. function balanceOf(address) view returns (uint256)" }, args: { type: "array", items: { type: "string" }, description: "arguments as strings, in order" } }, required: ["address", "signature"] } } };
 const ABI = { type: "function", function: { name: "abi", description: "The name and every function of a verified contract at an address, with argument and return types. Follows proxies. Use it before calling a contract.", parameters: { type: "object", properties: { address: { type: "string" } }, required: ["address"] } } };
-const SIMULATE = { type: "function", function: { name: "simulate", description: "Send transactions from the test wallet on a copy of the chain, in order, and see whether each works and what tokens and ETH the wallet gained or lost. Nothing is kept. Use it to check every transaction your app will send.", parameters: { type: "object", properties: { calls: { type: "array", items: { type: "object", properties: { to: { type: "string" }, signature: { type: "string", description: "e.g. function deposit(uint256 assets, address receiver) returns (uint256). Leave out for a plain ETH transfer." }, args: { type: "array", items: { type: "string" } }, value: { type: "string", description: "ETH to send with the call, in wei" } }, required: ["to"] } }, give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins, e.g. {\"0xA0b8...\": \"1000\"}. The wallet always has 10 ETH.", additionalProperties: { type: "string" } } }, required: ["calls"] } } };
+const SIMULATE = { type: "function", function: { name: "simulate", description: "Send transactions from the test wallet on a copy of the chain, in order, and see whether each works and what tokens and ETH the wallet gained or lost. Nothing is kept. Use it to check every transaction your app will send.", parameters: { type: "object", properties: { calls: { type: "array", items: { type: "object", properties: { to: { type: "string" }, signature: { type: "string", description: "e.g. function deposit(uint256 assets, address receiver) returns (uint256). Leave out for a plain ETH transfer." }, args: { type: "array", items: { type: "string" } }, value: { type: "string", description: "ETH to send with the call, in wei" } }, required: ["to"] } }, reads: { type: "array", description: "View calls to make after the transactions, before everything is undone: see a balance or a position as it is afterwards.", items: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, args: { type: "array", items: { type: "string" } } }, required: ["address", "signature"] } }, give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins, e.g. {\"0xA0b8...\": \"1000\"}. The wallet always has 10 ETH.", additionalProperties: { type: "string" } } }, required: ["calls"] } } };
 const LOOKUP = { type: "function", function: { name: "lookup", description: "Search the local library of checked notes on protocols and tokens: addresses, functions, units, traps. Give a few words, e.g. 'aave usdc supply' or 'ens register'.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } };
 const ABIS = withs.includes("abis");
 const toolList = [READ, ...(ABIS ? [ABI] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
@@ -103,7 +104,8 @@ async function runAbi({ address }) {
     return "Failed: " + String(e.shortMessage || e.message).slice(0, 400);
   }
 }
-let toolFork = null, toolCalls = 0;
+let researching = false;
+let toolFork = null, toolCalls = 0, left = 0; // left: tool calls this round may still make
 // an address with the wrong number of digits is one the model made up or copied badly: say that, not "invalid"
 const badAddr = a => { const h = String(a ?? "").replace(/^0x/i, ""); return /^[0-9a-fA-F]{40}$/.test(h) ? null : `"${a}" is not an address: it has ${h.length} characters after 0x and needs exactly 40 hex digits. Do not guess or retype addresses. Copy one from the library or from a contract's answer.`; };
 async function runRead({ address, signature, args = [] }) {
@@ -113,7 +115,7 @@ async function runRead({ address, signature, args = [] }) {
     if (((await toolFork.pub.getCode({ address: to })) ?? "0x") === "0x") return "There is no contract at this address on this network.";
     const it = item(signature, true);
     if (it.stateMutability !== "view" && it.stateMutability !== "pure") return `${it.name} is not a view function: read cannot call it.` + (SIM ? " Try it with the simulate tool." : "");
-    const r = await toolFork.pub.readContract({ address: to, abi: [it], functionName: it.name, args: it.inputs.map((x, i) => cast(args[i], x.type)) });
+    const r = await toolFork.pub.readContract({ address: to, abi: [it], functionName: it.name, args: it.inputs.map((x, i) => cast(args[i], x)) });
     return JSON.stringify(r, (_, v) => (typeof v === "bigint" ? v.toString() : v)).slice(0, 3000);
   } catch (e) {
     return "Failed: " + String(e.shortMessage || e.message).slice(0, 400);
@@ -121,29 +123,45 @@ async function runRead({ address, signature, args = [] }) {
 }
 async function ask(messages) {
   const t0 = Date.now();
-  let thinking = "", usage = null;
+  let thinking = "", usage = null, nudged = false, badCalls = 0;
   for (;;) {
     const res = await longFetch(m.url + "/chat/completions", {
       dispatcher: patient,
       method: "POST",
       headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
-      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && toolCalls < 40 ? { tools: toolList } : {}) }),
+      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && left > 0 ? { tools: toolList } : {}) }),
     });
-    if (!res.ok) throw new Error(`${m.url}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+    if (!res.ok) {
+      const body = (await res.text()).slice(0, 300);
+      // llama-server gives up on a tool call it cannot parse (a huge argument, cut off): tell the model, go on
+      if (res.status === 500 && /parse tool call/i.test(body) && badCalls++ < 3) {
+        console.log("    (a tool call that was not valid JSON)");
+        messages.push({ role: "user", content: "Your last tool call was not valid JSON, most likely one argument was far too long. Do not pass long hex data: give `signature` and `args` and let the tool encode. Go on." });
+        continue;
+      }
+      throw new Error(`${m.url}: ${res.status} ${body}`);
+    }
     const d = await res.json();
     const msg = d.choices[0].message;
     thinking += msg.reasoning_content || "";
     usage = d.usage;
+    // out of calls, a small model still writes one as text: say plainly that it is time to write
+    if (!msg.tool_calls?.length && TOOLS && left <= 0 && (researching ? /<tool_call>/.test(msg.content || "") : !/```/.test(msg.content || "")) && !nudged) {
+      nudged = true;
+      messages.push({ role: "assistant", content: msg.content || "" }, { role: "user", content: researching ? "You have no tool calls left. Write the notes now." : `You have no tool calls left. Write the app now with what you know: the whole ${FILE} in one \`\`\`tsx block.` });
+      continue;
+    }
     if (!msg.tool_calls?.length) return { text: msg.content || "", thinking, usage, seconds: Math.round((Date.now() - t0) / 1000) };
     messages.push({ role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls });
     for (const c of msg.tool_calls) {
       toolCalls++;
+      left--;
       let out;
       const key = c.function.name + c.function.arguments, times = (seen.get(key) ?? 0) + 1;
       seen.set(key, times);
       try {
         const a = JSON.parse(c.function.arguments), f = c.function.name;
-        if (a.address !== undefined && badAddr(a.address)) out = badAddr(a.address);
+        if (a.address !== undefined && !/^wallet$/i.test(a.address) && badAddr(a.address)) out = badAddr(a.address);
         else if (times > 2) out = "You already made this exact call " + (times - 1) + " times and the answer does not change. Do something different, or write the app.";
         else if (f === "abi") out = await runAbi(a);
         else if (f === "simulate") out = await simulate((toolFork ??= await startFork(chainId)), a);
@@ -151,6 +169,8 @@ async function ask(messages) {
         else out = await runRead(a);
       } catch (e) { out = "Failed: bad arguments: " + e.message; }
       console.log(`    ${c.function.name} ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
+      if (left === 5) out += `\n\n(5 tool calls left. Then write the ${researching ? "notes" : "app"}.)`;
+      if (left <= 0) out += `\n\n(That was your last tool call. Now write the ${researching ? "notes" : "app"}.)`;
       messages.push({ role: "tool", tool_call_id: c.id, content: out });
     }
   }
@@ -162,15 +182,41 @@ function code(text) {
 }
 
 const FILE = SE2 ? "app/page.tsx" : "src/App.tsx";
+// the names the task asks for: "- `amount`: ..." or "- `a`, `b`: as usual"
+const NAMES = [...new Set(read(`tasks/${task}/task.md`).split("Test names:")[1]?.split("\n").filter(l => l.startsWith("- ")).flatMap(l => [...l.split(":")[0].matchAll(/`([a-z0-9-]+)`/g)].map(x => x[1])) ?? [])];
+let names = 0;
+const CALLS = Number(opt("calls", 30)), LOOK = opt("look", "1") !== "0";
 const FIX = Number(opt("fix", 4)), REPAIR = Number(opt("repair", 2)), SMOKE = TOOLS ? Number(opt("smoke", 2)) : 0;
-const messages = [{ role: "system", content: system }, { role: "user", content: user }];
+const SPLIT = withs.includes("split") && TOOLS;
+let notes = "";
+if (SPLIT) {
+  // piece 1: find things out, write them down. Piece 2 starts clean: it never sees the tool chatter
+  researching = true;
+  left = CALLS;
+  const ask1 = [
+    { role: "system", content: system + "\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly." },
+    { role: "user", content: "# The app to build\n\n" + read(`tasks/${task}/task.md`) },
+  ];
+  const a = await ask(ask1);
+  notes = a.text.trim();
+  researching = false;
+  save("notes.md", notes);
+  save("research.json", ask1);
+  console.log(`  research (${a.seconds}s, ${toolCalls} tool calls): ${notes.length} characters of notes`);
+}
+const messages = [{ role: "system", content: system }, { role: "user", content: user + (notes ? "\n\n---\n\n# Notes from the research step (checked on chain)\n\n" + notes + "\n\nWrite the app from these notes. You do not need tools before your first answer." : "") }];
 save("prompt.md", system + "\n\n---\n\n" + user);
 const tries = [];
-let fixes = 0, repairs = 0, smokes = 0, final = null, src = null;
+let fixes = 0, repairs = 0, smokes = 0, looks = 0, looking = false, sm = null, final = null, src = null;
 for (let n = 1; ; n++) {
+  left = TOOLS ? (n === 1 ? (SPLIT ? 0 : CALLS) : Math.min(10, CALLS)) : 0; // a full budget to look around, a small one to fix
   const a = await ask(messages);
   messages.push({ role: "assistant", content: a.text });
-  const got = code(a.text);
+  let got = code(a.text);
+  // asked to look at its own page, it may say all is right: go on to the test with the file it has
+  if (!got && looking && src && /^\s*OK\b/i.test(a.text)) got = src;
+  const wasLook = looking;
+  looking = false;
   const t = { n, seconds: a.seconds, usage: a.usage, thinking: a.thinking.length };
   tries.push(t);
   let next;
@@ -181,16 +227,25 @@ for (let n = 1; ; n++) {
     src = got;
     save(`v${n}.tsx`, src);
     const b = build(src, work);
-    if (!b.ok) {
+    const missing = NAMES.filter(x => !src.includes(`data-test="${x}"`) && !new RegExp(`pill="${x}"`, "i").test(src) && !src.includes(`"${x}"`));
+    if (b.ok && missing.length && names++ < 2) {
+      t.kind = "names missing: " + missing.join(", ");
+      next = `It builds, but these test names from the task are on no element: ${missing.map(x => "`" + x + "`").join(", ")}. Put each on its element as data-test="name" (the button itself, the input itself). Answer with the whole corrected ${FILE} in one \`\`\`tsx block.`;
+    } else if (!b.ok) {
       t.kind = b.stage;
       t.errors = b.errors;
       final = { build: b, steps: [], passed: 0, total: 0 };
       next = fixes++ < FIX ? `It does not ${b.stage}:\n\n${b.errors}\n\nAnswer with the whole corrected src/App.tsx in one \`\`\`tsx block.` : null;
-    } else if (smokes < SMOKE && (t.problems = (await smoke(src, work, chainId)).problems).length) {
+    } else if (!wasLook && smokes < SMOKE && (sm = await smoke(src, work, chainId)) && (t.problems = sm.problems).length) {
       // the general check: no task knowledge, only what the wallet saw go wrong
       smokes++;
       t.kind = "trial run: " + t.problems.length + " problems";
       next = `It builds. Opened in the wallet, this went wrong:\n\n${t.problems.map(p => "- " + p).join("\n")}\n\nUse the read tool to find out why, then answer with the whole corrected src/App.tsx in one \`\`\`tsx block.`;
+    } else if (!wasLook && TOOLS && LOOK && looks++ < 1 && sm?.page) {
+      // no failed reads: show it the page. Wrong decimals and empty numbers show up here and nowhere else
+      looking = true;
+      t.kind = "look";
+      next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, answer with the whole corrected ${FILE} in one \`\`\`tsx block. If it is all right, answer with only: OK`;
     } else {
       const r = await grade(task, src, work);
       t.kind = "tried";

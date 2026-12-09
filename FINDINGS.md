@@ -2,6 +2,57 @@
 
 What a model needs to write an app Instant Wallet can run. Newest first. Numbers come from `node report.mjs`.
 
+## Qwen with tools instead of a cheat sheet (12-08)
+
+Qwen4-35B, local. One run per cell, test failures never shown to it (`--repair 0`), 20-minute cap.
+
+| App | facts in the prompt | tools only (read, abi) | + simulate + lookup |
+|---|---|---|---|
+| send-eth | 7/7 | 7/7 | |
+| wrap-eth | 6/6 | 6/6 | |
+| stake-eth | 8/8 | 6/8 | **8/8** (2.4 min) |
+| aave-usdc | 9/9 | 7/9 | **9/9** (14.8 min) |
+| morpho-vaults | 7/7 | 1/7 | **7/7** (5.4 min) |
+| earn-usdc | 8/8 | did not compile | **8/8** (10.9 min) |
+| borrow-usdc | 7/7 | 1/7 | 5/7, then ran out of time on a rerun |
+| ens-register | 7/7 | 3/7 | 4/7 |
+
+What this says:
+
+1. **Qwen can write the app. It lacks facts.** With the facts in the prompt it passes all eight.
+2. **A notes library it can search works almost as well as facts in the prompt** and does not need us to know the
+   app ahead of time. `lookup` is that search; `library/` is the notes.
+3. **It must be able to try a transaction.** On Stake it called Lido and got stETH when the task wanted wstETH.
+   One `simulate` call shows what the wallet ends up with.
+4. **It overuses tools.** Given 40 calls it used 40 (half of them simulate), then wrote a tool call as text instead
+   of code: a wasted 10 minutes. Now: 30 calls before the first answer, 10 after each report, a warning at 5 left,
+   and a plain "write the app now" when they run out. (Before this fix later rounds had no tool calls at all.)
+5. **It mangles addresses.** It typed 43-digit addresses and tried them 20 times. The tools now say "not an
+   address, N characters, do not retype" and refuse the same call a third time.
+6. **Small things it gets wrong again and again:** `useQuery` from wagmi (it is in react-query), `bigint` where a hex
+   string goes, named fields on a tuple that has none. These cost a round each. The kit guide now names the first.
+7. **Borrow and ENS are the limit today.** Many steps, long thinking (13 minutes before the first answer). These are
+   the apps to split into pieces.
+
+## Scaffold-ETH 2 or the small Vite kit? (12-08)
+
+Same apps, same facts in the prompt, same checks. Scaffold-ETH is stock (`KIT=se2`, see `kit-se2/`), with a guide of
+the same length as the Vite kit's. One run each: a first look, not a verdict.
+
+| App | Vite kit | Scaffold-ETH 2 |
+|---|---|---|
+| send-eth | 7/7 | 7/7 (2.0 min) |
+| wrap-eth | 6/6 | 6/6, after one type error (3.8 min) |
+| stake-eth | 4/8 first try (8/8 once shown the test report) | 5/8 first try: the Stake button never reached the wallet |
+
+- About even. Scaffold-ETH does not confuse it on simple apps. It used `useTransactor`, daisyUI and wagmi correctly.
+- On Stake it invented a hook (`useTransactorSafe`) and called it inside a click handler. More parts = more to
+  misuse.
+- A Scaffold-ETH build takes about a minute; Vite takes seconds. In a fix loop that adds up.
+- Scaffold-ETH sends one call per signature (wagmi's senders). The Vite kit batches approve + deposit into one. Apps
+  that need a batch were not compared.
+- The test wallet now takes hex `value`, which wagmi's own senders give.
+
 ## One test: Aave with no facts (12-05)
 
 Qwen 4, kit + ethskills, nothing written by hand about Aave. One run each.

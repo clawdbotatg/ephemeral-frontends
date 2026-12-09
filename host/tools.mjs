@@ -9,12 +9,34 @@ export const WALLET = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe"; // the test 
 const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
 const short = e => String(e.shortMessage || e.message || e).split("\n").slice(0, 3).join(" ").slice(0, 300);
 
-export const cast = (v, t) =>
-  t.endsWith("]") ? (typeof v === "string" ? JSON.parse(v) : v).map(x => cast(x, t.replace(/\[\d*\]$/, "")))
-  : /^u?int/.test(t) ? BigInt(v)
-  : t === "bool" ? v === true || v === "true"
-  : t === "address" ? getAddress(String(v).toLowerCase())
-  : v;
+/** A value a model wrote (strings, mostly) → what viem wants for this ABI parameter. `p` is the parameter, or its type. */
+export function cast(v, p) {
+  const t = typeof p === "string" ? p : p.type;
+  const parse = x => (typeof x === "string" && /^\s*[\[{]/.test(x) ? JSON.parse(x) : x);
+  if (t.endsWith("]")) {
+    const inner = t.replace(/\[\d*\]$/, "");
+    let list = parse(v);
+    if (!Array.isArray(list)) list = [list]; // one value where a list goes
+    return list.map(x => cast(x, typeof p === "string" ? inner : { ...p, type: inner }));
+  }
+  if (t === "tuple") {
+    const parts = p.components ?? [];
+    const o = parse(v);
+    if (Array.isArray(o)) return parts.map((c, i) => cast(o[i], c));
+    if (o && typeof o === "object") {
+      if (parts.some(c => !c.name)) throw new Error("the struct in the signature has no field names, so give its values as a list in order: [\"0x…\", \"500\", …], or name the fields in the signature: (address tokenIn, address tokenOut, …)");
+      const missing = parts.filter(c => !(c.name in o)).map(c => c.name);
+      if (missing.length) throw new Error("the struct is missing: " + missing.join(", "));
+      return Object.fromEntries(parts.map(c => [c.name, cast(o[c.name], c)]));
+    }
+    throw new Error("a struct argument must be a JSON list or object");
+  }
+  if (v === undefined || v === null) throw new Error(`an argument of type ${t} is missing`);
+  if (/^u?int/.test(t)) return BigInt(v);
+  if (t === "bool") return v === true || v === "true";
+  if (t === "address") return getAddress((/^(wallet|safe|me)$/i.test(String(v).trim()) ? WALLET : String(v)).toLowerCase());
+  return v;
+}
 
 /** A signature a model wrote → an ABI item. `view` = add it when the model left the mutability out. */
 export function item(signature, view = false) {
@@ -53,7 +75,7 @@ async function coin(fork, token) {
  * Run calls from the test wallet on the fork, one after another, and say what moved. Nothing is kept.
  * { calls: [{ to, signature?, args?, data?, value? (wei) }], give?: { "<token address>": "whole coins" } }
  */
-export async function simulate(fork, { calls = [], give: gifts = {} }) {
+export async function simulate(fork, { calls = [], give: gifts = {}, reads = [] }) {
   if (!Array.isArray(calls) || !calls.length) return "Failed: give at least one call in `calls`.";
   const snap = await fork.call("evm_snapshot");
   const out = [];
@@ -73,10 +95,10 @@ export async function simulate(fork, { calls = [], give: gifts = {} }) {
       n++;
       let to, data, label;
       try {
-        to = getAddress(String(c.to).toLowerCase());
+        to = cast(c.to, "address");
         if (c.signature) {
           const it = item(c.signature);
-          data = encodeFunctionData({ abi: [it], functionName: it.name, args: it.inputs.map((x, i) => cast((c.args || [])[i], x.type)) });
+          data = encodeFunctionData({ abi: [it], functionName: it.name, args: it.inputs.map((x, i) => cast((c.args || [])[i], x)) });
           label = it.name;
         } else {
           data = c.data || "0x";
@@ -127,6 +149,15 @@ export async function simulate(fork, { calls = [], give: gifts = {} }) {
       lines.push(`  ${d > 0n ? "+" : ""}${formatUnits(d, c.decimals)} ${c.symbol} (${t})`);
     }
     out.push(lines.length ? "What changed in the wallet:" : "Nothing changed in the wallet.", ...lines);
+    for (const r of Array.isArray(reads) ? reads.slice(0, 8) : []) {
+      try {
+        const it = item(r.signature, true);
+        const v = await fork.pub.readContract({ address: cast(r.address, "address"), abi: [it], functionName: it.name, args: it.inputs.map((x, i) => cast((r.args || [])[i], x)) });
+        out.push(`Afterwards ${it.name}(${(r.args || []).join(", ")}) = ${JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x)).slice(0, 600)}`);
+      } catch (e) {
+        out.push(`Afterwards ${String(r.signature).slice(0, 60)}: failed: ${short(e)}`);
+      }
+    }
   } catch (e) {
     out.push("Failed: " + short(e));
   } finally {
