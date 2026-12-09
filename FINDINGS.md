@@ -42,6 +42,8 @@ What a Railgun app needs (now in the repo):
    ways. A model cannot write this from memory, and the official SDK does not bundle for a browser without work.
 3. The note: the batch (wrap, approve, shield), and that the private balance is a scan of `Shield` events.
 
+With the note and the helper, Qwen: **6/6 twice**, in 5.7 and 4.7 min.
+
 Not covered: private send and unshield (they need a proof), and where the seed should live (now `localStorage`).
 
 General gap this showed: **name → address**. Searching the local ABI copy by contract name finds

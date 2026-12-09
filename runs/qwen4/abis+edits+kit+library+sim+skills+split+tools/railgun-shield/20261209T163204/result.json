@@ -1,0 +1,130 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "railgun-shield",
+  "at": "20261209T163204",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 6,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-railgun-shield/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and a 0zk address",
+        "ok": true
+      },
+      {
+        "name": "shields 1 ETH, signed once",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the wallet's ETH balance updates (1)",
+        "ok": true
+      },
+      {
+        "name": "shows the private balance (0.9975 WETH)",
+        "ok": true
+      },
+      {
+        "name": "stops shielding more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 133,
+      "usage": {
+        "completion_tokens": 5148,
+        "prompt_tokens": 20297,
+        "total_tokens": 25445,
+        "prompt_tokens_details": {
+          "cached_tokens": 1199
+        }
+      },
+      "thinking": 9980,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(136,10): error TS2741: Property 'startedAt' is missing in type '{ label: string; ms: number; }' but required in type '{ startedAt: number; ms: number; exact?: boolean | undefined; label: string; }'."
+    },
+    {
+      "n": 2,
+      "seconds": 38,
+      "usage": {
+        "completion_tokens": 243,
+        "prompt_tokens": 23619,
+        "total_tokens": 23862,
+        "prompt_tokens_details": {
+          "cached_tokens": 2020
+        }
+      },
+      "thinking": 540,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 7,
+      "usage": {
+        "completion_tokens": 142,
+        "prompt_tokens": 26344,
+        "total_tokens": 26486,
+        "prompt_tokens_details": {
+          "cached_tokens": 23615
+        }
+      },
+      "thinking": 478,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-railgun-shield/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and a 0zk address",
+            "ok": true
+          },
+          {
+            "name": "shields 1 ETH, signed once",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the wallet's ETH balance updates (1)",
+            "ok": true
+          },
+          {
+            "name": "shows the private balance (0.9975 WETH)",
+            "ok": true
+          },
+          {
+            "name": "stops shielding more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}
