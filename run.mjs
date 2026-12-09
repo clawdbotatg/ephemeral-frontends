@@ -136,7 +136,9 @@ async function ask(messages) {
       // llama-server gives up on a tool call it cannot parse (a huge argument, cut off): tell the model, go on
       if (res.status === 500 && /parse tool call/i.test(body) && badCalls++ < 3) {
         console.log("    (a tool call that was not valid JSON)");
-        messages.push({ role: "user", content: "Your last tool call was not valid JSON, most likely one argument was far too long. Do not pass long hex data: give `signature` and `args` and let the tool encode. Go on." });
+        // twice in one turn: it is stuck writing endless hex. Take the tools away so it writes what it has
+        if (badCalls >= 2) left = 0;
+        messages.push({ role: "user", content: badCalls >= 2 ? `That tool call was again not valid JSON. No more tool calls now: write the ${researching ? "notes" : "app"} with what you know.` : "Your last tool call was not valid JSON, most likely one argument was far too long. Do not pass long hex data (encoded calldata, init code): give `signature` and `args` and let the tool encode, or skip that check. Go on." });
         continue;
       }
       throw new Error(`${m.url}: ${res.status} ${body}`);

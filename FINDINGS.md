@@ -34,6 +34,33 @@ What this says:
 7. **Borrow and ENS are the limit today.** Many steps, long thinking (13 minutes before the first answer). These are
    the apps to split into pieces.
 
+## A new app, and splitting the job (12-08)
+
+**Swap ETH for USDC on Uniswap** (`swap-eth-usdc`): no library note, nobody had built it here.
+
+| Run | Score | What went wrong |
+|---|---|---|
+| tools, one chat | 3/6 (5.8 min) | swap worked; 5 ETH shown as 500000000000000 (`formatUnits(v, 4)`) |
+| + look step | 4/6 (10.4 min) | numbers right; the swap reverted: `simulate` could not take a struct, so it never tried it |
+| + struct fix + split | **6/6 (4.9 min)** | |
+
+**Borrow** (`borrow-usdc`), the hardest that passes: one chat gave 5/7, a timeout, 1/7. Split gave **7/7** (17.9 min).
+
+What was added, each for a failure seen above:
+
+- **Look.** After the app opens, the model gets the page's text beside what the test wallet holds (1 ETH, no
+  tokens) and fixes what is wrong, or says OK. Catches wrong decimals. Needs no knowledge of the app.
+- **Split** (`--with split`). Step 1: tools only, answer with notes (addresses, signatures, the order of calls seen
+  to work). Step 2: a new chat with the kit, the task and the notes; no tool chatter. In one chat the model writes
+  the app with 40–50k tokens of tool output above it, and the code gets worse.
+- **Test names.** A name from the task that is on no element is reported before the test.
+- **simulate** takes structs (JSON object when the signature names the fields), `WALLET` for the wallet's address,
+  and `reads` to see state after the calls.
+- **Our own false alarms cost the most time.** The trial run called the zero address "no contract here"; ENS uses it
+  on purpose, and Qwen spent two 20-minute runs chasing it. A wrong hint is worse than none.
+- **Endless hex.** Asked to simulate a call with long calldata, Qwen writes zeros until the token limit; the server
+  then rejects the tool call (HTTP 500). Twice in a turn now takes the tools away for that turn.
+
 ## Scaffold-ETH 2 or the small Vite kit? (12-08)
 
 Same apps, same facts in the prompt, same checks. Scaffold-ETH is stock (`KIT=se2`, see `kit-se2/`), with a guide of

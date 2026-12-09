@@ -346,6 +346,7 @@ export async function smoke(appSource, work, chainId) {
     await fork.setEth(safe, "1");
     // every address written in the code: spelled right, and a contract is there
     for (const a of new Set(appSource.match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) || [])) {
+      if (/^0x(0{40}|[eE]{40})$/.test(a)) continue; // "nobody" and "ETH": not contracts, and not mistakes
       if (a !== a.toLowerCase() && !isAddress(a)) problems.push(`Address ${a} in the code is not a real address (its checksum is wrong, so it was mistyped or made up). Reads from it fail without a word.`);
       else if (((await fork.pub.getCode({ address: getAddress(a.toLowerCase()) })) ?? "0x") === "0x") problems.push(`Address ${a} in the code has no contract on this network.`);
     }
@@ -368,7 +369,7 @@ export async function smoke(appSource, work, chainId) {
       const k = r.to + r.selector;
       if (seen.has(k)) continue;
       seen.add(k);
-      problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}`);
+      problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}` + (/^reverts/.test(r.why) ? " (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)" : ""));
     }
     for (const e of [...new Set(w.errors)].slice(0, 6)) problems.push("Browser console error: " + e);
     // a host the library names (Morpho's API) is allowed: the notes told the model to call it
