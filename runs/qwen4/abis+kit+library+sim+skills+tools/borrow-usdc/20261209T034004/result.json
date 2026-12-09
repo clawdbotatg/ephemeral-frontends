@@ -1,0 +1,54 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "borrow-usdc",
+  "at": "20261209T034004",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 25,
+  "final": {
+    "build": {
+      "ok": false,
+      "stage": "typecheck",
+      "errors": "src/App.tsx(45,55): error TS2304: Cannot find name 'Only'.\nsrc/App.tsx(117,100): error TS2322: Type 'bigint' is not assignable to type '`0x${string}`'."
+    },
+    "steps": [],
+    "passed": 0,
+    "total": 0
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 822,
+      "usage": {
+        "completion_tokens": 10939,
+        "prompt_tokens": 45361,
+        "total_tokens": 56300,
+        "prompt_tokens_details": {
+          "cached_tokens": 42662
+        }
+      },
+      "thinking": 44109,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(73,55): error TS2339: Property 'balance' does not exist on type 'readonly [balance: bigint, bigint]'.\nsrc/App.tsx(74,46): error TS2339: Property 'principal' does not exist on type 'readonly [principal: bigint, bigint, bigint, number, number]'.\nsrc/App.tsx(74,74): error TS2339: Property 'principal' does not exist on type 'readonly [principal: bigint, bigint, bigint, number, number]'.\nsrc/App.tsx(129,101): error TS2322: Type 'bigint' is not assignable to type '`0x${string}`'.\nsrc/App.tsx(198,41): error TS2339: Property 'balance' does not exist on type 'readonly [balance: bigint, bigint]'.\nsrc/App.tsx(217,8): error TS2304: Cannot find name 'Net'.\nsrc/App.tsx(228,8): error TS2304: Cannot find name 'KV'."
+    },
+    {
+      "n": 2,
+      "seconds": 287,
+      "usage": {
+        "completion_tokens": 12416,
+        "prompt_tokens": 50028,
+        "total_tokens": 62444,
+        "prompt_tokens_details": {
+          "cached_tokens": 45357
+        }
+      },
+      "thinking": 29988,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(45,55): error TS2304: Cannot find name 'Only'.\nsrc/App.tsx(117,100): error TS2322: Type 'bigint' is not assignable to type '`0x${string}`'."
+    }
+  ]
+}

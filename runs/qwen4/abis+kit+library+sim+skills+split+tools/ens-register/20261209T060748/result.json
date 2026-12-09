@@ -1,0 +1,123 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T060748",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 15,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efupxxcoxvbutest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 476,
+      "usage": {
+        "completion_tokens": 21081,
+        "prompt_tokens": 16730,
+        "total_tokens": 37811,
+        "prompt_tokens_details": {
+          "cached_tokens": 1154
+        }
+      },
+      "thinking": 62698,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 27,
+      "usage": {
+        "completion_tokens": 114,
+        "prompt_tokens": 21374,
+        "total_tokens": 21488,
+        "prompt_tokens_details": {
+          "cached_tokens": 1937
+        }
+      },
+      "thinking": 478,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efupxxcoxvbutest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

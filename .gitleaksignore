@@ -1,0 +1,5 @@
+# public Aave token addresses in run logs (aUSDC, variable debt USDC), not secrets
+runs/qwen4/abis+kit+library+sim+skills+split+tools/borrow-usdc/20261209T071522/notes.md:generic-api-key:8
+runs/qwen4/abis+kit+library+sim+skills+split+tools/borrow-usdc/20261209T071522/transcript.json:generic-api-key:8
+runs/qwen4/abis+kit+skills+tools/earn-usdc/20261209T004903/v2.tsx:generic-api-key:22
+runs/qwen4/abis+kit+skills+tools/earn-usdc/20261209T004903/transcript.json:generic-api-key:661

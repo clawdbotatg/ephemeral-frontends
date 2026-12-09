@@ -1,0 +1,181 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+skills+tools",
+  "task": "borrow-usdc",
+  "at": "20261209T010904",
+  "model": "qwen4",
+  "rounds": 5,
+  "fixes": 4,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 12,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-borrow-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "refuses a loan the ETH can't back",
+        "ok": true
+      },
+      {
+        "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+        "ok": false,
+        "why": "After putting up 1 ETH, asking for 500 USDC and pressing borrow, the app never asked the wallet to sign anything (waited 30 s)."
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+        "ok": false,
+        "why": "\"collateral\" should show 1. It shows: ETH put up\n0 ETH\n—"
+      },
+      {
+        "name": "shows the health factor from the chain",
+        "ok": false,
+        "why": "\"health\" should show 1.157920892373162e+59. It shows: Health factor\n—"
+      },
+      {
+        "name": "Repay all leaves nothing owed",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "Take back all returns the ETH",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      }
+    ],
+    "passed": 1,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 385,
+      "usage": {
+        "completion_tokens": 5670,
+        "prompt_tokens": 19650,
+        "total_tokens": 25320,
+        "prompt_tokens_details": {
+          "cached_tokens": 19266
+        }
+      },
+      "thinking": 32422,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(56,20): error TS7053: Element implicitly has an 'any' type because expression of type '1' can't be used to index type '{}'.\n    Property '1' does not exist on type '{}'.\nsrc/App.tsx(63,5): error TS2353: Object literal may only specify known properties, and 'select' does not exist in type '{ account?: `0x${string}` | Account | undefined; blockHash?: `0x${string}` | undefined; blockNumber?: bigint | undefined; authorizationList?: AuthorizationList<number, boolean> | undefined; ... 13 more ...; query?: StrictOmit<...> | undefined; }'.\nsrc/App.tsx(63,14): error TS7006: Parameter 'd' implicitly has an 'any' type.\nsrc/App.tsx(77,44): error TS2345: Argument of type '{ address: `0x${string}`; abi: { name: string; type: \"function\"; stateMutability: \"view\"; inputs: never[]; outputs: ({ name: string; type: \"uint80\"; } | { name: string; type: \"int256\"; } | { name: string; type: \"uint256\"; })[]; }[]; }' is not assignable to parameter of type 'ReadContractParameters<Abi | readonly unknown[], string, readonly unknow\n    Property 'functionName' is missing in type '{ address: `0x${string}`; abi: { name: string; type: \"function\"; stateMutability: \"view\"; inputs: never[]; outputs: ({ name: string; type: \"uint80\"; } | { name: string; type: \"int256\"; } | { name: string; type: \"uint256\"; })[]; }[]; }' but required in type\nsrc/App.tsx(270,14): error TS7053: Element implicitly has an 'any' type because expression of type '5' can't be used to index type '{}'.\n    Property '5' does not exist on type '{}'.\nsrc/App.tsx(276,69): error TS2554: Expected 2 arguments, but got 3.\nsrc/App.tsx(278,63): error TS2554: Expected 2 arguments, but got 3.\nsrc/App.tsx(290,117): error TS2554: Expected 2 arguments, but got 3."
+    },
+    {
+      "n": 2,
+      "seconds": 167,
+      "usage": {
+        "completion_tokens": 8236,
+        "prompt_tokens": 25918,
+        "total_tokens": 34154,
+        "prompt_tokens_details": {
+          "cached_tokens": 25319
+        }
+      },
+      "thinking": 9342,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(227,108): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(269,113): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(274,113): error TS2322: Type 'number' is not assignable to type 'bigint'."
+    },
+    {
+      "n": 3,
+      "seconds": 112,
+      "usage": {
+        "completion_tokens": 5496,
+        "prompt_tokens": 31520,
+        "total_tokens": 37016,
+        "prompt_tokens_details": {
+          "cached_tokens": 25914
+        }
+      },
+      "thinking": 174,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(227,108): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(269,113): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(274,113): error TS2322: Type 'number' is not assignable to type 'bigint'."
+    },
+    {
+      "n": 4,
+      "seconds": 151,
+      "usage": {
+        "completion_tokens": 7136,
+        "prompt_tokens": 37084,
+        "total_tokens": 44220,
+        "prompt_tokens_details": {
+          "cached_tokens": 31516
+        }
+      },
+      "thinking": 5493,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(226,116): error TS2322: Type 'bigint' is not assignable to type 'number'.\nsrc/App.tsx(227,112): error TS2322: Type 'bigint' is not assignable to type 'number'."
+    },
+    {
+      "n": 5,
+      "seconds": 115,
+      "usage": {
+        "completion_tokens": 5620,
+        "prompt_tokens": 42632,
+        "total_tokens": 48252,
+        "prompt_tokens_details": {
+          "cached_tokens": 37080
+        }
+      },
+      "thinking": 565,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-borrow-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "refuses a loan the ETH can't back",
+            "ok": true
+          },
+          {
+            "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+            "ok": false,
+            "why": "After putting up 1 ETH, asking for 500 USDC and pressing borrow, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+            "ok": false,
+            "why": "\"collateral\" should show 1. It shows: ETH put up\n0 ETH\n—"
+          },
+          {
+            "name": "shows the health factor from the chain",
+            "ok": false,
+            "why": "\"health\" should show 1.157920892373162e+59. It shows: Health factor\n—"
+          },
+          {
+            "name": "Repay all leaves nothing owed",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "Take back all returns the ETH",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          }
+        ],
+        "passed": 1,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

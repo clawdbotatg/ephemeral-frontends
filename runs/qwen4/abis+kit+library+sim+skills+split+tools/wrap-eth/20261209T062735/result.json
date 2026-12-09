@@ -1,0 +1,130 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "wrap-eth",
+  "at": "20261209T062735",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 10,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-wrap-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": true
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": true
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 88,
+      "usage": {
+        "completion_tokens": 3339,
+        "prompt_tokens": 15895,
+        "total_tokens": 19234,
+        "prompt_tokens_details": {
+          "cached_tokens": 1150
+        }
+      },
+      "thinking": 4751,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(97,18): error TS2345: Argument of type '{ to: `0x${string}`; data: string; value: bigint; }[] | { to: `0x${string}`; data: `0x${string}`; }[]' is not assignable to parameter of type 'Call[]'.\n    Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 2,
+      "seconds": 61,
+      "usage": {
+        "completion_tokens": 2118,
+        "prompt_tokens": 18818,
+        "total_tokens": 20936,
+        "prompt_tokens_details": {
+          "cached_tokens": 1659
+        }
+      },
+      "thinking": 541,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 72,
+      "usage": {
+        "completion_tokens": 2075,
+        "prompt_tokens": 21663,
+        "total_tokens": 23738,
+        "prompt_tokens_details": {
+          "cached_tokens": 21301
+        }
+      },
+      "thinking": 1431,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-wrap-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": true
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": true
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

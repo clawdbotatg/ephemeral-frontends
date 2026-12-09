@@ -34,6 +34,31 @@ What this says:
 7. **Borrow and ENS are the limit today.** Many steps, long thinking (13 minutes before the first answer). These are
    the apps to split into pieces.
 
+## All nine apps, one run each, final setup (12-08)
+
+`--with kit,skills,tools,abis,sim,library,split --repair 0`, 20-minute cap. No facts in the prompt.
+
+| App | Score | Time |
+|---|---|---|
+| send-eth | 7/7 | 6.6 min |
+| wrap-eth | 6/6 | 5.2 min |
+| stake-eth | 8/8 | 3.9 min |
+| aave-usdc | 9/9 | 3.8 min |
+| morpho-vaults | 7/7 | 6.4 min |
+| borrow-usdc | 7/7 | 11.5 min |
+| swap-eth-usdc | 4/6 | 8.4 min (passed 6/6 the run before) |
+| ens-register | 5/7 | 15.2 min (passed 7/7 the run before) |
+| earn-usdc | ran out of time | 20 min (passed 8/8 without split) |
+
+Six of nine pass. The other three each passed in an earlier run: what is left is luck from run to run, not something
+Qwen cannot do. Split costs the two easy apps time (send 2.7 → 6.6 min) and buys the hard ones.
+
+Next:
+- Run each app 3 times to get real pass rates. One run per cell says little.
+- A failed build could be thrown away and started fresh (5 minutes) instead of repaired.
+- `simulate` sometimes says "FAILS when sent" for calls that worked a moment before. Qwen noticed. Find out why.
+- Custom errors come back as bare selectors (`0x47bc4b2c`). Decode them from the local ABIs.
+
 ## A new app, and splitting the job (12-08)
 
 **Swap ETH for USDC on Uniswap** (`swap-eth-usdc`): no library note, nobody had built it here.

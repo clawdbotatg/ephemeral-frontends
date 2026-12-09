@@ -1,0 +1,123 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "borrow-usdc",
+  "at": "20261209T071522",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 29,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-borrow-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "refuses a loan the ETH can't back",
+        "ok": true
+      },
+      {
+        "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+        "ok": true
+      },
+      {
+        "name": "shows the health factor from the chain",
+        "ok": true
+      },
+      {
+        "name": "Repay all leaves nothing owed",
+        "ok": true
+      },
+      {
+        "name": "Take back all returns the ETH",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 225,
+      "usage": {
+        "completion_tokens": 10238,
+        "prompt_tokens": 16621,
+        "total_tokens": 26859,
+        "prompt_tokens_details": {
+          "cached_tokens": 1150
+        }
+      },
+      "thinking": 19733,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 1035,
+        "prompt_tokens": 21447,
+        "total_tokens": 22482,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 4066,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-borrow-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "refuses a loan the ETH can't back",
+            "ok": true
+          },
+          {
+            "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+            "ok": true
+          },
+          {
+            "name": "shows the health factor from the chain",
+            "ok": true
+          },
+          {
+            "name": "Repay all leaves nothing owed",
+            "ok": true
+          },
+          {
+            "name": "Take back all returns the ETH",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

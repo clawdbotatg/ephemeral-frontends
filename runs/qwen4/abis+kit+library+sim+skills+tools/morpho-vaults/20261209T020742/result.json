@@ -1,0 +1,128 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T020742",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 14,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-morpho-vaults/dist"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 224,
+      "usage": {
+        "completion_tokens": 4580,
+        "prompt_tokens": 27799,
+        "total_tokens": 32379,
+        "prompt_tokens_details": {
+          "cached_tokens": 26429
+        }
+      },
+      "thinking": 18036,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(165,18): error TS2345: Argument of type '{ to: `0x${string}`; data: string; }[]' is not assignable to parameter of type 'Call[]'.\n    Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 2,
+      "seconds": 58,
+      "usage": {
+        "completion_tokens": 2813,
+        "prompt_tokens": 31052,
+        "total_tokens": 33865,
+        "prompt_tokens_details": {
+          "cached_tokens": 27795
+        }
+      },
+      "thinking": 42,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-morpho-vaults/dist"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

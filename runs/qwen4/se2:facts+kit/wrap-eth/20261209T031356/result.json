@@ -1,0 +1,119 @@
+{
+  "who": "qwen4",
+  "level": "se2:facts+kit",
+  "task": "wrap-eth",
+  "at": "20261209T031356",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 0,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": true
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": true
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 168,
+      "usage": {
+        "completion_tokens": 7886,
+        "prompt_tokens": 2555,
+        "total_tokens": 10441,
+        "prompt_tokens_details": {
+          "cached_tokens": 557
+        }
+      },
+      "thinking": 19983,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(28,3): error TS2322: Type '{ readonly type: \"event\"; readonly name: \"Approval\"; readonly inputs: readonly [{ readonly indexed: true; readonly name: \"owner\"; readonly type: \"address\"; }, { readonly indexed: true; readonly name: \"spender\"; readonly type: \"address\"; }, { ...; }]; } | ... 9 more ... | { ...; }' is not assignable to type 'string'.\n    Type '{ readonly type: \"event\"; readonly name: \"Approval\"; readonly inputs: readonly [{ readonly indexed: true; readonly name: \"owner\"; readonly type: \"address\"; }, { readonly indexed: true; readonly name: \"spender\"; readonly type: \"address\"; }, { ...; }]; }' is not assignable to type 'string'.\napp/page.tsx(29,3): error TS2322: Type '{ readonly type: \"event\"; readonly name: \"Transfer\"; readonly inputs: readonly [{ readonly indexed: true; readonly name: \"from\"; readonly type: \"address\"; }, { readonly indexed: true; readonly name: \"to\"; readonly type: \"address\"; }, { ...; }]; }' is not assignable to type 'string'.\napp/page.tsx(30,3): error TS2322: Type '{ readonly type: \"function\"; readonly name: \"allowance\"; readonly stateMutability: \"view\"; readonly inputs: readonly [{ readonly name: \"owner\"; readonly type: \"address\"; }, { readonly name: \"spender\"; readonly type: \"address\"; }]; readonly outputs: readonly [...]; }' is not assignable to type 'string'."
+    },
+    {
+      "n": 2,
+      "seconds": 60,
+      "usage": {
+        "completion_tokens": 3084,
+        "prompt_tokens": 5367,
+        "total_tokens": 8451,
+        "prompt_tokens_details": {
+          "cached_tokens": 2551
+        }
+      },
+      "thinking": 2161,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": true
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": true
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": []
+      }
+    }
+  ]
+}

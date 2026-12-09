@@ -1,0 +1,142 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "borrow-usdc",
+  "at": "20261209T023846",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 2,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 40,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-borrow-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "refuses a loan the ETH can't back",
+        "ok": false,
+        "why": "After putting up 0.1 ETH, asking for 100000 USDC and pressing borrow, the app asked the wallet to sign. It should have stopped the user first."
+      },
+      {
+        "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+        "ok": false,
+        "why": "\"debt\" should show 500. It shows: 0 USDC"
+      },
+      {
+        "name": "shows the health factor from the chain",
+        "ok": true
+      },
+      {
+        "name": "Repay all leaves nothing owed",
+        "ok": true
+      },
+      {
+        "name": "Take back all returns the ETH",
+        "ok": true
+      }
+    ],
+    "passed": 5,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 570,
+      "usage": {
+        "completion_tokens": 2065,
+        "prompt_tokens": 41632,
+        "total_tokens": 43697,
+        "prompt_tokens_details": {
+          "cached_tokens": 943
+        }
+      },
+      "thinking": 17757,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 157,
+      "usage": {
+        "completion_tokens": 7309,
+        "prompt_tokens": 43066,
+        "total_tokens": 50375,
+        "prompt_tokens_details": {
+          "cached_tokens": 41628
+        }
+      },
+      "thinking": 11296,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(233,55): error TS2322: Type '\"withdraw\"' is not assignable to type '\"symbol\" | `0x${string}` | \"name\" | \"balanceOf\" | \"allowance\" | \"approve\" | \"decimals\" | \"totalSupply\" | \"transfer\" | \"transferFrom\" | undefined'.\nsrc/App.tsx(233,88): error TS2322: Type 'bigint' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 3,
+      "seconds": 100,
+      "usage": {
+        "completion_tokens": 4787,
+        "prompt_tokens": 47063,
+        "total_tokens": 51850,
+        "prompt_tokens_details": {
+          "cached_tokens": 43062
+        }
+      },
+      "thinking": 3236,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-borrow-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "refuses a loan the ETH can't back",
+            "ok": false,
+            "why": "After putting up 0.1 ETH, asking for 100000 USDC and pressing borrow, the app asked the wallet to sign. It should have stopped the user first."
+          },
+          {
+            "name": "puts up 1 ETH and borrows 500 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows what is put up (1 ETH) and owed (500 USDC)",
+            "ok": false,
+            "why": "\"debt\" should show 500. It shows: 0 USDC"
+          },
+          {
+            "name": "shows the health factor from the chain",
+            "ok": true
+          },
+          {
+            "name": "Repay all leaves nothing owed",
+            "ok": true
+          },
+          {
+            "name": "Take back all returns the ETH",
+            "ok": true
+          }
+        ],
+        "passed": 5,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

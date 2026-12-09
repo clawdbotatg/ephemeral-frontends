@@ -1,0 +1,155 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "send-eth",
+  "at": "20261209T062059",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 1,
+  "toolCalls": 14,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-send-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows the wallet's ETH balance (2)",
+        "ok": true
+      },
+      {
+        "name": "sends 0.5 ETH to the address",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the balance updates to 1.5",
+        "ok": true
+      },
+      {
+        "name": "stops a bad address",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 88,
+      "usage": {
+        "completion_tokens": 3286,
+        "prompt_tokens": 16005,
+        "total_tokens": 19291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 4711,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(68,29): error TS2532: Object is possibly 'undefined'.\nsrc/App.tsx(68,67): error TS2532: Object is possibly 'undefined'.\nsrc/App.tsx(69,15): error TS2532: Object is possibly 'undefined'.\nsrc/App.tsx(70,21): error TS2532: Object is possibly 'undefined'.\nsrc/App.tsx(71,24): error TS2304: Cannot find name 'formatUnits'."
+    },
+    {
+      "n": 2,
+      "seconds": 58,
+      "usage": {
+        "completion_tokens": 1961,
+        "prompt_tokens": 18838,
+        "total_tokens": 20799,
+        "prompt_tokens_details": {
+          "cached_tokens": 1659
+        }
+      },
+      "thinking": 137,
+      "problems": [
+        "Address 0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419 in the code has no contract on this network."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 63,
+      "usage": {
+        "completion_tokens": 1698,
+        "prompt_tokens": 21439,
+        "total_tokens": 23137,
+        "prompt_tokens_details": {
+          "cached_tokens": 21416
+        }
+      },
+      "thinking": 4338,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 4,
+      "usage": {
+        "completion_tokens": 87,
+        "prompt_tokens": 22822,
+        "total_tokens": 22909,
+        "prompt_tokens_details": {
+          "cached_tokens": 21435
+        }
+      },
+      "thinking": 315,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-send-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows the wallet's ETH balance (2)",
+            "ok": true
+          },
+          {
+            "name": "sends 0.5 ETH to the address",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the balance updates to 1.5",
+            "ok": true
+          },
+          {
+            "name": "stops a bad address",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

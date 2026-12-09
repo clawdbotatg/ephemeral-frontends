@@ -1,0 +1,159 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T072653",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 1,
+  "toolCalls": 27,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efpmobzphxxxtest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": false,
+        "why": "the wallet's primary name on chain is \"\", expected \"efpmobzphxxxtest.eth\""
+      },
+      {
+        "name": "shows the primary name",
+        "ok": false,
+        "why": "locator.waitFor: Timeout 20000ms exceeded."
+      }
+    ],
+    "passed": 5,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 201,
+      "usage": {
+        "completion_tokens": 8804,
+        "prompt_tokens": 16372,
+        "total_tokens": 25176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 18025,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(202,22): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(275,57): error TS2322: Type 'number' is not assignable to type 'bigint'.\nsrc/App.tsx(321,74): error TS2322: Type 'number' is not assignable to type 'bigint'."
+    },
+    {
+      "n": 2,
+      "seconds": 115,
+      "usage": {
+        "completion_tokens": 4518,
+        "prompt_tokens": 21155,
+        "total_tokens": 25673,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 1980,
+      "problems": [
+        "A read failed: contract 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe, function selector 0x2126a923: reverts (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)"
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 100,
+      "usage": {
+        "completion_tokens": 4155,
+        "prompt_tokens": 25591,
+        "total_tokens": 29746,
+        "prompt_tokens_details": {
+          "cached_tokens": 25164
+        }
+      },
+      "thinking": 2051,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 80,
+      "usage": {
+        "completion_tokens": 1200,
+        "prompt_tokens": 30605,
+        "total_tokens": 31805,
+        "prompt_tokens_details": {
+          "cached_tokens": 30582
+        }
+      },
+      "thinking": 10033,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efpmobzphxxxtest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": false,
+            "why": "the wallet's primary name on chain is \"\", expected \"efpmobzphxxxtest.eth\""
+          },
+          {
+            "name": "shows the primary name",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 20000ms exceeded."
+          }
+        ],
+        "passed": 5,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

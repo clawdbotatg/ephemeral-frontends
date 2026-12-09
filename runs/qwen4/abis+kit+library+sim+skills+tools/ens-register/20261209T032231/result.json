@@ -1,0 +1,132 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "ens-register",
+  "at": "20261209T032231",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 1,
+  "smokes": 1,
+  "toolCalls": 29,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efdwxxxbpugutest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": false,
+        "why": "After waiting for finish to turn on and pressing it, the app asked the wallet to sign, but it failed: call 2 of 4 reverts: execution reverted: custom error 0x2a7b2d20: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": false,
+        "why": "the wallet's primary name on chain is \"\", expected \"efdwxxxbpugutest.eth\""
+      },
+      {
+        "name": "shows the primary name",
+        "ok": false,
+        "why": "locator.waitFor: Timeout 20000ms exceeded."
+      }
+    ],
+    "passed": 4,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 732,
+      "usage": {
+        "completion_tokens": 4021,
+        "prompt_tokens": 46224,
+        "total_tokens": 50245,
+        "prompt_tokens_details": {
+          "cached_tokens": 46012
+        }
+      },
+      "thinking": 21530,
+      "problems": [
+        "Address 0x0000000000000000000000000000000000000000 in the code has no contract on this network."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 2,
+      "seconds": 184,
+      "usage": {
+        "completion_tokens": 4090,
+        "prompt_tokens": 51073,
+        "total_tokens": 55163,
+        "prompt_tokens_details": {
+          "cached_tokens": 50513
+        }
+      },
+      "thinking": 15088,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efdwxxxbpugutest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": false,
+            "why": "After waiting for finish to turn on and pressing it, the app asked the wallet to sign, but it failed: call 2 of 4 reverts: execution reverted: custom error 0x2a7b2d20: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": false,
+            "why": "the wallet's primary name on chain is \"\", expected \"efdwxxxbpugutest.eth\""
+          },
+          {
+            "name": "shows the primary name",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 20000ms exceeded."
+          }
+        ],
+        "passed": 4,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

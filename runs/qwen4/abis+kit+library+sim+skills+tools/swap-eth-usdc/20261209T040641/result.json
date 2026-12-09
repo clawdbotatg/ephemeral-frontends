@@ -1,0 +1,136 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T040641",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 28,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-swap-eth-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1421.32 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 3,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 353,
+      "usage": {
+        "completion_tokens": 3220,
+        "prompt_tokens": 30497,
+        "total_tokens": 33717,
+        "prompt_tokens_details": {
+          "cached_tokens": 30420
+        }
+      },
+      "thinking": 5094,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(184,17): error TS2322: Type 'bigint | undefined' is not assignable to type 'bigint'.\n    Type 'undefined' is not assignable to type 'bigint'.\nsrc/App.tsx(198,8): error TS2304: Cannot find name 'Net'."
+    },
+    {
+      "n": 2,
+      "seconds": 56,
+      "usage": {
+        "completion_tokens": 2970,
+        "prompt_tokens": 33822,
+        "total_tokens": 36792,
+        "prompt_tokens_details": {
+          "cached_tokens": 33717
+        }
+      },
+      "thinking": 784,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 7,
+      "usage": {
+        "completion_tokens": 77,
+        "prompt_tokens": 36712,
+        "total_tokens": 36789,
+        "prompt_tokens_details": {
+          "cached_tokens": 33818
+        }
+      },
+      "thinking": 230,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-swap-eth-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1421.32 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 3,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

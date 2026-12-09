@@ -1,0 +1,166 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+skills+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T003435",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 1,
+  "smokes": 1,
+  "toolCalls": 41,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-morpho-vaults/dist"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": false,
+        "why": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": false,
+        "why": "locator.click: Timeout 30000ms exceeded."
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": false,
+        "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": false,
+        "why": "locator.fill: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      }
+    ],
+    "passed": 1,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 238,
+      "usage": {
+        "completion_tokens": 399,
+        "prompt_tokens": 21601,
+        "total_tokens": 22000,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 13211,
+      "kind": "no code"
+    },
+    {
+      "n": 2,
+      "seconds": 97,
+      "usage": {
+        "completion_tokens": 4605,
+        "prompt_tokens": 22032,
+        "total_tokens": 26637,
+        "prompt_tokens_details": {
+          "cached_tokens": 21999
+        }
+      },
+      "thinking": 8432,
+      "problems": [
+        "Address 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2 in the code has no contract on this network."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 105,
+      "usage": {
+        "completion_tokens": 4142,
+        "prompt_tokens": 24655,
+        "total_tokens": 28797,
+        "prompt_tokens_details": {
+          "cached_tokens": 22028
+        }
+      },
+      "thinking": 13030,
+      "kind": "no code"
+    },
+    {
+      "n": 4,
+      "seconds": 71,
+      "usage": {
+        "completion_tokens": 3412,
+        "prompt_tokens": 24932,
+        "total_tokens": 28344,
+        "prompt_tokens_details": {
+          "cached_tokens": 24651
+        }
+      },
+      "thinking": 2713,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-morpho-vaults/dist"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 30000ms exceeded."
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 30000ms exceeded."
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": false,
+            "why": "locator.fill: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          }
+        ],
+        "passed": 1,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

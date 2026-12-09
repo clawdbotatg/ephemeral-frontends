@@ -1,0 +1,98 @@
+{
+  "who": "gold-se2",
+  "level": "kit",
+  "task": "wrap-eth",
+  "at": "20261209T021019",
+  "rounds": 1,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": false,
+        "why": "After typing 1 and pressing wrap, the app asked the wallet to sign, but it failed: bad 'value' (must be a decimal string of wei): 0xde0b6b3a7640000"
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": false,
+        "why": "\"weth-balance\" should show 1. It shows: 0 WETH"
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": false,
+        "why": "\"weth-balance\" should show 0.6. It shows: 0 WETH"
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 2,
+    "total": 6,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra",
+      "⚡️ ~ file: useTransactor.ts ~ error ContractFunctionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x4200000000000000000000000000000000000006\n  value:  1 ETH\n  data:   0xd0e30db0\n \nContract Call:\n  address:   0x420000"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "kind": "given",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": false,
+            "why": "After typing 1 and pressing wrap, the app asked the wallet to sign, but it failed: bad 'value' (must be a decimal string of wei): 0xde0b6b3a7640000"
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": false,
+            "why": "\"weth-balance\" should show 1. It shows: 0 WETH"
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": false,
+            "why": "\"weth-balance\" should show 0.6. It shows: 0 WETH"
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 2,
+        "total": 6,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra",
+          "⚡️ ~ file: useTransactor.ts ~ error ContractFunctionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x4200000000000000000000000000000000000006\n  value:  1 ETH\n  data:   0xd0e30db0\n \nContract Call:\n  address:   0x420000"
+        ],
+        "external": []
+      }
+    }
+  ]
+}

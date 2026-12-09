@@ -1,0 +1,136 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "earn-usdc",
+  "at": "20261209T022751",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 12,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-earn-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "best rate first",
+        "ok": true
+      },
+      {
+        "name": "Aave's and Compound's rates match the chain",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into Compound, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in Compound)",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Compound",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "deposits 50 USDC into Aave",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 283,
+      "usage": {
+        "completion_tokens": 5024,
+        "prompt_tokens": 26546,
+        "total_tokens": 31570,
+        "prompt_tokens_details": {
+          "cached_tokens": 25694
+        }
+      },
+      "thinking": 9848,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(144,11): error TS2322: Type '\"asset\"' is not assignable to type '\"symbol\" | \"name\" | \"balanceOf\" | \"allowance\" | \"decimals\" | \"totalSupply\"'.\nsrc/App.tsx(205,44): error TS7053: Element implicitly has an 'any' type because expression of type '2' can't be used to index type '{ configuration: bigint; liquidityIndex: bigint; currentLiquidityRate: bigint; currentVariableBorrowRate: bigint; currentStaticBorrowRate: bigint; averageStableBorrowRate: bigint; lastUpdateTimestamp: number; ... 7 more ...; isolationModeTotalDebt: bigint; }'.\n    Property '2' does not exist on type '{ configuration: bigint; liquidityIndex: bigint; currentLiquidityRate: bigint; currentVariableBorrowRate: bigint; currentStaticBorrowRate: bigint; averageStableBorrowRate: bigint; lastUpdateTimestamp: number; ... 7 more ...; isolationModeTotalDebt: bigint; }'.\nsrc/App.tsx(234,32): error TS2345: Argument of type '`0x${string}`' is not assignable to parameter of type 'bigint'.\nsrc/App.tsx(253,26): error TS2322: Type '`0x${string}`' is not assignable to type 'bigint'.\nsrc/App.tsx(285,28): error TS2345: Argument of type '`0x${string}`' is not assignable to parameter of type 'bigint'.\nsrc/App.tsx(302,26): error TS2322: Type '`0x${string}`' is not assignable to type 'bigint'.\nsrc/App.tsx(325,29): error TS2345: Argument of type '`0x${string}`' is not assignable to parameter of type 'bigint'.\nsrc/App.tsx(328,89): error TS2322: Type '`0x${string}`' is not assignable to type 'bigint'."
+    },
+    {
+      "n": 2,
+      "seconds": 325,
+      "usage": {
+        "completion_tokens": 15287,
+        "prompt_tokens": 32070,
+        "total_tokens": 47357,
+        "prompt_tokens_details": {
+          "cached_tokens": 31569
+        }
+      },
+      "thinking": 34847,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

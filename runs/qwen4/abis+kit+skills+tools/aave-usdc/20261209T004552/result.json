@@ -1,0 +1,129 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+skills+tools",
+  "task": "aave-usdc",
+  "at": "20261209T004552",
+  "model": "qwen4",
+  "rounds": 1,
+  "fixes": 0,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 8,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-aave-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": false,
+        "why": "After pressing max and then withdraw, the app asked the wallet to sign, but it failed: call 1 of 1 reverts: execution reverted: custom error 0x2c5211c6"
+      },
+      {
+        "name": "the position shows 0",
+        "ok": false,
+        "why": "\"position\" should show 0. It shows: 59.999999 USDC"
+      }
+    ],
+    "passed": 7,
+    "total": 9,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 133,
+      "usage": {
+        "completion_tokens": 3033,
+        "prompt_tokens": 18537,
+        "total_tokens": 21570,
+        "prompt_tokens_details": {
+          "cached_tokens": 18477
+        }
+      },
+      "thinking": 10308,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "After pressing max and then withdraw, the app asked the wallet to sign, but it failed: call 1 of 1 reverts: execution reverted: custom error 0x2c5211c6"
+          },
+          {
+            "name": "the position shows 0",
+            "ok": false,
+            "why": "\"position\" should show 0. It shows: 59.999999 USDC"
+          }
+        ],
+        "passed": 7,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

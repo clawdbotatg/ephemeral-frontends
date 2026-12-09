@@ -1,0 +1,122 @@
+{
+  "who": "qwen4",
+  "level": "se2:facts+kit",
+  "task": "stake-eth",
+  "at": "20261209T031852",
+  "model": "qwen4",
+  "rounds": 1,
+  "fixes": 0,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 0,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 wstETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.2514 ETH per wstETH)",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+        "ok": true
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": false,
+        "why": "After typing 1 and pressing stake, the app never asked the wallet to sign anything (waited 30 s)."
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": false,
+        "why": "After pressing stake again after a cancel, the app never asked the wallet to sign anything (waited 30 s)."
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 5,
+    "total": 8,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 69,
+      "usage": {
+        "completion_tokens": 3601,
+        "prompt_tokens": 2680,
+        "total_tokens": 6281,
+        "prompt_tokens_details": {
+          "cached_tokens": 557
+        }
+      },
+      "thinking": 477,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2514 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": false,
+            "why": "After typing 1 and pressing stake, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": false,
+            "why": "After pressing stake again after a cancel, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 5,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

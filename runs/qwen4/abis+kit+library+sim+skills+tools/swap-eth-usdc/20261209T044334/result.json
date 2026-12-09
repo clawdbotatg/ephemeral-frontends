@@ -1,0 +1,149 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T044334",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 28,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-swap-eth-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1422.18 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": false,
+        "why": "After typing 1 and pressing swap, the app asked the wallet to sign, but it failed: call 3 of 3 reverts: execution reverted"
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 4,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 434,
+      "usage": {
+        "completion_tokens": 7837,
+        "prompt_tokens": 28440,
+        "total_tokens": 36277,
+        "prompt_tokens_details": {
+          "cached_tokens": 28359
+        }
+      },
+      "thinking": 7942,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(81,10): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.\nsrc/App.tsx(122,37): error TS2448: Block-scoped variable 'allowanceVal' used before its declaration."
+    },
+    {
+      "n": 2,
+      "seconds": 59,
+      "usage": {
+        "completion_tokens": 3058,
+        "prompt_tokens": 36380,
+        "total_tokens": 39438,
+        "prompt_tokens_details": {
+          "cached_tokens": 36276
+        }
+      },
+      "thinking": 1908,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(110,38): error TS2339: Property 'amountOut' does not exist on type 'never'."
+    },
+    {
+      "n": 3,
+      "seconds": 58,
+      "usage": {
+        "completion_tokens": 2827,
+        "prompt_tokens": 38999,
+        "total_tokens": 41826,
+        "prompt_tokens_details": {
+          "cached_tokens": 36376
+        }
+      },
+      "thinking": 1182,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 6,
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 41675,
+        "total_tokens": 41759,
+        "prompt_tokens_details": {
+          "cached_tokens": 38995
+        }
+      },
+      "thinking": 306,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+tools-swap-eth-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1422.18 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": false,
+            "why": "After typing 1 and pressing swap, the app asked the wallet to sign, but it failed: call 3 of 3 reverts: execution reverted"
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 4,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T070700",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 12,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-swap-eth-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1431.91 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": false,
+        "why": "After typing 1 and pressing swap, the app asked the wallet to sign, but it failed: call 1 of 1 reverts: execution reverted"
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 4,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 98,
+      "usage": {
+        "completion_tokens": 3925,
+        "prompt_tokens": 16528,
+        "total_tokens": 20453,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 4299,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(117,40): error TS2339: Property 'data' does not exist on type 'never'.\nsrc/App.tsx(143,30): error TS2339: Property 'data' does not exist on type 'never'."
+    },
+    {
+      "n": 2,
+      "seconds": 173,
+      "usage": {
+        "completion_tokens": 7126,
+        "prompt_tokens": 19922,
+        "total_tokens": 27048,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 15135,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 45,
+      "usage": {
+        "completion_tokens": 316,
+        "prompt_tokens": 23265,
+        "total_tokens": 23581,
+        "prompt_tokens_details": {
+          "cached_tokens": 22657
+        }
+      },
+      "thinking": 3856,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-swap-eth-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1431.91 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": false,
+            "why": "After typing 1 and pressing swap, the app asked the wallet to sign, but it failed: call 1 of 1 reverts: execution reverted"
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 4,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

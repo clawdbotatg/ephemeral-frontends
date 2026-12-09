@@ -1,0 +1,153 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+skills+tools",
+  "task": "stake-eth",
+  "at": "20261209T002826",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 1,
+  "toolCalls": 23,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-stake-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 wstETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.2514 ETH per wstETH)",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+        "ok": true
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": false,
+        "why": "wstETH in the wallet: expected 0.7991061764844446, got 0"
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"wsteth-balance\" should show 0.7991061764844446. It shows: 0 wstETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 8,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 127,
+      "usage": {
+        "completion_tokens": 2945,
+        "prompt_tokens": 19022,
+        "total_tokens": 21967,
+        "prompt_tokens_details": {
+          "cached_tokens": 18761
+        }
+      },
+      "thinking": 5727,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(102,57): error TS2554: Expected 2 arguments, but got 3."
+    },
+    {
+      "n": 2,
+      "seconds": 38,
+      "usage": {
+        "completion_tokens": 1900,
+        "prompt_tokens": 21363,
+        "total_tokens": 23263,
+        "prompt_tokens_details": {
+          "cached_tokens": 19018
+        }
+      },
+      "thinking": 123,
+      "problems": [
+        "Address 0x0000000000000000000000000000000000000000 in the code has no contract on this network."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 125,
+      "usage": {
+        "completion_tokens": 3695,
+        "prompt_tokens": 24138,
+        "total_tokens": 27833,
+        "prompt_tokens_details": {
+          "cached_tokens": 24070
+        }
+      },
+      "thinking": 11101,
+      "problems": [],
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+skills+tools-stake-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2514 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": false,
+            "why": "wstETH in the wallet: expected 0.7991061764844446, got 0"
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"wsteth-balance\" should show 0.7991061764844446. It shows: 0 wstETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}
