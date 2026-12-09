@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { encodeAbiParameters, encodeFunctionData, erc20Abi, formatUnits, getAddress, keccak256, pad, parseAbiItem, parseEther, parseUnits, toHex } from "viem";
-import { ROOT } from "./lib.mjs";
+import { ROOT, open, startFork } from "./lib.mjs";
 
 export const WALLET = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe"; // the test wallet, the same one the check uses
 const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
@@ -206,4 +206,91 @@ export function lookup({ query = "" }) {
   const top = scored.slice(0, 2).map(x => x.s.text.slice(0, 6000));
   const more = scored.slice(2, 8).map(x => x.s.title);
   return top.join("\n\n---\n\n") + (more.length ? `\n\n---\n\nAlso matching: ${more.join("; ")}` : "");
+}
+
+/**
+ * Use the built app the way a person would, in the test wallet: type, press, read the page.
+ * { give?: { token: "whole coins" }, steps: [{ type: name, text } | { press: name } | { wait: seconds } | { cancel: true|false }] }
+ */
+export async function useApp(dist, chainId, { give: gifts = {}, steps = [] } = {}) {
+  if (!dist) return "Failed: there is no built app yet.";
+  if (!Array.isArray(steps) || !steps.length) return "Failed: give `steps`, e.g. [{\"type\":\"amount\",\"text\":\"100\"},{\"press\":\"deposit\"}].";
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fork = await startFork(chainId);
+  const out = [];
+  let w;
+  try {
+    await fork.call("anvil_setBalance", [WALLET, toHex(parseEther("10"))]);
+    out.push("The test wallet starts with 10 ETH" + (Object.keys(gifts).length ? " and:" : "."));
+    for (const [t, whole] of Object.entries(gifts)) {
+      const token = getAddress(String(t).toLowerCase());
+      const c = await coin(fork, token);
+      const ok = await give(fork, token, parseUnits(String(whole), c.decimals));
+      out.push(ok ? `  ${whole} ${c.symbol}` : `  (could not give ${c.symbol})`);
+    }
+    w = await open({ dist, fork, safe: WALLET });
+    await sleep(8000);
+    const $ = name => w.app.locator(`[data-test="${name}"]`).first();
+    let last = new Map();
+    // every named element: what it shows now. Only the lines that changed since the last look.
+    const look = async () => {
+      const now = await w.app.locator("[data-test]").evaluateAll(els => els.map(e => {
+        const i = e.matches("input,textarea") ? e : null;
+        const t = i ? `(input) "${i.value}"` : (e.innerText || "").replace(/\s+/g, " ").trim().slice(0, 160) || "(empty)";
+        return [e.getAttribute("data-test"), t + (e.matches("button") && e.disabled ? "  [button is OFF]" : "")];
+      }));
+      const lines = [];
+      for (const [k, v] of now) if (last.get(k) !== v) lines.push(`    ${k}: ${v}`);
+      for (const k of last.keys()) if (!now.some(x => x[0] === k)) lines.push(`    ${k}: (gone from the page)`);
+      last = new Map(now);
+      return lines.length ? lines.join("\n") : "    (nothing on the page changed)";
+    };
+    out.push("The page when it opens:", await look());
+    let n = 0;
+    for (const st of steps.slice(0, 12)) {
+      n++;
+      if (st.type !== undefined) {
+        const box = w.app.locator(`input[data-test="${st.type}"], [data-test="${st.type}"] input, textarea[data-test="${st.type}"]`).first();
+        const err = await box.fill(String(st.text ?? ""), { timeout: 4000 }).then(() => null, e => e);
+        const inputs = err ? await w.app.locator("input[data-test], textarea[data-test], [data-test] input").evaluateAll(els => els.map(e => e.getAttribute("data-test") || e.closest("[data-test]")?.getAttribute("data-test"))) : [];
+        out.push(err ? `${n}. type into ${st.type}: there is no input with data-test="${st.type}" on the page. The inputs are: ${[...new Set(inputs)].join(", ") || "(none)"}.` : `${n}. typed "${st.text ?? ""}" into ${st.type}.`);
+        await sleep(1500);
+      } else if (st.press !== undefined) {
+        const b = $(st.press);
+        if (!(await b.count())) { out.push(`${n}. press ${st.press}: nothing named "${st.press}" is on the page.`); continue; }
+        if (await b.isDisabled().catch(() => false)) { out.push(`${n}. press ${st.press}: the button is OFF (disabled), so a user cannot press it here.`, await look()); continue; }
+        const before = (await w.sent()).length;
+        const err = await b.click({ timeout: 4000 }).then(() => null, e => e);
+        if (err) { out.push(`${n}. press ${st.press}: could not be clicked (${String(err.message).split("\n")[0].slice(0, 120)}).`); continue; }
+        let rec = null;
+        for (let t = 0; t < 24 && !rec; t++) {
+          await sleep(500);
+          const s = await w.sent();
+          if (s.length > before && (s[before].ok || s[before].error)) rec = s[before];
+          else if (t === 5 && s.length === before) break; // 3 s and nothing went to the wallet
+        }
+        out.push(!rec ? `${n}. pressed ${st.press}: nothing was sent to the wallet (right for a button that only fills a box; wrong for one that should send).` : rec.ok ? `${n}. pressed ${st.press}: the wallet signed ${rec.txs.length} call${rec.txs.length > 1 ? "s as one batch" : ""} and it worked on chain.` : `${n}. pressed ${st.press}: the wallet was asked to sign ${rec.txs?.length ?? 0} call(s) and it FAILED: ${String(rec.error).slice(0, 300)}`);
+        await sleep(3500);
+      } else if (st.wait !== undefined) {
+        const secs = Math.min(Number(st.wait) || 0, 400 * 86400);
+        await fork.call("evm_increaseTime", [secs]);
+        await fork.call("evm_mine");
+        out.push(`${n}. ${secs} seconds pass on chain.`);
+        await sleep(Math.min(secs * 1000, 4000));
+      } else if (st.cancel !== undefined) {
+        await w.page.evaluate(v => (window.__reject = v), !!st.cancel);
+        out.push(`${n}. from now the user ${st.cancel ? "CANCELS in the wallet" : "signs in the wallet again"}.`);
+        continue;
+      } else { out.push(`${n}. not a step: ${JSON.stringify(st).slice(0, 80)}. To type: {"type": "<data-test name of the input>", "text": "1.5"}. To press: {"press": "<name>"}.`); continue; }
+      out.push(await look());
+    }
+    const errs = [...new Set(w.errors)].filter(e => !/useNativeCurrencyPrice/.test(e)).slice(0, 4);
+    if (errs.length) out.push("Browser console errors:", ...errs.map(e => "  " + e.slice(0, 240)));
+  } catch (e) {
+    out.push("Failed: " + String(e.message).slice(0, 300));
+  } finally {
+    await w?.close();
+    fork.stop();
+  }
+  return out.join("\n").slice(0, 9000);
 }

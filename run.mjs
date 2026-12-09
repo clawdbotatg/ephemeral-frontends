@@ -10,7 +10,7 @@ import { ROOT, grade, build, smoke, startFork } from "./host/lib.mjs";
 import { getAddress } from "viem";
 import { describe, haveAbis, find } from "./abis/lookup.mjs";
 import { Agent, fetch as longFetch } from "undici";
-import { simulate, lookup, item, cast } from "./host/tools.mjs";
+import { simulate, lookup, item, cast, useApp } from "./host/tools.mjs";
 import { nameErrors } from "./abis/errors.mjs";
 
 // A local model can read the prompt for many minutes before its first byte: no timeouts.
@@ -43,12 +43,15 @@ const context = {
   sim: () => "", // with tools: try a transaction from the test wallet and see what moves
   library: () => "", // with tools: look a protocol up by name in library/
   edits: () => "", // a fix may be a few search/replace blocks instead of the whole file again
+  selftest: () => "", // the model uses its own built app (use_app) before it is graded
   split: () => "", // with tools: look things up first and write notes; then write the app in a fresh chat with only the notes
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split, edits)`);
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split, edits, selftest)`);
 const SIM = withs.includes("sim"), LIBRARY = withs.includes("library");
+const SELF = withs.includes("selftest"); // the model uses its own built app in the test wallet before it is graded
+let lastDist = null;
 const TOOLS = withs.includes("tools") || withs.includes("abis") || SIM || LIBRARY;
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
 const system = read(SE2 ? "CONTRACT-SE2.md" : "CONTRACT.md") + (TOOLS ? ("\n\n" + read("TOOLS.md") + (withs.includes("abis") ? "\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again." : "") + (SIM ? "\n\n" + read("TOOLS-SIM.md") : "") + (LIBRARY ? "\n\n" + read("TOOLS-LIBRARY.md") : "")).replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
@@ -94,6 +97,7 @@ const SIMULATE = { type: "function", function: { name: "simulate", description: 
 const LOOKUP = { type: "function", function: { name: "lookup", description: "Search the local library of checked notes on protocols and tokens: addresses, functions, units, traps. Give a few words, e.g. 'aave usdc supply' or 'ens register'.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } };
 const ABIS = withs.includes("abis");
 const FIND = { type: "function", function: { name: "find", description: "Find verified contracts on this network by name or part of a name (RocketDepositPool, \"rocket storage\"). Gives addresses. Use it when you know what a contract is called but not where it is, instead of writing an address from memory.", parameters: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } } };
+const USE = { type: "function", function: { name: "use_app", description: "Use your built app in the test wallet the way a person would: type into inputs, press buttons, and see what every named element shows after each step, and whether the wallet signed. A fresh wallet and a fresh copy of the chain each call. Example: {\"give\":{\"0xToken\":\"1000\"},\"steps\":[{\"type\":\"amount\",\"text\":\"100\"},{\"press\":\"deposit\"},{\"press\":\"max\"},{\"press\":\"withdraw\"}]}. One thing per step. A press already waits for the wallet and the chain.", parameters: { type: "object", properties: { give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins. The wallet always has 10 ETH.", additionalProperties: { type: "string" } }, steps: { type: "array", description: "Up to 12, in order. Names are your data-test names.", items: { type: "object", properties: { type: { type: "string", description: "data-test name of an input to type into" }, text: { type: "string", description: "what to type" }, press: { type: "string", description: "data-test name of a button to press" }, wait: { type: "string", description: "seconds to move the chain's clock forward" }, cancel: { type: "boolean", description: "true: the user cancels in the wallet from now on. false: signs again" } } } } }, required: ["steps"] } } };
 const toolList = [READ, ...(ABIS ? [ABI, FIND] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
 const seen = new Map(); // the same call asked again: say so, a small model can loop on one read
 if (ABIS && !haveAbis()) throw new Error("no local ABIs: abis/pull.sh");
@@ -136,7 +140,7 @@ async function ask(messages) {
       dispatcher: patient,
       method: "POST",
       headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
-      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(THINK > 0 ? { thinking_budget_tokens: THINK } : {}), ...(TOOLS && left > 0 ? { tools: toolList } : {}) }),
+      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(THINK > 0 ? { thinking_budget_tokens: THINK } : {}), ...(TOOLS && left > 0 ? { tools: SELF && !researching && lastDist ? [...toolList, USE] : toolList } : {}) }),
     });
     if (!res.ok) {
       const body = (await res.text()).slice(0, 300);
@@ -173,6 +177,7 @@ async function ask(messages) {
         if (a.address !== undefined && !/^wallet$/i.test(a.address) && badAddr(a.address)) out = badAddr(a.address);
         else if (times > 2) out = "You already made this exact call " + (times - 1) + " times and the answer does not change. Do something different, or write the app.";
         else if (f === "abi") out = await runAbi(a);
+        else if (f === "use_app") out = await useApp(lastDist, chainId, a);
         else if (f === "find") out = await find(chainId, a.name, (toolFork ??= await startFork(chainId)).pub);
         else if (f === "simulate") out = await simulate((toolFork ??= await startFork(chainId)), a);
         else if (f === "lookup") { out = lookup(a); if (researching && !/^(Nothing matches|The library is empty)/.test(out)) lookedUp.add(out); }
@@ -251,7 +256,7 @@ const library = lookedUp.size ? "\n\n---\n\n# From the library (checked; where y
 const messages = [{ role: "system", content: system }, { role: "user", content: user + library + (notes ? "\n\n---\n\n# Notes from the research step (checked on chain)\n\n" + notes + "\n\nWrite the app from these notes. You do not need tools before your first answer." : "") }];
 save("prompt.md", system + "\n\n---\n\n" + user);
 const tries = [];
-let fixes = 0, repairs = 0, smokes = 0, looks = 0, looking = false, sm = null, final = null, src = null;
+let selfs = 0, fixes = 0, repairs = 0, smokes = 0, looks = 0, looking = false, sm = null, final = null, src = null;
 for (let n = 1; ; n++) {
   left = TOOLS ? (n === 1 ? (SPLIT ? 0 : CALLS) : Math.min(10, CALLS)) : 0; // a full budget to look around, a small one to fix
   const a = await ask(messages);
@@ -263,7 +268,8 @@ for (let n = 1; ; n++) {
   else if (ed?.miss) miss = ed.miss;
   else got = code(a.text);
   // asked to look at its own page, it may say all is right: go on to the test with the file it has
-  if (!got && looking && src && /^\s*OK\b/i.test(a.text)) got = src;
+  const saidOk = !got && looking && src && /^\s*OK\b/i.test(a.text);
+  if (saidOk) got = src;
   const wasLook = looking;
   looking = false;
   const t = { n, seconds: a.seconds, usage: a.usage, thinking: a.thinking.length };
@@ -298,6 +304,15 @@ for (let n = 1; ; n++) {
       looking = true;
       t.kind = "look";
       next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, fix it. ${HOW} If it is all right, answer with only: OK`;
+    } else if (SELF && TOOLS && !(saidOk && selfs > 0) && selfs++ < 2) {
+      // it has never pressed its own buttons. A button that stays off, a call that reverts, a number that does not
+      // update: it finds these itself, with no test written by anyone
+      looking = true;
+      lastDist = b.dist;
+      t.kind = "self-test";
+      next = selfs === 1
+        ? `It builds and opens. Now use it yourself with the \`use_app\` tool, as the user would, before anyone else does. Give the wallet the tokens it needs. Do what the app is for, start to finish: type a normal amount and press each button in a sensible order (put in, then take some out, then Max and take the rest). After each step read what the page shows: did the wallet sign, did the numbers change the right way, does the result say so. A button that is OFF when it should be on is a bug in your app. Two or three calls are enough. Then fix what is wrong. ${HOW} If everything worked, answer with only: OK`
+        : `That is built. Use it once more with \`use_app\` to see that your fix works and nothing else broke. Then fix what is still wrong. ${HOW} If everything works, answer with only: OK`;
     } else {
       const r = await grade(task, src, work, { types: typeFails < TYPES });
       t.kind = "tried";
