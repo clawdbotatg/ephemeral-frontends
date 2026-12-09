@@ -2,6 +2,51 @@
 
 What a model needs to write an app Instant Wallet can run. Newest first. Numbers come from `node report.mjs`.
 
+## Scaffold-ETH 2 on the multi-step apps (12-09)
+
+Same setup as the table below (`KIT=se2`), one run each.
+
+| App | SE2, first | SE2, with a batch helper | Vite |
+|---|---|---|---|
+| swap-eth-usdc | 6/6 (9.9 min) | | 6/6 (4.8, 8.8) |
+| aave-usdc | 4/9 | **9/9** (12.9 min) | 9/9 (5.0, 6.5) |
+| stake-eth | 2/8 | **8/8** (6.1) | 8/8 (3.4, 3.3) |
+| morpho-vaults | 6/7 | **7/7** (18.1) | 7/7 (7.8, 6.3) |
+| earn-usdc | | **8/8** (15.6) | 8/8 (10.2, 10.4) |
+
+1. **The first loss was our kit, not Scaffold-ETH.** The Vite kit has `send(calls)`: several calls, one signature.
+   The SE2 guide only showed `useTransactor`, one call at a time. Added `~~/utils/safeBatch` (`sendBatch`) and a
+   section in `KIT-SE2.md`. All four then pass.
+2. **It is about twice as slow.** A build is a minute, and Scaffold-ETH reads things of its own in the background
+   (the ETH price pair, an ENS resolver). On the test chain those fail, and the trial run reported them to Qwen
+   as the app's problems: two wasted rounds in every run. The trial run now skips failed reads of addresses the
+   app's file never names. Not rerun yet with that fix.
+3. Decision (Austin, 12-09): a tie goes to Scaffold-ETH, for what it brings. It ties on score. Next: all nine on it.
+
+## Railgun, cold (12-09)
+
+"Shield ETH into Railgun, show the 0zk address and the private balance." Nothing prepared: no note, no helper.
+Qwen: **1/6** in 16.5 min. Ours (`gold/railgun-shield.tsx`): 6/6.
+
+What Qwen did:
+- **Could not find the contract.** It tried five addresses from memory, none exist, and concluded the chain was a
+  mock without Railgun. The `abi` tool needs an address; nothing we give it turns a name into one.
+- **Made up the call**: `shieldNative(recipientPublicKey, salt, nonce)`. The real one is
+  `shield((preimage, ciphertext)[])` with an encrypted note.
+- **Faked the 0zk address** as `0zk1` + 40 hex characters.
+
+What a Railgun app needs (now in the repo):
+1. The address (`library/railgun.md`).
+2. `kit/src/railgun.ts`, 90 lines: seed → keys → 0zk address, the shield request, and "is this Shield event
+   mine". BabyJubJub, Poseidon, ed25519, AES. It matches `@railgun-community/engine` on five random wallets, both
+   ways. A model cannot write this from memory, and the official SDK does not bundle for a browser without work.
+3. The note: the batch (wrap, approve, shield), and that the private balance is a scan of `Shield` events.
+
+Not covered: private send and unshield (they need a proof), and where the seed should live (now `localStorage`).
+
+General gap this showed: **name → address**. Searching the local ABI copy by contract name finds
+`RailgunSmartWallet` implementations, but the address people use is a proxy named `PausableUpgradableProxy`.
+
 ## Pass rates, and four fixes for time (12-09)
 
 Qwen4-35B, local, no cheat sheet in the prompt, test failures never shown to it, 20-minute cap.

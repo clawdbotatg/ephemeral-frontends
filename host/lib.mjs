@@ -369,6 +369,9 @@ export async function smoke(appSource, work, chainId, opts) {
     for (const r of bad) {
       const k = r.to + r.selector;
       if (seen.has(k)) continue;
+      // Scaffold-ETH reads things of its own in the background (the ETH price pair, an ENS resolver). A failed
+      // read of an address the app's file never names is not the app's: saying so cost two rounds every run.
+      if (SE2 && !appSource.toLowerCase().includes(String(r.to).toLowerCase())) continue;
       seen.add(k);
       problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}` + (/^reverts/.test(r.why) ? " (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)" : ""));
     }
