@@ -1,0 +1,166 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "aave-usdc",
+  "at": "20261209T180611",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 8,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": false,
+        "why": "After typing 100 and pressing deposit, the app never asked the wallet to sign anything (waited 30 s)."
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": false,
+        "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 5,
+    "total": 9,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 78,
+      "usage": {
+        "completion_tokens": 2612,
+        "prompt_tokens": 18354,
+        "total_tokens": 20966,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 755,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(86,17): error TS7053: Element implicitly has an 'any' type because expression of type '2' can't be used to index type '{}'.\n    Property '2' does not exist on type '{}'."
+    },
+    {
+      "n": 2,
+      "seconds": 36,
+      "usage": {
+        "completion_tokens": 317,
+        "prompt_tokens": 21732,
+        "total_tokens": 22049,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 708,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 42,
+      "usage": {
+        "completion_tokens": 1231,
+        "prompt_tokens": 24988,
+        "total_tokens": 26219,
+        "prompt_tokens_details": {
+          "cached_tokens": 24414
+        }
+      },
+      "thinking": 5157,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": false,
+            "why": "After typing 100 and pressing deposit, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 5,
+        "total": 9,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": []
+      }
+    }
+  ]
+}

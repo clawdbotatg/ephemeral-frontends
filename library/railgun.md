@@ -12,6 +12,9 @@ from its own seed phrase, not from the Ethereum wallet. Putting tokens in is cal
 
 ## The helper: `src/railgun.ts` (already in the kit)
 
+On Scaffold-ETH it is `~~/utils/railgun`. There, `send` below is `sendBatch`, `client` is `usePublicClient()` and
+`safe` is the wallet `address`.
+
 The keys and the encryption cannot be written from memory. Use the helper for all of it.
 
 ```tsx

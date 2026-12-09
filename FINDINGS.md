@@ -97,6 +97,38 @@ tried. Qwen used it in research on its own ("fails at 55 s, works at 65 s").
 
 Still open: ENS is the slowest and least sure (12–17 min). Borrow is slow (14–16 min).
 
+## All ten on Scaffold-ETH (12-09)
+
+Qwen, same flags (`edits`, `--think 4000`, `--types 2`, `--repair 0`), `KIT=se2`. First pass, then a rerun of what failed.
+
+| App | First pass | After the fix | Minutes |
+|---|---|---|---|
+| send | 7/7 | | 4.3 |
+| wrap | 6/6 | | 4.4 |
+| stake | 8/8 | | 4.0 |
+| swap | 6/6 | | 10.6 |
+| borrow | 7/7 | | 14.1 |
+| morpho | 1/7 | 7/7 | 11.0 |
+| earn | 7/8 | 8/8 | 10.7 |
+| aave | 6/9 | 5/9, then 9/9 | 7.2 |
+| railgun | | 6/6, 6/6 | 8.8, 8.4 |
+| ENS | did not build | 4/7 | 18.8 |
+
+What failed, and the fix:
+
+- **Morpho:** read `.data` from `useReadContracts` (it is `.result`), so no vault passed its own check. Both guides now say it.
+- **Earn:** showed a rate as 0.03 for 3.19%. The three rate notes now say "times 100 to show a percent".
+- **Aave, run 1:** its own trailing-zero trim turned 1000 into 1. Guides: `formatUnits` already trims; do not.
+- **Aave, run 2:** the ABI was a list of plain strings, never through `parseAbi`. Every button threw. The
+  open-and-look step now names any such list and Qwen fixes it.
+- **ENS, run 1:** bench bug. `--types` did not turn off Next's own type check. Fixed (`NEXT_PUBLIC_IGNORE_BUILD_ERROR`).
+- **ENS, run 2:** Finish is on but pressing it does nothing (the handler returns early on a guard the button does not
+  share). Not fixed. ENS is the one app Qwen does not reliably get on Scaffold-ETH.
+- **Railgun:** the helper is now `utils/railgun.ts` in the Scaffold-ETH kit. Passed twice.
+
+A bench gap this showed: on Scaffold-ETH, a failed read of an address that came from an API is hidden by the
+background-read filter. Not fixed.
+
 ## Qwen with tools instead of a cheat sheet (12-08)
 
 Qwen4-35B, local. One run per cell, test failures never shown to it (`--repair 0`), 20-minute cap.

@@ -7,4 +7,4 @@ Compound v3 (the USDC market, "Comet"): `0xb125E6687d4313864e53df431d5425969c15E
 - Position: `comet.balanceOf(wallet)`, in USDC.
 - Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.
 - Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.
-- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000`.
+- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000` = 0.0421 for 4.21%. Times 100 to show a percent.

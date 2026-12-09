@@ -15,6 +15,8 @@ The wallet connects by itself. `address` is undefined for a moment at the start.
 
 Any wagmi hook works and already goes through the wallet: `useBalance`, `useReadContract`, `useReadContracts`,
 `usePublicClient`. Each returns `refetch`; call it after a transaction.
+`useReadContracts` gives one `{ status, result }` per call: `r.data?.[0]?.result` (not `.data`), and
+`status === "success"` when it worked.
 
 ```tsx
 const bal = useBalance({ address });                              // ETH; bal.data?.value is a bigint
@@ -67,6 +69,8 @@ await sendBatch([
   - `<AddressInput value={to} onChange={setTo} placeholder="0x…" />` an address box (takes ENS names too).
   - `<Balance address={address} />` ETH balance (click flips to USD). A test cannot read it: for a number a test
     reads, write your own element with viem's `formatEther` / `formatUnits`.
+    They already drop trailing zeros ("1000", "0.5"). Do not trim zeros yourself: a regex like `/\.?0+$/` turns
+    "1000" into "1".
   - `<EtherInput onValueChange={({ valueInEth }) => setAmt(valueInEth)} />` an ETH amount box.
   - These take no `data-test`. When a test name must sit on an input, use a plain
     `<input className="input input-bordered w-full" data-test="amount" … />`.

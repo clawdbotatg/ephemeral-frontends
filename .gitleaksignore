@@ -9,3 +9,7 @@ runs/qwen4/abis+edits+kit+library+sim+skills+split+tools/aave-usdc/20261209T1209
 runs/qwen4/abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T124540/notes.md:generic-api-key:6
 runs/qwen4/abis+edits+kit+library+sim+skills+split+tools/aave-usdc/20261209T120941/transcript.json:generic-api-key:8
 runs/qwen4/abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T124540/transcript.json:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/borrow-usdc/20261209T172825/notes.md:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T182408/notes.md:generic-api-key:5
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/borrow-usdc/20261209T172825/transcript.json:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T182408/transcript.json:generic-api-key:8

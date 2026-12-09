@@ -19,6 +19,8 @@ Until then it shows "Connecting…" by itself. Always start with `Gate`.
 
 Any wagmi hook works and already goes through the wallet: `useBalance`, `useReadContract`,
 `useReadContracts`. Each returns `refetch`; call it after a transaction.
+`useReadContracts` gives one `{ status, result }` per call: `r.data?.[0]?.result` (not `.data`), and
+`status === "success"` when it worked.
 
 ```tsx
 const bal = useBalance({ address: safe });                       // ETH; bal.data?.value is a bigint
@@ -81,6 +83,7 @@ Wrap the page in `<div className="stack">` for even spacing.
   where `client = useClient()` from `./tx`. `q.data`, `q.refetch()` as with wagmi.
 - **`formatUnits(value, decimals)`.** The second argument is the token's decimals (18 for ETH, 6 for USDC), never how
   many digits to show. To show fewer digits: `Number(formatUnits(v, 18)).toFixed(4)`.
+  It already drops trailing zeros ("1000", "0.5"). Do not trim zeros yourself: a regex like `/\.?0+$/` turns "1000" into "1".
 - **What a read gives back.** It depends on the ABI's `outputs`:
   - one output that is a struct (`tuple` with named parts): an object. Use the names: `data.currentLiquidityRate`.
     `data[2]` is a type error.

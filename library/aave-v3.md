@@ -13,7 +13,7 @@ Base (8453):
   `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.
 - `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:
   `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`
-- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%.
+- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.
 
 ## Borrow USDC against ETH on Base
 

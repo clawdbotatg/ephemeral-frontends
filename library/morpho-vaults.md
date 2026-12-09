@@ -10,7 +10,7 @@ from memory. The app fetches the list from Morpho's API when it runs (this one o
 const query = `query($c:[Int!],$a:[String!],$n:Int){vaults(first:$n,orderBy:TotalAssetsUsd,orderDirection:Desc,where:{chainId_in:$c,assetAddress_in:$a,listed:true}){items{address name state{totalAssetsUsd netApy curators{name}}}}}`;
 const res = await fetch("https://api.morpho.org/graphql", { method: "POST", headers: { "content-type": "application/json" },
   body: JSON.stringify({ query, variables: { c: [8453], a: [USDC], n: 6 } }) });
-const items = (await res.json()).data.vaults.items;   // netApy is a fraction: 0.0421 = 4.21%. netApy and curators can be null.
+const items = (await res.json()).data.vaults.items;   // netApy is a fraction: 0.0421 = 4.21%. Times 100 to show a percent. netApy and curators can be null.
 ```
 
 Do not trust the API's addresses blindly: before listing a vault, read `asset()` on it and keep it only if it is USDC.

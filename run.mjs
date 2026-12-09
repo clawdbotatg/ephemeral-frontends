@@ -77,7 +77,7 @@ const show = r => {
 // Grade a file someone else wrote.
 if (opt("app")) {
   const src = fs.readFileSync(opt("app"), "utf8");
-  const r = await grade(task, src, work);
+  const r = await grade(task, src, work, { types: opt("types") !== "0" });
   save("App.tsx", src);
   save("result.json", { who, level, task, at: stamp, rounds: 1, final: r, tries: [{ kind: "given", result: r }] });
   console.log(`${who} · ${level} · ${task}: ${line(r)}`);

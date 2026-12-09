@@ -36,7 +36,7 @@ function buildSe2(appSource, { types = true } = {}) {
   const bin = b => path.join(SE2, "node_modules/.bin", b);
   const tsc = !types ? { status: 0 } : spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: SE2, encoding: "utf8" });
   if (types && tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
-  const next = spawnSync(bin("next"), ["build"], { cwd: SE2, encoding: "utf8", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" } });
+  const next = spawnSync(bin("next"), ["build"], { cwd: SE2, encoding: "utf8", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", ...(types ? {} : { NEXT_PUBLIC_IGNORE_BUILD_ERROR: "true" }) } });
   if (next.status !== 0) return { ok: false, stage: "build", errors: (next.stdout + next.stderr).trim().slice(-4000) };
   return { ok: true, dist: path.join(SE2, "out") };
 }
@@ -351,6 +351,8 @@ export async function smoke(appSource, work, chainId, opts) {
       if (a !== a.toLowerCase() && !isAddress(a)) problems.push(`Address ${a} in the code is not a real address (its checksum is wrong, so it was mistyped or made up). Reads from it fail without a word.`);
       else if (((await fork.pub.getCode({ address: getAddress(a.toLowerCase()) })) ?? "0x") === "0x") problems.push(`Address ${a} in the code has no contract on this network.`);
     }
+    // an ABI written as plain strings and never parsed: every encode with it throws when the button is pressed
+    for (const m of appSource.matchAll(/(\w+)\s*=\s*\[\s*"(?:function|event|error) /g)) problems.push(`\`${m[1]}\` is a list of plain strings, not an ABI: wrap it, \`${m[1]} = parseAbi([...])\` (from viem). As written every call with it throws.`);
     w = await open({ dist: b.dist, fork, safe });
     await sleep(9000);
     const seen = new Set();
