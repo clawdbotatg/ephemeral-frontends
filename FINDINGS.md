@@ -129,6 +129,31 @@ What failed, and the fix:
 A bench gap this showed: on Scaffold-ETH, a failed read of an address that came from an API is hidden by the
 background-read filter. Not fixed.
 
+## A new app, cold: Sky savings (12-09)
+
+The loop on an app with no note. The request was one line ("I want to earn the Sky savings rate on my USDS, on
+Ethereum. Put USDS in, take it out, see the rate.") plus the test names. Scaffold-ETH.
+
+| Run | Score | Minutes |
+|---|---|---|
+| Qwen cold | 8/10, really 9/10 | 10.7 |
+| Fable (`gold/susds-save.tsx`) | 10/10 | |
+| Qwen with the note | 9/10, 10/10 | 5.0, 6.3 |
+| Qwen, Max spelled out in the note | 10/10, 10/10 | 6.2, 6.4 |
+
+- Cold, Qwen knew both addresses and checked them on chain. It got deposit, withdraw and Max right.
+- Its one real miss: the rate. It summed a per-second rate over a year (3.73%) where it compounds (3.80%).
+- One failed step was the bench: the test wallet gave 1.3x the gas estimate and this vault needed more. Now 2x.
+- **The simulate tool had the same bug, and worse.** It sent with anvil's own estimate, so a right deposit came back
+  "FAILS when sent". Qwen spent its research on it and wrote "I never saw a deposit complete". Older logs show the same
+  line for a plain ETH send and for swaps. Now it sends with 2x the estimate.
+- With the note (`library/sky-susds.md`): half the time. One run still withdrew Max with `withdraw` and left dust; the
+  note now spells Max out instead of pointing at the ERC-4626 note.
+
+ENS on Scaffold-ETH, run again after the gas fix: ran out its 20 minutes. Still the one app that does not pass there.
+
+What a savings or vault app needs, then: the two addresses, how to turn the rate into a yearly percent, and Max.
+
 ## Qwen with tools instead of a cheat sheet (12-08)
 
 Qwen4-35B, local. One run per cell, test failures never shown to it (`--repair 0`), 20-minute cap.

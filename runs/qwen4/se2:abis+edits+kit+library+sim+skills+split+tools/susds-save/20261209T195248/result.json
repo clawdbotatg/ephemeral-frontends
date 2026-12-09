@@ -1,0 +1,147 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "susds-save",
+  "at": "20261209T195248",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 11,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDS in the wallet and 0 in savings",
+        "ok": true
+      },
+      {
+        "name": "shows the rate from the chain (3.80%)",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDS, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDS",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in savings",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 10,
+    "total": 10,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 142,
+      "usage": {
+        "completion_tokens": 6133,
+        "prompt_tokens": 19603,
+        "total_tokens": 25736,
+        "prompt_tokens_details": {
+          "cached_tokens": 1244
+        }
+      },
+      "thinking": 3628,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 35,
+      "usage": {
+        "completion_tokens": 229,
+        "prompt_tokens": 25828,
+        "total_tokens": 26057,
+        "prompt_tokens_details": {
+          "cached_tokens": 2065
+        }
+      },
+      "thinking": 838,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDS in the wallet and 0 in savings",
+            "ok": true
+          },
+          {
+            "name": "shows the rate from the chain (3.80%)",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDS, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDS",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in savings",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 10,
+        "total": 10,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "susds-save",
+  "at": "20261209T192226",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 26,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDS in the wallet and 0 in savings",
+        "ok": true
+      },
+      {
+        "name": "shows the rate from the chain (3.80%)",
+        "ok": false,
+        "why": "\"rate\" should show 3.7999998803906365. It shows: 3.7295%"
+      },
+      {
+        "name": "deposits 100 USDS, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDS",
+        "ok": false,
+        "why": "After typing 40 and pressing withdraw, the app asked the wallet to sign, but it failed: call 1 of 1 reverted"
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in savings",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 10,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 195,
+      "usage": {
+        "completion_tokens": 6732,
+        "prompt_tokens": 21772,
+        "total_tokens": 28504,
+        "prompt_tokens_details": {
+          "cached_tokens": 21159
+        }
+      },
+      "thinking": 11680,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(52,5): error TS2322: Type '({ address: string; abi: readonly [\"function balanceOf(address owner) view returns (uint256)\", \"function approve(address spender, uint256 amount) returns (bool)\"]; functionName: string; args: string[]; } | { ...; } | { ...; })[]' is not assignable to type 'readonly { abi?: Abi | undefined; functionName?: string | undefined; args?: readonly unknown[] | undefi\n    Type 'string' is not assignable to type 'AbiConstructor | AbiError | AbiEvent | AbiFallback | AbiFunction | AbiReceive'.\napp/page.tsx(71,51): error TS2345: Argument of type '{} | null' is not assignable to parameter of type 'bigint'.\n    Type 'null' is not assignable to type 'bigint'.\napp/page.tsx(95,11): error TS2365: Operator '>' cannot be applied to types 'bigint' and '{}'.\napp/page.tsx(104,23): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.\napp/page.tsx(104,23): error TS2365: Operator '/' cannot be applied to types '{}' and 'bigint'.\napp/page.tsx(199,45): error TS2345: Argument of type '{}' is not assignable to parameter of type 'bigint'.\napp/page.tsx(205,45): error TS2345: Argument of type '{}' is not assignable to parameter of type 'bigint'.\napp/page.tsx(216,32): error TS18047: 'shares' is possibly 'null'.\napp/page.tsx(216,32): error TS2365: Operator '>' cannot be applied to types '{}' and 'bigint'.\napp/page.tsx(218,37): error TS2345: Argument of type '{} | null' is not assignable to parameter of type 'bigint'.\n    Type 'null' is not assignable to type 'bigint'.\napp/page.tsx(240,33): error TS2345: Argument of type '{}' is not assignable to parameter of type 'bigint'."
+    },
+    {
+      "n": 2,
+      "seconds": 93,
+      "usage": {
+        "completion_tokens": 3153,
+        "prompt_tokens": 25931,
+        "total_tokens": 29084,
+        "prompt_tokens_details": {
+          "cached_tokens": 2065
+        }
+      },
+      "thinking": 1419,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 6,
+      "usage": {
+        "completion_tokens": 87,
+        "prompt_tokens": 28967,
+        "total_tokens": 29054,
+        "prompt_tokens_details": {
+          "cached_tokens": 25927
+        }
+      },
+      "thinking": 302,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDS in the wallet and 0 in savings",
+            "ok": true
+          },
+          {
+            "name": "shows the rate from the chain (3.80%)",
+            "ok": false,
+            "why": "\"rate\" should show 3.7999998803906365. It shows: 3.7295%"
+          },
+          {
+            "name": "deposits 100 USDS, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDS",
+            "ok": false,
+            "why": "After typing 40 and pressing withdraw, the app asked the wallet to sign, but it failed: call 1 of 1 reverted"
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in savings",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 10,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

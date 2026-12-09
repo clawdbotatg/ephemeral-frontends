@@ -1,0 +1,176 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "susds-save",
+  "at": "20261209T194638",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 8,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDS in the wallet and 0 in savings",
+        "ok": true
+      },
+      {
+        "name": "shows the rate from the chain (3.80%)",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDS, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDS",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in savings",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 10,
+    "total": 10,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 79,
+      "usage": {
+        "completion_tokens": 2838,
+        "prompt_tokens": 18029,
+        "total_tokens": 20867,
+        "prompt_tokens_details": {
+          "cached_tokens": 1244
+        }
+      },
+      "thinking": 2244,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(107,23): error TS2345: Argument of type '() => { address: string; abi: readonly [{ readonly name: \"balanceOf\"; readonly type: \"function\"; readonly stateMutability: \"view\"; readonly inputs: readonly [{ readonly type: \"address\"; readonly name: \"owner\"; }]; readonly outputs: readonly [...]; }, ... 4 more ..., { ...; }]; functionName: string; args: readonly [....' is not assignable to par\n    Type '{ address: string; abi: readonly [{ readonly name: \"balanceOf\"; readonly type: \"function\"; readonly stateMutability: \"view\"; readonly inputs: readonly [{ readonly type: \"address\"; readonly name: \"owner\"; }]; readonly outputs: readonly [...]; }, ... 4 more ..., { ...; }]; functionName: string; \napp/page.tsx(115,23): error TS2345: Argument of type '() => { address: string; abi: readonly [{ readonly name: \"balanceOf\"; readonly type: \"function\"; readonly stateMutability: \"view\"; readonly inputs: readonly [{ readonly type: \"address\"; readonly name: \"owner\"; }]; readonly outputs: readonly [...]; }, ... 4 more ..., { ...; }]; functionName: string; args: readonly [....' is not assignable to par\n    Type '{ address: string; abi: readonly [{ readonly name: \"balanceOf\"; readonly type: \"function\"; readonly stateMutability: \"view\"; readonly inputs: readonly [{ readonly type: \"address\"; readonly name: \"owner\"; }]; readonly outputs: readonly [...]; }, ... 4 more ..., { ...; }]; functionName: string; "
+    },
+    {
+      "n": 2,
+      "seconds": 45,
+      "usage": {
+        "completion_tokens": 971,
+        "prompt_tokens": 21528,
+        "total_tokens": 22499,
+        "prompt_tokens_details": {
+          "cached_tokens": 2065
+        }
+      },
+      "thinking": 1312,
+      "kind": "edit not found"
+    },
+    {
+      "n": 3,
+      "seconds": 45,
+      "usage": {
+        "completion_tokens": 2344,
+        "prompt_tokens": 22271,
+        "total_tokens": 24615,
+        "prompt_tokens_details": {
+          "cached_tokens": 21524
+        }
+      },
+      "thinking": 453,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 6,
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 24775,
+        "total_tokens": 24896,
+        "prompt_tokens_details": {
+          "cached_tokens": 22267
+        }
+      },
+      "thinking": 455,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDS in the wallet and 0 in savings",
+            "ok": true
+          },
+          {
+            "name": "shows the rate from the chain (3.80%)",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDS, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDS",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in savings",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 10,
+        "total": 10,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

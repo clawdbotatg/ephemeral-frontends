@@ -122,7 +122,11 @@ export async function simulate(fork, { calls = [], give: gifts = {}, reads = [] 
         failed = true;
         break;
       }
-      const hash = await fork.call("eth_sendTransaction", [{ from: WALLET, to, data, value }]);
+      // anvil's own estimate can fall short (a vault that books interest first uses more gas a block later), and the
+      // call then "fails when sent" though it is right. Give it room, as the test wallet does.
+      const est = await fork.call("eth_estimateGas", [{ from: WALLET, to, data, value }]).catch(() => null);
+      const gasLimit = est ? { gas: toHex((BigInt(est) * 2n)) } : {};
+      const hash = await fork.call("eth_sendTransaction", [{ from: WALLET, to, data, value, ...gasLimit }]);
       const r = await fork.pub.waitForTransactionReceipt({ hash });
       if (r.status !== "success") {
         out.push(`Call ${n} (${label}) FAILS when sent.`);

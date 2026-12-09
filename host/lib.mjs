@@ -152,7 +152,7 @@ async function send(txs) {
         try { await rpc("eth_call", [tx, "latest"]); } catch (e) { throw new Error("call " + (hashes.length + 1) + " of " + txs.length + " reverts: " + e.message); }
         // free gas, said out loud: anvil's defaults price it and an exact balance can't pay
         const fee = { maxFeePerGas: "0x0", maxPriorityFeePerGas: "0x0" };
-        const gas = "0x" + ((BigInt(await rpc("eth_estimateGas", [{ ...tx, ...fee }])) * 13n) / 10n).toString(16);
+        const gas = "0x" + ((BigInt(await rpc("eth_estimateGas", [{ ...tx, ...fee }])) * 2n)).toString(16);
         const h = await rpc("eth_sendTransaction", [{ ...tx, ...fee, gas }]);
         let r = null;
         for (let i = 0; i < 50 && !r; i++) { r = await rpc("eth_getTransactionReceipt", [h]); if (!r) await new Promise(x => setTimeout(x, 100)); }
