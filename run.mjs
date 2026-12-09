@@ -285,7 +285,7 @@ for (let n = 1; ; n++) {
       t.errors = b.errors;
       final = { build: b, steps: [], passed: 0, total: 0 };
       next = fixes++ < FIX ? `It does not ${b.stage}:\n\n${b.errors}\n\n${HOW}` : null;
-    } else if (!wasLook && smokes < SMOKE && (sm = await smoke(src, work, chainId)) && (t.problems = sm.problems).length) {
+    } else if (!wasLook && smokes < SMOKE && (sm = await smoke(src, work, chainId, { types: typeFails < TYPES })) && (t.problems = sm.problems).length) {
       // the general check: no task knowledge, only what the wallet saw go wrong
       smokes++;
       t.problems = t.problems.map(nameErrors);
@@ -297,7 +297,7 @@ for (let n = 1; ; n++) {
       t.kind = "look";
       next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, fix it. ${HOW} If it is all right, answer with only: OK`;
     } else {
-      const r = await grade(task, src, work);
+      const r = await grade(task, src, work, { types: typeFails < TYPES });
       t.kind = "tried";
       t.result = r;
       final = r;

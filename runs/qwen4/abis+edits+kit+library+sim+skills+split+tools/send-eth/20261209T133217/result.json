@@ -1,0 +1,138 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "send-eth",
+  "at": "20261209T133217",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 11,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-send-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows the wallet's ETH balance (2)",
+        "ok": true
+      },
+      {
+        "name": "sends 0.5 ETH to the address",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the balance updates to 1.5",
+        "ok": true
+      },
+      {
+        "name": "stops a bad address",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 102,
+      "usage": {
+        "completion_tokens": 3442,
+        "prompt_tokens": 17727,
+        "total_tokens": 21169,
+        "prompt_tokens_details": {
+          "cached_tokens": 1195
+        }
+      },
+      "thinking": 11613,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(2,12): error TS1005: ';' expected.\nsrc/App.tsx(3,8): error TS1005: ';' expected.\nsrc/App.tsx(6,17): error TS1005: ';' expected.\nsrc/App.tsx(7,9): error TS1005: ';' expected."
+    },
+    {
+      "n": 2,
+      "seconds": 89,
+      "usage": {
+        "completion_tokens": 3170,
+        "prompt_tokens": 19048,
+        "total_tokens": 22218,
+        "prompt_tokens_details": {
+          "cached_tokens": 2016
+        }
+      },
+      "thinking": 6119,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 47,
+      "usage": {
+        "completion_tokens": 714,
+        "prompt_tokens": 21740,
+        "total_tokens": 22454,
+        "prompt_tokens_details": {
+          "cached_tokens": 21372
+        }
+      },
+      "thinking": 3746,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-send-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows the wallet's ETH balance (2)",
+            "ok": true
+          },
+          {
+            "name": "sends 0.5 ETH to the address",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the balance updates to 1.5",
+            "ok": true
+          },
+          {
+            "name": "stops a bad address",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

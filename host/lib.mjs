@@ -248,8 +248,8 @@ export async function open({ dist, fork, safe }) {
 }
 
 /** Run a task's check against one App.tsx. → { build, steps: [{ name, ok, why }], errors, external } */
-export async function grade(taskId, appSource, work) {
-  const b = build(appSource, work);
+export async function grade(taskId, appSource, work, opts) {
+  const b = build(appSource, work, opts);
   if (!b.ok) return { build: b, steps: [], passed: 0, total: 0 };
   const task = await import(path.join(ROOT, "tasks", taskId, "check.mjs"));
   const safe = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe";
@@ -335,8 +335,8 @@ export async function grade(taskId, appSource, work) {
 }
 
 /** No task check: open the app in the test wallet and say what plainly does not work. → { build, problems: [text] } */
-export async function smoke(appSource, work, chainId) {
-  const b = build(appSource, work);
+export async function smoke(appSource, work, chainId, opts) {
+  const b = build(appSource, work, opts);
   if (!b.ok) return { build: b, problems: [] };
   const safe = "0x5afe5afe5afe5afe5afe5afe5afe5afe5afe5afe";
   const fork = await startFork(chainId);

@@ -49,10 +49,14 @@ Wait `MIN_COMMITMENT_AGE()` seconds (60) after that lands. Count from when the S
 Finishing too early reverts with a custom error. Keep `label`, `secret`, `salt` and `resolver` in `localStorage`
 between the two signatures. Show the wait with `<Progress startedAt ms exact label />`.
 
+`const ALL_ROLES = BigInt("0x" + "1".repeat(64));` That is the hex digit 1 written 64 times
+(0x1111…1111). Copy this line as it is. It is NOT `2n ** 64n - 1n` and NOT `2n ** 256n - 1n`: those revert with
+`EACInvalidRoleBitmap`.
+
 Finish (one batch of four calls):
 1. `USDC.approve(registrar, price)`
 2. `factory.deployProxy(RESOLVER_IMPL, salt, init)` where
-   `init = encodeFunctionData({ abi: resolverAbi, functionName: "initialize", args: [[{ account: wallet, roleBitmap: BigInt("0x" + "1".repeat(64)) }], [encodeFunctionData({ abi: resolverAbi, functionName: "setAddress", args: [dnsName, 60n, wallet] })]] })`
+   `init = encodeFunctionData({ abi: resolverAbi, functionName: "initialize", args: [[{ account: wallet, roleBitmap: ALL_ROLES }], [encodeFunctionData({ abi: resolverAbi, functionName: "setAddress", args: [dnsName, 60n, wallet] })]] })`
    and `dnsName` is the DNS wire form of "label.eth": `concat([numberToHex(labelBytes.length, { size: 1 }), toHex(label), "0x03", toHex("eth"), "0x00"])`.
 3. `registrar.register(label, wallet, secret, zeroAddress, resolver, duration, USDC, zeroHash)`
 4. `reverseRegistrar.setName("label.eth")`

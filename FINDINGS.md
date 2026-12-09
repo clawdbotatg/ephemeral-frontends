@@ -2,6 +2,54 @@
 
 What a model needs to write an app Instant Wallet can run. Newest first. Numbers come from `node report.mjs`.
 
+## Pass rates, and four fixes for time (12-09)
+
+Qwen4-35B, local, no cheat sheet in the prompt, test failures never shown to it, 20-minute cap.
+Full passes out of runs:
+
+| App | before (3 runs) | after (2 runs) | time after |
+|---|---|---|---|
+| send-eth | 3/3 | 2/2 | 2.5, 6.0 min |
+| wrap-eth | 3/3 | 2/2 | 3.0, 3.9 |
+| stake-eth | 3/3 | 2/2 | 3.4, 3.3 |
+| aave-usdc | 3/3 | 2/2 | 5.0, 6.5 |
+| morpho-vaults | 2/3 | 2/2 | 7.8, 6.3 |
+| borrow-usdc | 2/3 | 2/2 | 14.2, 16.1 |
+| swap-eth-usdc | 1/3 | 2/2 | 4.8, 8.8 |
+| earn-usdc | 0/3 (timed out) | 2/2 | 10.2, 10.4 |
+| ens-register | 0/3 | 0/2, then 1/2 after a note fix (6/7 and 7/7) | 12.4, 16.9 |
+
+"After" is `--with kit,skills,tools,abis,sim,library,split,edits --think 4000 --types 2 --repair 0`.
+One borrow run was regraded by hand: grading still ran the type check that `--types` had switched off (fixed).
+
+Most failures before were the clock, not ability. What ate the time, and the fix:
+
+1. **Thinking with no end.** One reply thought for 14 minutes (142,000 characters) and then answered nothing.
+   llama-server takes `thinking_budget_tokens` per request; `--think 4000` sends it. First write: 17 min → 4 min.
+   (`reasoning_budget` in the request does nothing. `reasoning_effort: "low"` also works but is coarser.)
+2. **Every fix rewrote the whole file.** A 16 KB app takes 2–4 minutes to write out again, for a three-line fix.
+   `--with edits`: a fix can be `<<<<<<< SEARCH / ======= / >>>>>>> REPLACE` blocks. The runner applies them and
+   puts the whole new file back in the chat. A fix round: 2–4 min → under 1 min. Qwen's blocks matched every time.
+3. **Type errors that do not matter.** `string is not assignable to Kind` cost round after round. `--types 2`:
+   after two type-error rounds the app is built without the type check. The trial run and the test still judge it.
+4. **A broken tool call stayed in the chat.** Qwen wrote an amount as 30,000 digits. We answered "bad arguments"
+   but kept its message, and llama-server then refused every later request (500). The arguments are now
+   replaced with `{}`.
+
+Two things that were ability, both ENS:
+
+5. **Its own notes replaced ours.** In split mode the writer saw only Qwen's research notes. Those dropped steps
+   from the library note (the `setName` call). The writer now also gets every library note the research step
+   read, whole, marked as the one to trust.
+6. **It "simplifies" a constant.** The note said `BigInt("0x" + "1".repeat(64))`. Qwen's notes turned that into
+   `2n ** 64n - 1n` both times, which reverts. The note now names the constant, says what it is, and says what it
+   is not. A note must not leave a value to be worked out.
+
+Also new: `simulate` takes `"wait": "65"` on a call and moves the clock, so commit → wait → register can be
+tried. Qwen used it in research on its own ("fails at 55 s, works at 65 s").
+
+Still open: ENS is the slowest and least sure (12–17 min). Borrow is slow (14–16 min).
+
 ## Qwen with tools instead of a cheat sheet (12-08)
 
 Qwen4-35B, local. One run per cell, test failures never shown to it (`--repair 0`), 20-minute cap.

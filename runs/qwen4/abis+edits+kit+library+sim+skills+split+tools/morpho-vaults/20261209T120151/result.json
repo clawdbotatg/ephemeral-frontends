@@ -1,0 +1,144 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T120151",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 1,
+  "toolCalls": 16,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-morpho-vaults/dist"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 151,
+      "usage": {
+        "completion_tokens": 6107,
+        "prompt_tokens": 21860,
+        "total_tokens": 27967,
+        "prompt_tokens_details": {
+          "cached_tokens": 1195
+        }
+      },
+      "thinking": 9991,
+      "problems": [
+        "Address 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 in the code has no contract on this network."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 2,
+      "seconds": 53,
+      "usage": {
+        "completion_tokens": 450,
+        "prompt_tokens": 26211,
+        "total_tokens": 26661,
+        "prompt_tokens_details": {
+          "cached_tokens": 26010
+        }
+      },
+      "thinking": 1588,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 31,
+      "usage": {
+        "completion_tokens": 596,
+        "prompt_tokens": 31210,
+        "total_tokens": 31806,
+        "prompt_tokens_details": {
+          "cached_tokens": 31114
+        }
+      },
+      "thinking": 873,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-morpho-vaults/dist"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

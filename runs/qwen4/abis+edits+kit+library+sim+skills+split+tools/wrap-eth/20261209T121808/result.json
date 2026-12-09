@@ -1,0 +1,145 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "wrap-eth",
+  "at": "20261209T121808",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 5,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-wrap-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": true
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": true
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 60,
+      "usage": {
+        "completion_tokens": 1983,
+        "prompt_tokens": 18162,
+        "total_tokens": 20145,
+        "prompt_tokens_details": {
+          "cached_tokens": 1195
+        }
+      },
+      "thinking": 1677,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(3,39): error TS2305: Module '\"wagmi\"' has no exported member 'erc20Abi'.\nsrc/App.tsx(3,49): error TS2305: Module '\"wagmi\"' has no exported member 'maxUint256'."
+    },
+    {
+      "n": 2,
+      "seconds": 31,
+      "usage": {
+        "completion_tokens": 310,
+        "prompt_tokens": 20700,
+        "total_tokens": 21010,
+        "prompt_tokens_details": {
+          "cached_tokens": 2016
+        }
+      },
+      "thinking": 188,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(156,1): error TS1128: Declaration or statement expected."
+    },
+    {
+      "n": 3,
+      "seconds": 5,
+      "usage": {
+        "completion_tokens": 160,
+        "prompt_tokens": 22367,
+        "total_tokens": 22527,
+        "prompt_tokens_details": {
+          "cached_tokens": 20696
+        }
+      },
+      "thinking": 158,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 4,
+      "usage": {
+        "completion_tokens": 81,
+        "prompt_tokens": 24137,
+        "total_tokens": 24218,
+        "prompt_tokens_details": {
+          "cached_tokens": 22363
+        }
+      },
+      "thinking": 332,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-wrap-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": true
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": true
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "send-eth",
+  "at": "20261209T122110",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 3,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-send-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows the wallet's ETH balance (2)",
+        "ok": true
+      },
+      {
+        "name": "sends 0.5 ETH to the address",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the balance updates to 1.5",
+        "ok": true
+      },
+      {
+        "name": "stops a bad address",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 36,
+      "usage": {
+        "completion_tokens": 803,
+        "prompt_tokens": 17465,
+        "total_tokens": 18268,
+        "prompt_tokens_details": {
+          "cached_tokens": 1195
+        }
+      },
+      "thinking": 26,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 29,
+      "usage": {
+        "completion_tokens": 296,
+        "prompt_tokens": 19273,
+        "total_tokens": 19569,
+        "prompt_tokens_details": {
+          "cached_tokens": 2016
+        }
+      },
+      "thinking": 1224,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-send-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows the wallet's ETH balance (2)",
+            "ok": true
+          },
+          {
+            "name": "sends 0.5 ETH to the address",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the balance updates to 1.5",
+            "ok": true
+          },
+          {
+            "name": "stops a bad address",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

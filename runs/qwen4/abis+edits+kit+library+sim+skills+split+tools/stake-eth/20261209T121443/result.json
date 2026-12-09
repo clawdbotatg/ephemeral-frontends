@@ -1,0 +1,131 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "stake-eth",
+  "at": "20261209T121443",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 5,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-stake-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 wstETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.2514 ETH per wstETH)",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+        "ok": true
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 86,
+      "usage": {
+        "completion_tokens": 3203,
+        "prompt_tokens": 19329,
+        "total_tokens": 22532,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 1655,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 30,
+      "usage": {
+        "completion_tokens": 149,
+        "prompt_tokens": 23073,
+        "total_tokens": 23222,
+        "prompt_tokens_details": {
+          "cached_tokens": 1813
+        }
+      },
+      "thinking": 545,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-stake-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2514 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T135510",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 26,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efxxnjrxvisutest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 238,
+      "usage": {
+        "completion_tokens": 8383,
+        "prompt_tokens": 20177,
+        "total_tokens": 28560,
+        "prompt_tokens_details": {
+          "cached_tokens": 19885
+        }
+      },
+      "thinking": 18235,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(149,12): error TS2352: Conversion of type 'readonly [base: bigint, bigint]' to type 'bigint' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."
+    },
+    {
+      "n": 2,
+      "seconds": 39,
+      "usage": {
+        "completion_tokens": 350,
+        "prompt_tokens": 25530,
+        "total_tokens": 25880,
+        "prompt_tokens_details": {
+          "cached_tokens": 1813
+        }
+      },
+      "thinking": 539,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 73,
+      "usage": {
+        "completion_tokens": 2878,
+        "prompt_tokens": 30092,
+        "total_tokens": 32970,
+        "prompt_tokens_details": {
+          "cached_tokens": 25526
+        }
+      },
+      "thinking": 8511,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efxxnjrxvisutest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

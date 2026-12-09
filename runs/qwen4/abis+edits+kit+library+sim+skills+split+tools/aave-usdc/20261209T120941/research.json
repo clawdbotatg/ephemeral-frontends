@@ -1,0 +1,150 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nYou write ONE file: `src/App.tsx`. It must `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- React 19, TypeScript (strict), Vite.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- `@safe-global/safe-apps-sdk` 9 and `@safe-global/safe-apps-provider`.\n- `src/main.tsx` renders your `App` inside `<WagmiProvider>` and `<QueryClientProvider>`.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from the Safe Apps SDK.\n2. Read the chain through the wallet only. Never use a public RPC URL.\n3. One user action = one request to the wallet. When an action needs several calls (approve, then deposit), send\n   them together as one batch so the user signs once.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Base) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. It does not find addresses: get those from a contract that knows them.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nEarn interest on USDC in Aave, on Base. Deposit and withdraw.\n\nShow the wallet's USDC balance and how much it has in Aave. One amount box, a Deposit button and a Withdraw button.\nDeposit and Withdraw are two buttons, both on the page together (no tabs). A Max button fills the box with everything deposited there (not the wallet's balance); withdrawing that must leave nothing behind.\n\nTest names:\n- `wallet-balance`: USDC in the wallet\n- `position`: USDC the wallet has in Aave\n- `amount`: the amount input (USDC)\n- `deposit`: deposits that much\n- `withdraw`: withdraws that much\n- `max`: fills the amount with the whole Aave position\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"aave base usdc deposit withdraw\"}"
+        },
+        "id": "MhgIqiuWLmY30oZNPrtSqvrsB2xGGfQw"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"USDC base token address decimals\"}"
+        },
+        "id": "CSbdan0fM0pHhDDpV1xNL20AHbBc3biw"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "MhgIqiuWLmY30oZNPrtSqvrsB2xGGfQw",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000`.\n\n---\n\nAlso matching: Morpho vaults (earn interest on USDC; ERC-4626 vaults); ERC-4626 vaults (any vault that takes one coin and gives shares); Token addresses (USDC, WETH, wstETH)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "CSbdan0fM0pHhDDpV1xNL20AHbBc3biw",
+    "content": "# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it.\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000`.\n\n---\n\nAlso matching: Morpho vaults (earn interest on USDC; ERC-4626 vaults); Aave v3 (lending: deposit, earn interest, borrow, repay)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\"}"
+        },
+        "id": "Bseg9sjYYDXia4ywPVXV07TU3Mvx3JWm"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"signature\":\"function balanceOf(address) view returns (uint256)\",\"args\":[\"WALLET\"]}"
+        },
+        "id": "1K41eUNYu2omffiOaGrLqG88XePYZtrd"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Bseg9sjYYDXia4ywPVXV07TU3Mvx3JWm",
+    "content": "InitializableImmutableAdminUpgradeabilityProxy at 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5 is a proxy. It runs L2PoolInstance (0xf248dd0adb01e78043e8a423b8504c8129f11918). Call the functions below on 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5:\nADDRESSES_PROVIDER() view returns (address)\nFLASHLOAN_PREMIUM_TOTAL() view returns (uint128)\nFLASHLOAN_PREMIUM_TO_PROTOCOL() view returns (uint128)\nMAX_NUMBER_RESERVES() view returns (uint16)\nPOOL_REVISION() view returns (uint256)\nRESERVE_INTEREST_RATE_STRATEGY() view returns (address)\nUMBRELLA() view returns (bytes32)\napprovePositionManager(address positionManager, bool approve)\nborrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)\nborrow(bytes32 args)\nconfigureEModeCategory(uint8 id, (uint16 ltv, uint16 liquidationThreshold, uint16 liquidationBonus, bool isolated, string label) category)\nconfigureEModeCategoryBorrowableBitmap(uint8 id, uint128 borrowableBitmap)\nconfigureEModeCategoryCollateralBitmap(uint8 id, uint128 collateralBitmap)\nconfigureEModeCategoryIsolated(uint8 id, bool isolated)\nconfigureEModeCategoryLtvzeroBitmap(uint8 id, uint128 ltvzeroBitmap)\ndeposit(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)\neliminateReserveDeficit(address asset, uint256 amount) returns (uint256)\nfinalizeTransfer(address asset, address from, address to, uint256 scaledAmount, uint256 scaledBalanceFromBefore)\nflashLoan(address receiverAddress, address[] assets, uint256[] amounts, uint256[] interestRateModes, address onBehalfOf, bytes params, uint16 referralCode)\nflashLoanSimple(address receiverAddress, address asset, uint256 amount, bytes params, uint16 referralCode)\ngetBorrowLogic() pure returns (address)\ngetConfiguration(address asset) view returns ((uint256 data))\ngetEModeCategoryBorrowableBitmap(uint8 id) view returns (uint128)\ngetEModeCategoryCollateralBitmap(uint8 id) view returns (uint128)\ngetEModeCategoryCollateralConfig(uint8 id) view returns ((uint16 ltv, uint16 liquidationThreshold, uint16 liquidationBonus) res)\ngetEModeCategoryData(uint8 id) view returns ((uint16 ltv, uint16 liquidationThreshold, uint16 liquidationBonus, address priceSource, string label))\ngetEModeCategoryLabel(uint8 id) view returns (string)\ngetEModeCategoryLtvzeroBitmap(uint8 id) view returns (uint128)\ngetFlashLoanLogic() pure returns (address)\ngetIsEModeCategoryIsolated(uint8 id) view returns (bool)\ngetLiquidationGracePeriod(address asset) view returns (uint40)\ngetLiquidationLogic() pure returns (address)\ngetPoolLogic() pure returns (address)\ngetReserveAToken(address asset) view returns (address)\ngetReserveAddressById(uint16 id) view returns (address)\ngetReserveData(address asset) view returns (((uint256 data) configuration, uint128 liquidityIndex, uint128 currentLiquidityRate, uint128 variableBorrowIndex, uint128 currentVariableBorrowRate, uint128 currentStableBorrowRate, uint40 lastUpdateTimestamp, uint16 id, address aTokenAddress, address stableDebtTokenAddress, address variableDebtTokenAddress, address interestRateStrategyAddress, uint128 accruedToTreasury, uint128 unbacked, uint128 isolationModeTotalDebt) res)\ngetReserveDeficit(address asset) view returns (uint256)\ngetReserveNormalizedIncome(address asset) view returns (uint256)\ngetReserveNormalizedVariableDebt(address asset) view returns (uint256)\ngetReserveVariableDebtToken(address asset) view returns (address)\ngetReservesCount() view returns (uint256)\ngetReservesList() view returns (address[])\ngetSupplyLogic() pure returns (address)\ngetUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)\ngetUserConfiguration(address user) view returns ((uint256 data))\ngetUserEMode(address user) view returns (uint256)\ngetVirtualUnderlyingBalance(address asset) view returns (uint128)\ninitReserve(address asset, address aTokenAddress, address variableDebtAddress)\ninitialize(address provider)\nisApprovedPositionManager(address user, address positionManager) view returns (bool)\nliquidationCall(address collateralAsset, address debtAsset, address borrower, uint256 debtToCover, bool receiveAToken)\nliquidationCall(bytes32 args1, bytes32 args2)\nmintToTreasury(address[] assets)\nmulticall(bytes[] data) returns (bytes[] results)\nrenouncePositionManagerRole(address user)\nrepay(bytes32 args) returns (uint256)\nrepay(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf) returns (uint256)\nrepayWithATokens(address asset, uint256 amount, uint256 interestRateMode) returns (uint256)\nrepayWithATokens(bytes32 args) returns (uint256)\nrepayWithPermit(bytes32 args, bytes32 r, bytes32 s) returns (uint256)\nrepayWithPermit(address asset, uint256 amount, uint256 interestRateMode, address onBehalfOf, uint256 deadline, uint8 permitV, bytes32 permitR, bytes32 permitS) returns (uint256)\nrescueTokens(address token, address to, uint256 amount)\nsetConfiguration(address asset, (uint256 data) configuration)\nsetLiquidationGracePeriod(address asset, uint40 until)\nsetUserEMode(uint8 categoryId)\nsetUserEModeOnBehalfOf(uint8 categoryId, address onBehalfOf)\nsetUserUseReserveAsCollateral(bytes32 args)\nsetUserUseReserveAsCollateral(address asset, bool useAsCollateral)\nsetUserUseReserveAsCollateralOnBehalfOf(address asset, bool useAsCollateral, address onBehalfOf)\nsupply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)\nsupply(bytes32 args)\nsupplyWithPermit(address asset, uint256 amount, address onBehalfOf, uint16 referralCode, uint256 deadline, uint8 permitV, bytes32 permitR, bytes32 permitS)\nsupplyWithPermit(bytes32 args, bytes32 r, bytes32 s)\nsyncIndexesState(address asset)\nsyncRatesState(address asset)\nupdateFlashloanPremium(uint128 flashLoanPremium)\nwithdraw(address asset, uint256 amount, address to) returns (uint256)\nwithdraw(bytes32 args) returns (uint256)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "1K41eUNYu2omffiOaGrLqG88XePYZtrd",
+    "content": "\"0\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\",\"signature\":\"function getReserveAToken(address asset) view returns (address)\",\"args\":[\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"]}"
+        },
+        "id": "S4ugB4CChAj2NWcQ7EEL9iEcYyVHZKen"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "S4ugB4CChAj2NWcQ7EEL9iEcYyVHZKen",
+    "content": "\"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function approve(address spender, uint256 value) returns (bool)\", \"args\": [\"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"1000000000\"]}, {\"to\": \"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"signature\": \"function supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)\", \"args\": [\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"1000000000\", \"WALLET\", \"0\"]}],\"give\":{\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\": \"1000\"},\"reads\":[{\"address\": \"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}, {\"address\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "av6aitBRtsrub9vLfIIJ4HGal5ATtZvr"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "av6aitBRtsrub9vLfIIJ4HGal5ATtZvr",
+    "content": "The test wallet starts with 10 ETH and:\n  1000 USDC\nCall 1 (approve): works.\nCall 2 (supply): works.\nWhat changed in the wallet:\n  -1000 USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)\n  +999.999999 aBasUSDC (0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB)\nAfterwards balanceOf(WALLET) = \"999999999\"\nAfterwards balanceOf(WALLET) = \"0\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"signature\": \"function withdraw(address asset, uint256 amount, address to) returns (uint256)\", \"args\": [\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"0\", \"WALLET\"]}],\"give\":{\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\": \"1000\"},\"reads\":[{\"address\": \"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}, {\"address\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "oH4TkqJIziLIeDgyPJrH8U3PVlhL2kTX"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "oH4TkqJIziLIeDgyPJrH8U3PVlhL2kTX",
+    "content": "The test wallet starts with 10 ETH and:\n  1000 USDC\nCall 1 (withdraw) FAILS: Execution reverted with reason: error InvalidAmount.\nCalls after the failed one were not run.\nNothing changed in the wallet.\nAfterwards balanceOf(WALLET) = \"0\"\nAfterwards balanceOf(WALLET) = \"1000000000\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function approve(address spender, uint256 value) returns (bool)\", \"args\": [\"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"500000000\"]}, {\"to\": \"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"signature\": \"function supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)\", \"args\": [\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"500000000\", \"WALLET\", \"0\"]}, {\"to\": \"0xA238Dd80C259a72e81d7e4664a9801593F98d1c5\", \"signature\": \"function withdraw(address asset, uint256 amount, address to) returns (uint256)\", \"args\": [\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"115792089237316195423570985008687907853269984665640564039457584007913129639935\", \"WALLET\"]}],\"give\":{\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\": \"1000\"},\"reads\":[{\"address\": \"0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}, {\"address\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "4OijjhNlUOLvAcb6a9Qv8OV0pmV9NMLJ"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "4OijjhNlUOLvAcb6a9Qv8OV0pmV9NMLJ",
+    "content": "The test wallet starts with 10 ETH and:\n  1000 USDC\nCall 1 (approve): works.\nCall 2 (supply): works.\nCall 3 (withdraw): works.\nWhat changed in the wallet:\n  -0.000001 USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)\nAfterwards balanceOf(WALLET) = \"0\"\nAfterwards balanceOf(WALLET) = \"999999999\""
+  }
+]

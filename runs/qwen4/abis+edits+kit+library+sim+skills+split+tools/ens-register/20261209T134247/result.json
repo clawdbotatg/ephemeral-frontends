@@ -1,0 +1,140 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T134247",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 21,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"effxtsxasxxqtest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": false,
+        "why": "locator.waitFor: Timeout 20000ms exceeded."
+      }
+    ],
+    "passed": 6,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 170,
+      "usage": {
+        "completion_tokens": 6958,
+        "prompt_tokens": 19852,
+        "total_tokens": 26810,
+        "prompt_tokens_details": {
+          "cached_tokens": 1199
+        }
+      },
+      "thinking": 12179,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(10,3): error TS2724: '\"viem\"' has no exported member named 'randomBytes'. Did you mean 'fromBytes'?"
+    },
+    {
+      "n": 2,
+      "seconds": 36,
+      "usage": {
+        "completion_tokens": 283,
+        "prompt_tokens": 24347,
+        "total_tokens": 24630,
+        "prompt_tokens_details": {
+          "cached_tokens": 1813
+        }
+      },
+      "thinking": 280,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 25,
+      "usage": {
+        "completion_tokens": 882,
+        "prompt_tokens": 28192,
+        "total_tokens": 29074,
+        "prompt_tokens_details": {
+          "cached_tokens": 24343
+        }
+      },
+      "thinking": 1924,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"effxtsxasxxqtest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 20000ms exceeded."
+          }
+        ],
+        "passed": 6,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

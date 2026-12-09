@@ -1,0 +1,130 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T113241",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 7,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-swap-eth-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1446.91 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 34,
+      "usage": {
+        "completion_tokens": 556,
+        "prompt_tokens": 17410,
+        "total_tokens": 17966,
+        "prompt_tokens_details": {
+          "cached_tokens": 1199
+        }
+      },
+      "thinking": 852,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(2,13): error TS1005: ';' expected.\nsrc/App.tsx(3,13): error TS1005: ';' expected.\nsrc/App.tsx(4,9): error TS1005: ';' expected."
+    },
+    {
+      "n": 2,
+      "seconds": 94,
+      "usage": {
+        "completion_tokens": 3479,
+        "prompt_tokens": 18627,
+        "total_tokens": 22106,
+        "prompt_tokens_details": {
+          "cached_tokens": 2020
+        }
+      },
+      "thinking": 6272,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 6,
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 20477,
+        "total_tokens": 20605,
+        "prompt_tokens_details": {
+          "cached_tokens": 18623
+        }
+      },
+      "thinking": 489,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-swap-eth-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1446.91 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}
