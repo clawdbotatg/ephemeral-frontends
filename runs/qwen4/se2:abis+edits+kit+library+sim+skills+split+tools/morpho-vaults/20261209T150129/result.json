@@ -1,0 +1,170 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T150129",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 0,
+  "repairs": 1,
+  "smokes": 2,
+  "toolCalls": 12,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": false,
+        "why": "USDC in the vault (6 decimals): expected 100000000, got 0"
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 7,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 152,
+      "usage": {
+        "completion_tokens": 5707,
+        "prompt_tokens": 20216,
+        "total_tokens": 25923,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 7058,
+      "problems": [
+        "A read failed: contract 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe, function selector 0xb7d6ca64: there is no contract at this address on this network",
+        "A read failed: contract 0xA478c2975Ab1Ea89e8196811F51A7B7Ade33eB11, function selector 0x0902f1ac: there is no contract at this address on this network",
+        "Browser console error: useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+      ],
+      "kind": "trial run: 3 problems"
+    },
+    {
+      "n": 2,
+      "seconds": 231,
+      "usage": {
+        "completion_tokens": 3784,
+        "prompt_tokens": 26405,
+        "total_tokens": 30189,
+        "prompt_tokens_details": {
+          "cached_tokens": 25250
+        }
+      },
+      "thinking": 20938,
+      "problems": [
+        "A read failed: contract 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe, function selector 0xb7d6ca64: there is no contract at this address on this network",
+        "A read failed: contract 0xA478c2975Ab1Ea89e8196811F51A7B7Ade33eB11, function selector 0x0902f1ac: there is no contract at this address on this network",
+        "Browser console error: useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+      ],
+      "kind": "trial run: 3 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 189,
+      "usage": {
+        "completion_tokens": 4134,
+        "prompt_tokens": 31202,
+        "total_tokens": 35336,
+        "prompt_tokens_details": {
+          "cached_tokens": 31179
+        }
+      },
+      "thinking": 14611,
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 5,
+      "usage": {
+        "completion_tokens": 198,
+        "prompt_tokens": 35744,
+        "total_tokens": 35942,
+        "prompt_tokens_details": {
+          "cached_tokens": 35335
+        }
+      },
+      "thinking": 732,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": false,
+            "why": "USDC in the vault (6 decimals): expected 100000000, got 0"
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 7,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

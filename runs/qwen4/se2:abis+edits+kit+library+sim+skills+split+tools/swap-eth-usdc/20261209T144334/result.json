@@ -1,0 +1,115 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T144334",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 27,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1518.03 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 146,
+      "usage": {
+        "completion_tokens": 5044,
+        "prompt_tokens": 19542,
+        "total_tokens": 24586,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 10699,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 39,
+      "usage": {
+        "completion_tokens": 301,
+        "prompt_tokens": 22693,
+        "total_tokens": 22994,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 1136,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1518.03 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

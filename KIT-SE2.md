@@ -42,6 +42,24 @@ await writeTx(() => sendTransactionAsync({ to, value }));           // plain ETH
 `writeTx` shows Scaffold-ETH's toasts, waits until the transaction is on chain, and throws if the user cancels or it
 fails.
 
+## Several calls, signed once
+
+When one action needs more than one call (approve then deposit; wrap then supply), send them together. The user
+signs once, and either all of them happen or none. Never ask for two signatures in a row.
+
+```tsx
+import { encodeFunctionData, erc20Abi } from "viem";
+import { sendBatch } from "~~/utils/safeBatch";
+
+await sendBatch([
+  { to: USDC, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [POOL, amount] }) },
+  { to: POOL, data: encodeFunctionData({ abi: poolAbi, functionName: "supply", args: [USDC, amount, address, 0] }) },
+]);
+```
+
+`sendBatch` waits until it is on chain and throws if the user cancels or it fails. It takes `value` too:
+`{ to, data, value: amount }`. `useTransactor` is for a single call; do not wrap `sendBatch` in it.
+
 ## Parts
 
 - `import { Address, AddressInput, Balance, EtherInput } from "@scaffold-ui/components";`

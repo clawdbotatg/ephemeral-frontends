@@ -1,0 +1,182 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. It does not find addresses: get those from a contract that knows them.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nSwap ETH for USDC with Uniswap, on Ethereum.\n\nShow the wallet's ETH and USDC. An amount box (ETH). As the user types, show how much USDC they will get, from the\nchain. A Swap button. The swap must fail rather than give the user more than 1% less than the amount shown.\n\nTest names:\n- `eth-balance`: the wallet's ETH\n- `usdc-balance`: the wallet's USDC\n- `amount`: the amount input (ETH)\n- `receive`: USDC the typed amount will give\n- `swap`: the button\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"uniswap swap ETH USDC\"}"
+        },
+        "id": "j5BzOl09r76FAsLiB81gwVDqL40M6rG9"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"USDC token address ethereum\"}"
+        },
+        "id": "vCLqyQQFdn5N1HlgRRq2nN56KkgFqDc8"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "j5BzOl09r76FAsLiB81gwVDqL40M6rG9",
+    "content": "# ENS v2 (register a .eth name, primary name)\nAlso: ens, name, names, domain, eth, register, registrar, resolver, reverse, primary\n\nEthereum (1). This is ENS v2 (live since October 2026). The old ETHRegistrarController flow does not work.\nRegistration is paid in USDC, not ETH.\n\n- ETHRegistrar: `0xD6D8369e55c94Ae8AFA714E6cF7AB5bE54D5CC81`\n- VerifiableFactory (deploys the name's resolver): `0x77510ba162dfeA3d8989E3f0928a691B345730D2`\n- PermissionedResolver implementation: `0x565b0F456a04Ac9b48758190e90030623Cff57C5`\n- Reverse registrar: `0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb`\n- Universal resolver: `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n\n```ts\nconst registrarAbi = parseAbi([\n  \"function isAvailable(string label) view returns (bool)\",\n  \"function getRegisterPrice(string label, uint64 duration, address paymentToken) view returns (uint256 base, uint256 premium)\",\n  \"function makeCommitment(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, bytes32 referrer) pure returns (bytes32)\",\n  \"function commit(bytes32 commitment)\",\n  \"function register(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, address paymentToken, bytes32 referrer) returns (uint256 tokenId)\",\n  \"function MIN_COMMITMENT_AGE() view returns (uint64)\",\n]);\nconst factoryAbi = parseAbi([\n  \"function predictProxyAddress(address sender, uint256 salt) view returns (address)\",\n  \"function deployProxy(address implementation, uint256 salt, bytes data) returns (address)\",\n]);\nconst resolverAbi = parseAbi([\n  \"struct Grant { address account; uint256 roleBitmap; }\",\n  \"function initialize(Grant[] grants, bytes[] calls)\",\n  \"function setAddress(bytes name, uint256 coinType, bytes addressBytes)\",\n]);\nconst reverseAbi = parseAbi([\"function setName(string name) returns (bytes32)\"]);\nconst universalAbi = parseAbi([\"function reverse(bytes lookupAddress, uint256 coinType) view returns (string primary, address resolver, address reverseResolver)\"]);\n```\n\n`label` is the name without \".eth\". `duration` = `365n * 24n * 60n * 60n`. Price = `base + premium`, in USDC.\nPrimary name now: `universal.reverse(wallet, 60n)` → `primary` (`\"\"` when there is none; treat a revert the same).\n\n`getRegisterPrice` reverts for a taken name: read it only after `isAvailable` is true. Say \"available\" or \"taken\",\nnever \"not available\". Names are 3 characters or more.\n\nStart (one call):\n1. Make a random 32-byte `secret` and a random `salt` (uint256). Keep both (and the label) until Finish.\n2. `resolver = factory.predictProxyAddress(wallet, salt)`.\n3. `commitment = registrar.makeCommitment(label, wallet, secret, zeroAddress, resolver, duration, zeroHash)`.\n4. Send `registrar.commit(commitment)`.\n\nWait `MIN_COMMITMENT_AGE()` seconds (60) after that lands. Count from when the Start transaction landed, plus 3 s.\nFinishing too early reverts with a custom error. Keep `label`, `secret`, `salt` and `resolver` in `localStorage`\nbetween the two signatures. Show the wait with `<Progress startedAt ms exact label />`.\n\n`const ALL_ROLES = BigInt(\"0x\" + \"1\".repeat(64));` That is the hex digit 1 written 64 times\n(0x1111…1111). Copy this line as it is. It is NOT `2n ** 64n - 1n` and NOT `2n ** 256n - 1n`: those revert with\n`EACInvalidRoleBitmap`.\n\nFinish (one batch of four calls):\n1. `USDC.approve(registrar, price)`\n2. `factory.deployProxy(RESOLVER_IMPL, salt, init)` where\n   `init = encodeFunctionData({ abi: resolverAbi, functionName: \"initialize\", args: [[{ account: wallet, roleBitmap: ALL_ROLES }], [encodeFunctionData({ abi: resolverAbi, functionName: \"setAddress\", args: [dnsName, 60n, wallet] })]] })`\n   and `dnsName` is the DNS wire form of \"label.eth\": `concat([numberToHex(labelBytes.length, { size: 1 }), toHex(label), \"0x03\", toHex(\"eth\"), \"0x00\"])`.\n3. `registrar.register(label, wallet, secret, zeroAddress, resolver, duration, USDC, zeroHash)`\n4. `reverseRegistrar.setName(\"label.eth\")`\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000`.\n\n---\n\nAlso matching: Lido (stake ETH, get wstETH or stETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults); Token addresses (USDC, WETH, wstETH); WETH (wrap and unwrap ETH)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "vCLqyQQFdn5N1HlgRRq2nN56KkgFqDc8",
+    "content": "# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it.\n\n---\n\n# Morpho vaults (earn interest on USDC; ERC-4626 vaults)\nAlso: morpho, metamorpho, vault, vaults, earn, interest, yield, rate, apy, deposit, withdraw, erc4626, 4626, curator\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nThere is no contract that lists the vaults. Do not look for vault addresses with your tools and do not write any\nfrom memory. The app fetches the list from Morpho's API when it runs (this one outside call is allowed). Copy this:\n\n```ts\nconst query = `query($c:[Int!],$a:[String!],$n:Int){vaults(first:$n,orderBy:TotalAssetsUsd,orderDirection:Desc,where:{chainId_in:$c,assetAddress_in:$a,listed:true}){items{address name state{totalAssetsUsd netApy curators{name}}}}}`;\nconst res = await fetch(\"https://api.morpho.org/graphql\", { method: \"POST\", headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ query, variables: { c: [8453], a: [USDC], n: 6 } }) });\nconst items = (await res.json()).data.vaults.items;   // netApy is a fraction: 0.0421 = 4.21%. netApy and curators can be null.\n```\n\nDo not trust the API's addresses blindly: before listing a vault, read `asset()` on it and keep it only if it is USDC.\n\nA vault is an ERC-4626:\n- `balanceOf(address) → shares`, `convertToAssets(uint256 shares) → USDC` (the position).\n- Deposit: `USDC.approve(vault, amount)` then `deposit(uint256 assets, address receiver)`.\n- Withdraw some: `withdraw(uint256 assets, address receiver, address owner)`.\n- Withdraw everything: `redeem(uint256 shares, address receiver, address owner)` with the whole share balance.\n  Read the share balance just before sending. `withdraw` with a typed number leaves shares behind.\n\nFor Ethereum use chain id `1` and Ethereum's USDC.\n\n---\n\nAlso matching: Compound v3 (Comet: deposit USDC and earn interest)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"uniswap universal router swap exactInputSingle\"}"
+        },
+        "id": "bNErVIumkYkYjcOQx4WhMjFcBzK9U9Be"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "bNErVIumkYkYjcOQx4WhMjFcBzK9U9Be",
+    "content": "Nothing matches \"uniswap universal router swap exactInputSingle\". Everything in the library: Aave v3 (lending: deposit, earn interest, borrow, repay); Compound v3 (Comet: deposit USDC and earn interest); ENS v2 (register a .eth name, primary name); ERC-4626 vaults (any vault that takes one coin and gives shares); Lido (stake ETH, get wstETH or stETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults); Token addresses (USDC, WETH, wstETH); WETH (wrap and unwrap ETH)"
+  },
+  {
+    "role": "assistant",
+    "content": "The library has no Uniswap notes, so I need to verify router addresses from chain.",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD\"}"
+        },
+        "id": "Z7WaeIMa4AKhxGV52UlCGThK9uuXufMl"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Z7WaeIMa4AKhxGV52UlCGThK9uuXufMl",
+    "content": "UniversalRouter:\ncollectRewards(bytes looksRareClaim)\nexecute(bytes commands, bytes[] inputs) payable\nexecute(bytes commands, bytes[] inputs, uint256 deadline) payable\nonERC1155BatchReceived(address, address, uint256[], uint256[], bytes) pure returns (bytes4)\nonERC1155Received(address, address, uint256, uint256, bytes) pure returns (bytes4)\nonERC721Received(address, address, uint256, bytes) pure returns (bytes4)\nsupportsInterface(bytes4 interfaceId) pure returns (bool)\nuniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes data)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45\"}"
+        },
+        "id": "yt5ntMhUDb17wD0dzUkqe44jeqSqP8U5"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x61fFE014bA17989E743c5F6cB21bF9697530B21e\"}"
+        },
+        "id": "eIEd5Ny2NcUZDUfRCj0iwX9wTsR2vc8t"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "yt5ntMhUDb17wD0dzUkqe44jeqSqP8U5",
+    "content": "SwapRouter02:\nWETH9() view returns (address)\napproveMax(address token) payable\napproveMaxMinusOne(address token) payable\napproveZeroThenMax(address token) payable\napproveZeroThenMaxMinusOne(address token) payable\ncallPositionManager(bytes data) payable returns (bytes result)\ncheckOracleSlippage(bytes[] paths, uint128[] amounts, uint24 maximumTickDivergence, uint32 secondsAgo) view\ncheckOracleSlippage(bytes path, uint24 maximumTickDivergence, uint32 secondsAgo) view\nexactInput((bytes path, address recipient, uint256 amountIn, uint256 amountOutMinimum) params) payable returns (uint256 amountOut)\nexactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256 amountOut)\nexactOutput((bytes path, address recipient, uint256 amountOut, uint256 amountInMaximum) params) payable returns (uint256 amountIn)\nexactOutputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountOut, uint256 amountInMaximum, uint160 sqrtPriceLimitX96) params) payable returns (uint256 amountIn)\nfactory() view returns (address)\nfactoryV2() view returns (address)\ngetApprovalType(address token, uint256 amount) returns (uint8)\nincreaseLiquidity((address token0, address token1, uint256 tokenId, uint256 amount0Min, uint256 amount1Min) params) payable returns (bytes result)\nmint((address token0, address token1, uint24 fee, int24 tickLower, int24 tickUpper, uint256 amount0Min, uint256 amount1Min, address recipient) params) payable returns (bytes result)\nmulticall(bytes32 previousBlockhash, bytes[] data) payable returns (bytes[])\nmulticall(uint256 deadline, bytes[] data) payable returns (bytes[])\nmulticall(bytes[] data) payable returns (bytes[] results)\npositionManager() view returns (address)\npull(address token, uint256 value) payable\nrefundETH() payable\nselfPermit(address token, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) payable\nselfPermitAllowed(address token, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s) payable\nselfPermitAllowedIfNecessary(address token, uint256 nonce, uint256 expiry, uint8 v, bytes32 r, bytes32 s) payable\nselfPermitIfNecessary(address token, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) payable\nswapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to) payable returns (uint256 amountOut)\nswapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] path, address to) payable returns (uint256 amountIn)\nsweepToken(address token, uint256 amountMinimum, address recipient) payable\nsweepToken(address token, uint256 amountMinimum) payable\nsweepTokenWithFee(address token, uint256 amountMinimum, uint256 feeBips, address feeRecipient) payable\nsweepTokenWithFee(address token, uint256 amountMinimum, address recipient, uint256 feeBips, address feeRecipient) payable\nuniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes _data)\nunwrapWETH9(uint256 amountMinimum, address recipient) payable\nunwrapWETH9(uint256 amountMinimum) payable\nunwrapWETH9WithFee(uint256 amountMinimum, address recipient, uint256 feeBips, address feeRecipient) payable\nunwrapWETH9WithFee(uint256 amountMinimum, uint256 feeBips, address feeRecipient) payable\nwrapETH(uint256 value) payable"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "eIEd5Ny2NcUZDUfRCj0iwX9wTsR2vc8t",
+    "content": "QuoterV2:\nWETH9() view returns (address)\nfactory() view returns (address)\nquoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)\nquoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)\nquoteExactOutput(bytes path, uint256 amountOut) returns (uint256 amountIn, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)\nquoteExactOutputSingle((address tokenIn, address tokenOut, uint256 amount, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountIn, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)\nuniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes path) view"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x61fFE014bA17989E743c5F6cB21bF9697530B21e\",\"signature\":\"function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)\",\"args\":[\"{\\\"tokenIn\\\": \\\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\\\", \\\"tokenOut\\\": \\\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\\\", \\\"amountIn\\\": \\\"10000000000000000\\\", \\\"fee\\\": 3000, \\\"sqrtPriceLimitX96\\\": 0}\"]}"
+        },
+        "id": "j6ysTqFUcQxkenO08cZKmpqZW3EBHQID"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\",\"signature\":\"function symbol() view returns (string)\"}"
+        },
+        "id": "XGqXIpsXTjPvbimiI7jmrZTXsdIGjAvN"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "j6ysTqFUcQxkenO08cZKmpqZW3EBHQID",
+    "content": "[\"14719767\",\"2061943217952586280308400090707016\",1,\"90045\"]"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "XGqXIpsXTjPvbimiI7jmrZTXsdIGjAvN",
+    "content": "\"WETH\""
+  },
+  {
+    "role": "assistant",
+    "content": "The fee-3000 pool is nearly empty (1.47 USDC per ETH!). Check the 500 fee tier.",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x61fFE014bA17989E743c5F6cB21bF9697530B21e\",\"signature\":\"function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)\",\"args\":[\"{\\\"tokenIn\\\": \\\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\\\", \\\"tokenOut\\\": \\\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\\\", \\\"amountIn\\\": \\\"10000000000000000\\\", \\\"fee\\\": 500, \\\"sqrtPriceLimitX96\\\": 0}\"]}"
+        },
+        "id": "oEmIygJLK87Xj0fG2Z2AcmqvN92Noc8C"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "oEmIygJLK87Xj0fG2Z2AcmqvN92Noc8C",
+    "content": "[\"14740082\",\"2063103838263698429968427468137154\",0,\"90093\"]"
+  },
+  {
+    "role": "assistant",
+    "content": "Quote ~1474 USDC per ETH, consistent across tiers; fee 500 slightly better. Now simulate the swap.",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45\", \"signature\": \"function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256 amountOut)\", \"args\": [\"{\\\"tokenIn\\\": \\\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\\\", \\\"tokenOut\\\": \\\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\\\", \\\"fee\\\": 500, \\\"recipient\\\": \\\"WALLET\\\", \\\"amountIn\\\": \\\"10000000000000000\\\", \\\"amountOutMinimum\\\": \\\"14592681\\\", \\\"sqrtPriceLimitX96\\\": 0}\", \"0.01\"], \"value\": \"10000000000000000\"}],\"reads\":[{\"address\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}, {\"address\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"signature\": \"function decimals() view returns (uint8)\", \"args\": []}]}"
+        },
+        "id": "3bBKoC06gk7kT8PZtXvJNBHyun4Etlnt"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "3bBKoC06gk7kT8PZtXvJNBHyun4Etlnt",
+    "content": "The test wallet starts with 10 ETH.\nCall 1 (exactInputSingle): works.\nWhat changed in the wallet:\n  -0.01 ETH\n  +14.740082 USDC (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)\nAfterwards balanceOf(WALLET) = \"14740082\"\nAfterwards decimals() = 6"
+  }
+]

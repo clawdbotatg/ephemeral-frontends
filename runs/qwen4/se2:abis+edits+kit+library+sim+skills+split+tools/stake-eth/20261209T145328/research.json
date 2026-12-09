@@ -1,0 +1,125 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. It does not find addresses: get those from a contract that knows them.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nStake ETH with Lido, on Ethereum. The wallet gets wstETH.\n\nShow the wallet's ETH and wstETH, and how much ETH one wstETH is worth now. An amount box (ETH). As the user types,\nshow how much wstETH they will get. A Stake button.\n\nTest names:\n- `eth-balance`: the wallet's ETH\n- `wsteth-balance`: the wallet's wstETH\n- `rate`: ETH per 1 wstETH\n- `amount`: the amount input (ETH)\n- `receive`: wstETH the typed amount will give\n- `stake`: the button\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"lido wsteth stake eth getEtherToMint submit\"}"
+        },
+        "id": "IQbA98a0PexSxLrQiqPcihKBsWceWFYZ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"wsteth exchange rate steth\"}"
+        },
+        "id": "ill3DaS8rzvkcM170ffI7AJ6kueJuc4h"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "IQbA98a0PexSxLrQiqPcihKBsWceWFYZ",
+    "content": "# Lido (stake ETH, get wstETH or stETH)\nAlso: lido, stake, staking, liquid, wsteth, steth, eth2, validator, rewards\n\nEthereum (1).\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals).\n- Stake: send ETH straight to the wstETH contract (a plain transfer, `data: \"0x\"`). It stakes with Lido and mints\n  wstETH to the sender in the same call.\n- `wstETH.stEthPerToken() → uint256`: ETH per 1 wstETH, 18 decimals. `wstETH.getWstETHByStETH(uint256 eth) → uint256`:\n  what an amount of ETH gives.\n- Calling Lido's own `submit` gives stETH (a balance that grows), not wstETH. For wstETH use the plain transfer above.\n\n---\n\n# ENS v2 (register a .eth name, primary name)\nAlso: ens, name, names, domain, eth, register, registrar, resolver, reverse, primary\n\nEthereum (1). This is ENS v2 (live since October 2026). The old ETHRegistrarController flow does not work.\nRegistration is paid in USDC, not ETH.\n\n- ETHRegistrar: `0xD6D8369e55c94Ae8AFA714E6cF7AB5bE54D5CC81`\n- VerifiableFactory (deploys the name's resolver): `0x77510ba162dfeA3d8989E3f0928a691B345730D2`\n- PermissionedResolver implementation: `0x565b0F456a04Ac9b48758190e90030623Cff57C5`\n- Reverse registrar: `0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb`\n- Universal resolver: `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n\n```ts\nconst registrarAbi = parseAbi([\n  \"function isAvailable(string label) view returns (bool)\",\n  \"function getRegisterPrice(string label, uint64 duration, address paymentToken) view returns (uint256 base, uint256 premium)\",\n  \"function makeCommitment(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, bytes32 referrer) pure returns (bytes32)\",\n  \"function commit(bytes32 commitment)\",\n  \"function register(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, address paymentToken, bytes32 referrer) returns (uint256 tokenId)\",\n  \"function MIN_COMMITMENT_AGE() view returns (uint64)\",\n]);\nconst factoryAbi = parseAbi([\n  \"function predictProxyAddress(address sender, uint256 salt) view returns (address)\",\n  \"function deployProxy(address implementation, uint256 salt, bytes data) returns (address)\",\n]);\nconst resolverAbi = parseAbi([\n  \"struct Grant { address account; uint256 roleBitmap; }\",\n  \"function initialize(Grant[] grants, bytes[] calls)\",\n  \"function setAddress(bytes name, uint256 coinType, bytes addressBytes)\",\n]);\nconst reverseAbi = parseAbi([\"function setName(string name) returns (bytes32)\"]);\nconst universalAbi = parseAbi([\"function reverse(bytes lookupAddress, uint256 coinType) view returns (string primary, address resolver, address reverseResolver)\"]);\n```\n\n`label` is the name without \".eth\". `duration` = `365n * 24n * 60n * 60n`. Price = `base + premium`, in USDC.\nPrimary name now: `universal.reverse(wallet, 60n)` → `primary` (`\"\"` when there is none; treat a revert the same).\n\n`getRegisterPrice` reverts for a taken name: read it only after `isAvailable` is true. Say \"available\" or \"taken\",\nnever \"not available\". Names are 3 characters or more.\n\nStart (one call):\n1. Make a random 32-byte `secret` and a random `salt` (uint256). Keep both (and the label) until Finish.\n2. `resolver = factory.predictProxyAddress(wallet, salt)`.\n3. `commitment = registrar.makeCommitment(label, wallet, secret, zeroAddress, resolver, duration, zeroHash)`.\n4. Send `registrar.commit(commitment)`.\n\nWait `MIN_COMMITMENT_AGE()` seconds (60) after that lands. Count from when the Start transaction landed, plus 3 s.\nFinishing too early reverts with a custom error. Keep `label`, `secret`, `salt` and `resolver` in `localStorage`\nbetween the two signatures. Show the wait with `<Progress startedAt ms exact label />`.\n\n`const ALL_ROLES = BigInt(\"0x\" + \"1\".repeat(64));` That is the hex digit 1 written 64 times\n(0x1111…1111). Copy this line as it is. It is NOT `2n ** 64n - 1n` and NOT `2n ** 256n - 1n`: those revert with\n`EACInvalidRoleBitmap`.\n\nFinish (one batch of four calls):\n1. `USDC.approve(registrar, price)`\n2. `factory.deployProxy(RESOLVER_IMPL, salt, init)` where\n   `init = encodeFunctionData({ abi: resolverAbi, functionName: \"initialize\", args: [[{ account: wallet, roleBitmap: ALL_ROLES }], [encodeFunctionData({ abi: resolverAbi, functionName: \"setAddress\", args: [dnsName, 60n, wallet] })]] })`\n   and `dnsName` is the DNS wire form of \"label.eth\": `concat([numberToHex(labelBytes.length, { size: 1 }), toHex(label), \"0x03\", toHex(\"eth\"), \"0x00\"])`.\n3. `registrar.register(label, wallet, secret, zeroAddress, resolver, duration, USDC, zeroHash)`\n4. `reverseRegistrar.setName(\"label.eth\")`\n\n---\n\nAlso matching: Token addresses (USDC, WETH, wstETH); WETH (wrap and unwrap ETH)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "ill3DaS8rzvkcM170ffI7AJ6kueJuc4h",
+    "content": "# Lido (stake ETH, get wstETH or stETH)\nAlso: lido, stake, staking, liquid, wsteth, steth, eth2, validator, rewards\n\nEthereum (1).\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals).\n- Stake: send ETH straight to the wstETH contract (a plain transfer, `data: \"0x\"`). It stakes with Lido and mints\n  wstETH to the sender in the same call.\n- `wstETH.stEthPerToken() → uint256`: ETH per 1 wstETH, 18 decimals. `wstETH.getWstETHByStETH(uint256 eth) → uint256`:\n  what an amount of ETH gives.\n- Calling Lido's own `submit` gives stETH (a balance that grows), not wstETH. For wstETH use the plain transfer above.\n\n---\n\n# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\nAlso matching: Token addresses (USDC, WETH, wstETH); Compound v3 (Comet: deposit USDC and earn interest); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function stEthPerToken() view returns (uint256)\"}"
+        },
+        "id": "GqOI2RbinitAXzwg7qTS5xjk0TfOJELA"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function getWstETHByStETH(uint256 _stETHAmount) view returns (uint256)\"}"
+        },
+        "id": "iQYEqvNcSlH9zX1yQfFLYGNFfK74DPx4"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "GqOI2RbinitAXzwg7qTS5xjk0TfOJELA",
+    "content": "\"1251473454955466183\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "iQYEqvNcSlH9zX1yQfFLYGNFfK74DPx4",
+    "content": "Failed: an argument of type uint256 is missing"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function getWstETHByStETH(uint256) view returns (uint256)\",\"args\":[\"1000000000000000000\"]}"
+        },
+        "id": "M5vUrev7DHfRTY9j5kkS6YhdYtWU1rSZ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function decimals() view returns (uint8)\"}"
+        },
+        "id": "wUDazDyk45L8y0S6M9kI9BuhNZ4qRxnG"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "M5vUrev7DHfRTY9j5kkS6YhdYtWU1rSZ",
+    "content": "\"799058099107331930\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "wUDazDyk45L8y0S6M9kI9BuhNZ4qRxnG",
+    "content": "18"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\", \"value\": \"1000000000000000000\"}],\"reads\":[{\"address\": \"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "HO8QFK9VXEh89jEYa7PmQEIhbQJ0WDJA"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "HO8QFK9VXEh89jEYa7PmQEIhbQJ0WDJA",
+    "content": "The test wallet starts with 10 ETH.\nCall 1 (plain ETH transfer): works.\nWhat changed in the wallet:\n  -1 ETH\n  +0.79905809910733193 wstETH (0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0)\nAfterwards balanceOf(WALLET) = \"799058099107331930\""
+  }
+]

@@ -372,7 +372,8 @@ export async function smoke(appSource, work, chainId, opts) {
       seen.add(k);
       problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}` + (/^reverts/.test(r.why) ? " (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)" : ""));
     }
-    for (const e of [...new Set(w.errors)].slice(0, 6)) problems.push("Browser console error: " + e);
+    // Scaffold-ETH looks up the ETH price in the background; when that fails it is not the app's fault
+    for (const e of [...new Set(w.errors)].filter(e => !/useNativeCurrencyPrice/.test(e)).slice(0, 6)) problems.push("Browser console error: " + e);
     // a host the library names (Morpho's API) is allowed: the notes told the model to call it
     const lib = path.join(ROOT, "library");
     const known = fs.existsSync(lib) ? fs.readdirSync(lib).map(f => fs.readFileSync(path.join(lib, f), "utf8")).join("\n") : "";
