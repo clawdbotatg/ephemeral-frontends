@@ -28,7 +28,21 @@ export function env(name) {
 }
 
 /** Put the kit and this App.tsx in a work folder, type-check, build. → { ok, errors, dist } */
+// KIT=se2: the same job on Scaffold-ETH 2 (.se2, made by kit-se2/setup.sh). The model's file is app/page.tsx.
+const SE2 = process.env.KIT === "se2" ? path.join(ROOT, ".se2") : null;
+function buildSe2(appSource) {
+  fs.writeFileSync(path.join(SE2, "app/page.tsx"), appSource);
+  fs.rmSync(path.join(SE2, "out"), { recursive: true, force: true });
+  const bin = b => path.join(SE2, "node_modules/.bin", b);
+  const tsc = spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: SE2, encoding: "utf8" });
+  if (tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
+  const next = spawnSync(bin("next"), ["build"], { cwd: SE2, encoding: "utf8", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" } });
+  if (next.status !== 0) return { ok: false, stage: "build", errors: (next.stdout + next.stderr).trim().slice(-4000) };
+  return { ok: true, dist: path.join(SE2, "out") };
+}
+
 export function build(appSource, work) {
+  if (SE2) return buildSe2(appSource);
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
   for (const f of ["src", "public", "index.html", "tsconfig.json", "vite.config.ts", "package.json"]) fs.cpSync(path.join(KIT, f), path.join(work, f), { recursive: true });
@@ -55,7 +69,7 @@ function tscErrors(out) {
   return kept.slice(0, 20).join("\n") + (kept.length > 20 ? `\n(${kept.length - 20} more)` : "");
 }
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ico": "image/x-icon", ".png": "image/png", ".txt": "text/plain" };
 function staticServer(dir) {
   return http.createServer((req, res) => {
     let f = path.join(dir, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -124,6 +138,9 @@ async function send(txs) {
     for (const t of txs) {
       if (!/^0x[0-9a-fA-F]{40}$/.test(t.to || "")) throw new Error("bad 'to': " + t.to);
       if (!hex.test(t.data || "")) throw new Error("bad 'data' (must be hex, 0x for none): " + t.data);
+      // wagmi's own senders (useWriteContract, on Scaffold-ETH) give hex; Safe{Wallet} takes both
+      if (typeof t.value === "string" && /^0x[0-9a-fA-F]+$/.test(t.value)) t.value = BigInt(t.value).toString();
+      if (t.value === undefined) t.value = "0";
       if (typeof t.value !== "string" || !/^\\d+$/.test(t.value)) throw new Error("bad 'value' (must be a decimal string of wei): " + String(t.value));
     }
     const snap = await rpc("evm_snapshot");
@@ -353,7 +370,10 @@ export async function smoke(appSource, work, chainId) {
       problems.push(`A read failed: contract ${r.to}, function selector ${r.selector}: ${r.why.slice(0, 200)}`);
     }
     for (const e of [...new Set(w.errors)].slice(0, 6)) problems.push("Browser console error: " + e);
-    for (const h of w.external) problems.push(`The app talked to ${h}. It may only talk to the wallet.`);
+    // a host the library names (Morpho's API) is allowed: the notes told the model to call it
+    const lib = path.join(ROOT, "library");
+    const known = fs.existsSync(lib) ? fs.readdirSync(lib).map(f => fs.readFileSync(path.join(lib, f), "utf8")).join("\n") : "";
+    for (const h of w.external) if (!known.includes("https://" + h)) problems.push(`The app talked to ${h}. It may only talk to the wallet.`);
     if (!(await w.app.locator("[data-test]").count())) problems.push("Nothing with a data-test name is on the page after 9 s.");
   } catch (e) {
     problems.push("The app did not open: " + String(e.message).slice(0, 300));

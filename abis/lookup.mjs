@@ -29,6 +29,11 @@ export async function describe(chainId, address, pub) {
     const slot = await pub.getStorageAt({ address, slot: IMPL });
     if (slot && BigInt(slot) !== 0n) impl = "0x" + slot.slice(-40);
   } catch {}
+  // older proxies (Aragon, OpenZeppelin before 1967) say it when asked
+  if (!impl) try {
+    const r = await pub.call({ to: address, data: "0x5c60da1b" }); // implementation()
+    if (r.data?.length === 66 && BigInt(r.data) !== 0n) impl = "0x" + r.data.slice(-40);
+  } catch {}
   const target = impl ? lookup(chainId, impl) : null;
   if (!own && !target) return impl ? `No ABI known. It is a proxy for ${impl}, which has no known ABI either.` : "No ABI known for this address.";
   const lines = abi => formatAbi(abi.filter(x => x.type === "function")).map(l => l.replace(/^function /, ""));
