@@ -30,7 +30,7 @@ export function env(name) {
 /** Put the kit and this App.tsx in a work folder, type-check, build. → { ok, errors, dist } */
 // KIT=se2: the same job on Scaffold-ETH 2 (.se2, made by kit-se2/setup.sh). The model's file is app/page.tsx.
 const SE2 = process.env.KIT === "se2" ? path.join(ROOT, ".se2") : null;
-function buildSe2(appSource) {
+function buildSe2(appSource, { types = true } = {}) {
   fs.writeFileSync(path.join(SE2, "app/page.tsx"), appSource);
   fs.rmSync(path.join(SE2, "out"), { recursive: true, force: true });
   const bin = b => path.join(SE2, "node_modules/.bin", b);
@@ -43,7 +43,7 @@ function buildSe2(appSource) {
 
 // types: false skips the type check (the app still has to bundle)
 export function build(appSource, work, { types = true } = {}) {
-  if (SE2) return buildSe2(appSource);
+  if (SE2) return buildSe2(appSource, { types });
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
   for (const f of ["src", "public", "index.html", "tsconfig.json", "vite.config.ts", "package.json"]) fs.cpSync(path.join(KIT, f), path.join(work, f), { recursive: true });
