@@ -1,0 +1,150 @@
+{
+  "who": "qwen4",
+  "level": "abis+edits+kit+library+sim+skills+split+tools",
+  "task": "earn-usdc",
+  "at": "20261209T111046",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 11,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-earn-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "best rate first",
+        "ok": true
+      },
+      {
+        "name": "Aave's and Compound's rates match the chain",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into Compound, signed once",
+        "ok": true
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in Compound)",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Compound",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "deposits 50 USDC into Aave",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 202,
+      "usage": {
+        "completion_tokens": 8823,
+        "prompt_tokens": 22023,
+        "total_tokens": 30846,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 13335,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(215,9): error TS2322: Type '{ kind: string; id: `0x${string}`; name: string; apy: number | null; }[]' is not assignable to type 'Place[]'.\n    Type 'string' is not assignable to type 'Kind'."
+    },
+    {
+      "n": 2,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 614,
+        "prompt_tokens": 27821,
+        "total_tokens": 28435,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 1749,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 9,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 32982,
+        "total_tokens": 33051,
+        "prompt_tokens_details": {
+          "cached_tokens": 27817
+        }
+      },
+      "thinking": 265,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+edits+kit+library+sim+skills+split+tools-earn-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "lists Aave, Compound and at least one Morpho vault, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "best rate first",
+            "ok": true
+          },
+          {
+            "name": "Aave's and Compound's rates match the chain",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into Compound, signed once",
+            "ok": true
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in Compound)",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Compound",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "deposits 50 USDC into Aave",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

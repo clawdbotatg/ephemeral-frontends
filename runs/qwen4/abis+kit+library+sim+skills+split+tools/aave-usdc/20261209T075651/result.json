@@ -1,0 +1,139 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "aave-usdc",
+  "at": "20261209T075651",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 7,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-aave-usdc/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 9,
+    "total": 9,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 89,
+      "usage": {
+        "completion_tokens": 3517,
+        "prompt_tokens": 16030,
+        "total_tokens": 19547,
+        "prompt_tokens_details": {
+          "cached_tokens": 1150
+        }
+      },
+      "thinking": 5344,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 27,
+      "usage": {
+        "completion_tokens": 206,
+        "prompt_tokens": 18982,
+        "total_tokens": 19188,
+        "prompt_tokens_details": {
+          "cached_tokens": 1933
+        }
+      },
+      "thinking": 790,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-aave-usdc/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 9,
+        "total": 9,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

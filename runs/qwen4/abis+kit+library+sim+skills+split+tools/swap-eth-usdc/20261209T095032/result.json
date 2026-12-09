@@ -1,0 +1,54 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261209T095032",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 8,
+  "final": {
+    "build": {
+      "ok": false,
+      "stage": "typecheck",
+      "errors": "src/App.tsx(159,63): error TS2339: Property 'refetch' does not exist on type 'never'."
+    },
+    "steps": [],
+    "passed": 0,
+    "total": 0
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 127,
+      "usage": {
+        "completion_tokens": 5105,
+        "prompt_tokens": 16435,
+        "total_tokens": 21540,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 9854,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(159,63): error TS2339: Property 'refetch' does not exist on type 'never'."
+    },
+    {
+      "n": 2,
+      "seconds": 162,
+      "usage": {
+        "completion_tokens": 6200,
+        "prompt_tokens": 19584,
+        "total_tokens": 25784,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 14502,
+      "problems": [],
+      "kind": "look"
+    }
+  ]
+}

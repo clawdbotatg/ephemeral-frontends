@@ -1,0 +1,150 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T092340",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 6,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-morpho-vaults/dist"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": false,
+        "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      }
+    ],
+    "passed": 3,
+    "total": 7,
+    "errors": [],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 158,
+      "usage": {
+        "completion_tokens": 6340,
+        "prompt_tokens": 16648,
+        "total_tokens": 22988,
+        "prompt_tokens_details": {
+          "cached_tokens": 1150
+        }
+      },
+      "thinking": 13085,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(56,28): error TS2339: Property 'netApy' does not exist on type '{ totalAssetsUsd?: number | undefined; netApy?: number | null | undefined; }[]'.\nsrc/App.tsx(57,28): error TS2339: Property 'totalAssetsUsd' does not exist on type '{ totalAssetsUsd?: number | undefined; netApy?: number | null | undefined; }[]'."
+    },
+    {
+      "n": 2,
+      "seconds": 77,
+      "usage": {
+        "completion_tokens": 2774,
+        "prompt_tokens": 20293,
+        "total_tokens": 23067,
+        "prompt_tokens_details": {
+          "cached_tokens": 1933
+        }
+      },
+      "thinking": 131,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 4,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 23290,
+        "total_tokens": 23293,
+        "prompt_tokens_details": {
+          "cached_tokens": 20289
+        }
+      },
+      "thinking": 0,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-morpho-vaults/dist"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          }
+        ],
+        "passed": 3,
+        "total": 7,
+        "errors": [],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

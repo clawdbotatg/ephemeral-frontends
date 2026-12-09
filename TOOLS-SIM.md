@@ -14,3 +14,6 @@ Wherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET`
 A struct argument is a JSON object when the signature names its fields
 (`function f((address tokenIn, uint24 fee) p)` with `{"tokenIn": "0x…", "fee": "500"}`), or a list in order.
 Keep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.
+
+A flow with a wait in it (commit, wait a minute, register) can be tried too: put `"wait": "65"` on a call and the
+clock moves forward that many seconds after it.

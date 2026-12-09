@@ -42,11 +42,12 @@ const context = {
   tools: () => "", // not words: a tool to read the chain, and a trial run in the wallet before the test
   sim: () => "", // with tools: try a transaction from the test wallet and see what moves
   library: () => "", // with tools: look a protocol up by name in library/
+  edits: () => "", // a fix may be a few search/replace blocks instead of the whole file again
   split: () => "", // with tools: look things up first and write notes; then write the app in a fresh chat with only the notes
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split)`);
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split, edits)`);
 const SIM = withs.includes("sim"), LIBRARY = withs.includes("library");
 const TOOLS = withs.includes("tools") || withs.includes("abis") || SIM || LIBRARY;
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
@@ -89,7 +90,7 @@ const m = JSON.parse(read("models.json"))[who];
 if (!m) throw new Error(`models.json has no "${who}"`);
 const READ = { type: "function", function: { name: "read", description: "Call a view function on a contract on the live chain and get the decoded answer. Also tells you when there is no contract at the address or the function is not there.", parameters: { type: "object", properties: { address: { type: "string" }, signature: { type: "string", description: "Solidity signature with return types, e.g. function balanceOf(address) view returns (uint256)" }, args: { type: "array", items: { type: "string" }, description: "arguments as strings, in order" } }, required: ["address", "signature"] } } };
 const ABI = { type: "function", function: { name: "abi", description: "The name and every function of a verified contract at an address, with argument and return types. Follows proxies. Use it before calling a contract.", parameters: { type: "object", properties: { address: { type: "string" } }, required: ["address"] } } };
-const SIMULATE = { type: "function", function: { name: "simulate", description: "Send transactions from the test wallet on a copy of the chain, in order, and see whether each works and what tokens and ETH the wallet gained or lost. Nothing is kept. Use it to check every transaction your app will send.", parameters: { type: "object", properties: { calls: { type: "array", items: { type: "object", properties: { to: { type: "string" }, signature: { type: "string", description: "e.g. function deposit(uint256 assets, address receiver) returns (uint256). Leave out for a plain ETH transfer." }, args: { type: "array", items: { type: "string" } }, value: { type: "string", description: "ETH to send with the call, in wei" } }, required: ["to"] } }, reads: { type: "array", description: "View calls to make after the transactions, before everything is undone: see a balance or a position as it is afterwards.", items: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, args: { type: "array", items: { type: "string" } } }, required: ["address", "signature"] } }, give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins, e.g. {\"0xA0b8...\": \"1000\"}. The wallet always has 10 ETH.", additionalProperties: { type: "string" } } }, required: ["calls"] } } };
+const SIMULATE = { type: "function", function: { name: "simulate", description: "Send transactions from the test wallet on a copy of the chain, in order, and see whether each works and what tokens and ETH the wallet gained or lost. Nothing is kept. Use it to check every transaction your app will send.", parameters: { type: "object", properties: { calls: { type: "array", items: { type: "object", properties: { to: { type: "string" }, signature: { type: "string", description: "e.g. function deposit(uint256 assets, address receiver) returns (uint256). Leave out for a plain ETH transfer." }, args: { type: "array", items: { type: "string" } }, value: { type: "string", description: "ETH to send with the call, in wei" }, wait: { type: "string", description: "Seconds to move the clock forward after this call, e.g. \"65\" between an ENS commit and its register." } }, required: ["to"] } }, reads: { type: "array", description: "View calls to make after the transactions, before everything is undone: see a balance or a position as it is afterwards.", items: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, args: { type: "array", items: { type: "string" } } }, required: ["address", "signature"] } }, give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins, e.g. {\"0xA0b8...\": \"1000\"}. The wallet always has 10 ETH.", additionalProperties: { type: "string" } } }, required: ["calls"] } } };
 const LOOKUP = { type: "function", function: { name: "lookup", description: "Search the local library of checked notes on protocols and tokens: addresses, functions, units, traps. Give a few words, e.g. 'aave usdc supply' or 'ens register'.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } };
 const ABIS = withs.includes("abis");
 const toolList = [READ, ...(ABIS ? [ABI] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
@@ -106,6 +107,7 @@ async function runAbi({ address }) {
   }
 }
 let researching = false;
+const lookedUp = new Set(); // library notes read while researching: the writer gets them whole, not the model's summary of them
 let toolFork = null, toolCalls = 0, left = 0; // left: tool calls this round may still make
 // an address with the wrong number of digits is one the model made up or copied badly: say that, not "invalid"
 const badAddr = a => { const h = String(a ?? "").replace(/^0x/i, ""); return /^[0-9a-fA-F]{40}$/.test(h) ? null : `"${a}" is not an address: it has ${h.length} characters after 0x and needs exactly 40 hex digits. Do not guess or retype addresses. Copy one from the library or from a contract's answer.`; };
@@ -122,6 +124,9 @@ async function runRead({ address, signature, args = [] }) {
     return "Failed: " + String(e.shortMessage || e.message).slice(0, 400);
   }
 }
+// --think N: most tokens the model may spend thinking before each reply (llama-server). Without it Qwen
+// sometimes thinks for 14 minutes and then answers nothing.
+const THINK = Number(opt("think", m.think ?? 0)) || 0;
 async function ask(messages) {
   const t0 = Date.now();
   let thinking = "", usage = null, nudged = false, badCalls = 0;
@@ -130,7 +135,7 @@ async function ask(messages) {
       dispatcher: patient,
       method: "POST",
       headers: { "content-type": "application/json", ...(m.key ? { authorization: `Bearer ${m.key}` } : {}) },
-      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(TOOLS && left > 0 ? { tools: toolList } : {}) }),
+      body: JSON.stringify({ model: m.model, messages, max_tokens: m.max_tokens ?? 16000, ...(THINK > 0 ? { thinking_budget_tokens: THINK } : {}), ...(TOOLS && left > 0 ? { tools: toolList } : {}) }),
     });
     if (!res.ok) {
       const body = (await res.text()).slice(0, 300);
@@ -168,9 +173,14 @@ async function ask(messages) {
         else if (times > 2) out = "You already made this exact call " + (times - 1) + " times and the answer does not change. Do something different, or write the app.";
         else if (f === "abi") out = await runAbi(a);
         else if (f === "simulate") out = await simulate((toolFork ??= await startFork(chainId)), a);
-        else if (f === "lookup") out = lookup(a);
+        else if (f === "lookup") { out = lookup(a); if (researching && !/^(Nothing matches|The library is empty)/.test(out)) lookedUp.add(out); }
         else out = await runRead(a);
-      } catch (e) { out = "Failed: bad arguments: " + e.message; }
+      } catch (e) {
+        out = "Failed: bad arguments: " + e.message;
+        // arguments that are not JSON (cut off, or endless digits) must not stay in the chat:
+        // llama-server refuses every later request that carries them
+        try { JSON.parse(c.function.arguments); } catch { out = "Failed: the arguments were not valid JSON (too long, or cut off). Amounts are short whole numbers in a string, like \"1000000000000000000\" for 1 ETH."; c.function.arguments = "{}"; }
+      }
       console.log(`    ${c.function.name} ${c.function.arguments.slice(0, 160)} -> ${out.slice(0, 120)}`);
       out = nameErrors(out); // "custom error 0x47bc4b2c" → "error NotEnoughAvailableUserBalance"
       if (left === 5) out += `\n\n(5 tool calls left. Then write the ${researching ? "notes" : "app"}.)`;
@@ -186,10 +196,37 @@ function code(text) {
 }
 
 const FILE = SE2 ? "app/page.tsx" : "src/App.tsx";
+// --with edits: a 16 KB file takes Qwen two minutes to write out again. A fix is usually three lines.
+const EDITS = withs.includes("edits");
+const EDIT_RE = /<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n([\s\S]*?)\n?>>>>>>> REPLACE/g;
+// → { src } with every block applied, or { miss } naming the first block whose SEARCH text is not in the file
+function applyEdits(text, file) {
+  const blocks = [...text.matchAll(EDIT_RE)];
+  if (!blocks.length) return null;
+  let out = file;
+  for (const [, find, put] of blocks) {
+    if (find && out.split(find).length === 2) { out = out.replace(find, () => put); continue; }
+    // the same lines but for spaces at the line ends or the indent
+    const loose = s => s.split("\n").map(l => l.trim()).join("\n");
+    const lines = out.split("\n"), want = loose(find).split("\n");
+    const at = lines.findIndex((_, i) => want.every((w, j) => (lines[i + j] ?? "\0").trim() === w));
+    if (!find.trim() || at < 0) return { miss: find.slice(0, 300) };
+    lines.splice(at, want.length, put);
+    out = lines.join("\n");
+  }
+  return { src: out };
+}
+const HOW = EDITS
+  ? `Answer with only the lines that change, as one or more blocks like this (SEARCH is copied exactly from the file, a few lines, enough to be found once):\n\n<<<<<<< SEARCH\nold lines\n=======\nnew lines\n>>>>>>> REPLACE\n\nOr, for a big change, the whole ${FILE} in one \`\`\`tsx block.`
+  : `Answer with the whole corrected ${FILE} in one \`\`\`tsx block.`;
 // the names the task asks for: "- `amount`: ..." or "- `a`, `b`: as usual"
 const NAMES = [...new Set(read(`tasks/${task}/task.md`).split("Test names:")[1]?.split("\n").filter(l => l.startsWith("- ")).flatMap(l => [...l.split(":")[0].matchAll(/`([a-z0-9-]+)`/g)].map(x => x[1])) ?? [])];
 let names = 0;
 const CALLS = Number(opt("calls", 30)), LOOK = opt("look", "1") !== "0";
+// --types N: after N rounds of type errors, build without the type check. A type error such as "string is not
+// assignable to Kind" does not stop the app working, and each round costs minutes.
+const TYPES = Number(opt("types", 99));
+let typeFails = 0;
 const FIX = Number(opt("fix", 4)), REPAIR = Number(opt("repair", 2)), SMOKE = TOOLS ? Number(opt("smoke", 2)) : 0;
 const SPLIT = withs.includes("split") && TOOLS;
 let notes = "";
@@ -208,7 +245,8 @@ if (SPLIT) {
   save("research.json", ask1);
   console.log(`  research (${a.seconds}s, ${toolCalls} tool calls): ${notes.length} characters of notes`);
 }
-const messages = [{ role: "system", content: system }, { role: "user", content: user + (notes ? "\n\n---\n\n# Notes from the research step (checked on chain)\n\n" + notes + "\n\nWrite the app from these notes. You do not need tools before your first answer." : "") }];
+const library = lookedUp.size ? "\n\n---\n\n# From the library (checked; where your notes and this differ, this is right)\n\n" + [...lookedUp].join("\n\n---\n\n").slice(0, 16000) : "";
+const messages = [{ role: "system", content: system }, { role: "user", content: user + library + (notes ? "\n\n---\n\n# Notes from the research step (checked on chain)\n\n" + notes + "\n\nWrite the app from these notes. You do not need tools before your first answer." : "") }];
 save("prompt.md", system + "\n\n---\n\n" + user);
 const tries = [];
 let fixes = 0, repairs = 0, smokes = 0, looks = 0, looking = false, sm = null, final = null, src = null;
@@ -216,7 +254,12 @@ for (let n = 1; ; n++) {
   left = TOOLS ? (n === 1 ? (SPLIT ? 0 : CALLS) : Math.min(10, CALLS)) : 0; // a full budget to look around, a small one to fix
   const a = await ask(messages);
   messages.push({ role: "assistant", content: a.text });
-  let got = code(a.text);
+  let got = null, miss = null;
+  const ed = EDITS && src ? applyEdits(a.text, src) : null;
+  // keep the whole file as it now stands in the chat, so the next edit is made against the right text
+  if (ed?.src) { got = ed.src; messages[messages.length - 1].content = "```tsx\n" + got + "\n```"; console.log(`    (${[...a.text.matchAll(EDIT_RE)].length} edits)`); }
+  else if (ed?.miss) miss = ed.miss;
+  else got = code(a.text);
   // asked to look at its own page, it may say all is right: go on to the test with the file it has
   if (!got && looking && src && /^\s*OK\b/i.test(a.text)) got = src;
   const wasLook = looking;
@@ -225,32 +268,34 @@ for (let n = 1; ; n++) {
   tries.push(t);
   let next;
   if (!got) {
-    t.kind = "no code";
-    next = fixes++ < FIX ? `There is no code block in that. Answer with the whole ${FILE} in one \`\`\`tsx block.` : null;
+    t.kind = miss ? "edit not found" : "no code";
+    next = miss ? (fixes++ < FIX + 2 ? `This SEARCH text is not in the file, so nothing was changed:\n\n${miss}\n\nCopy the lines exactly as they are in your last full file. Or answer with the whole ${FILE} in one \`\`\`tsx block.` : null) : fixes++ < FIX ? `There is no code block in that. Answer with the whole ${FILE} in one \`\`\`tsx block.` : null;
   } else {
     src = got;
     save(`v${n}.tsx`, src);
-    const b = build(src, work);
+    const b = build(src, work, { types: typeFails < TYPES });
+    if (!b.ok && b.stage === "typecheck") typeFails++;
+    else if (typeFails >= TYPES) console.log("    (built without the type check)");
     const missing = NAMES.filter(x => !src.includes(`data-test="${x}"`) && !new RegExp(`pill="${x}"`, "i").test(src) && !src.includes(`"${x}"`));
     if (b.ok && missing.length && names++ < 2) {
       t.kind = "names missing: " + missing.join(", ");
-      next = `It builds, but these test names from the task are on no element: ${missing.map(x => "`" + x + "`").join(", ")}. Put each on its element as data-test="name" (the button itself, the input itself). Answer with the whole corrected ${FILE} in one \`\`\`tsx block.`;
+      next = `It builds, but these test names from the task are on no element: ${missing.map(x => "`" + x + "`").join(", ")}. Put each on its element as data-test="name" (the button itself, the input itself). ${HOW}`;
     } else if (!b.ok) {
       t.kind = b.stage;
       t.errors = b.errors;
       final = { build: b, steps: [], passed: 0, total: 0 };
-      next = fixes++ < FIX ? `It does not ${b.stage}:\n\n${b.errors}\n\nAnswer with the whole corrected src/App.tsx in one \`\`\`tsx block.` : null;
+      next = fixes++ < FIX ? `It does not ${b.stage}:\n\n${b.errors}\n\n${HOW}` : null;
     } else if (!wasLook && smokes < SMOKE && (sm = await smoke(src, work, chainId)) && (t.problems = sm.problems).length) {
       // the general check: no task knowledge, only what the wallet saw go wrong
       smokes++;
       t.problems = t.problems.map(nameErrors);
       t.kind = "trial run: " + t.problems.length + " problems";
-      next = `It builds. Opened in the wallet, this went wrong:\n\n${t.problems.map(p => "- " + p).join("\n")}\n\nUse the read tool to find out why, then answer with the whole corrected src/App.tsx in one \`\`\`tsx block.`;
+      next = `It builds. Opened in the wallet, this went wrong:\n\n${t.problems.map(p => "- " + p).join("\n")}\n\nUse the read tool to find out why. ${HOW}`;
     } else if (!wasLook && TOOLS && LOOK && looks++ < 1 && sm?.page) {
       // no failed reads: show it the page. Wrong decimals and empty numbers show up here and nowhere else
       looking = true;
       t.kind = "look";
-      next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, answer with the whole corrected ${FILE} in one \`\`\`tsx block. If it is all right, answer with only: OK`;
+      next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, fix it. ${HOW} If it is all right, answer with only: OK`;
     } else {
       const r = await grade(task, src, work);
       t.kind = "tried";
@@ -260,7 +305,7 @@ for (let n = 1; ; n++) {
       else {
         const bad = r.steps.filter(s => !s.ok).map(s => `- ${s.name}: ${nameErrors(s.why)}`).join("\n");
         const errs = r.errors.length ? `\n\nErrors in the browser console:\n${r.errors.map(e => "- " + e).join("\n")}` : "";
-        next = repairs++ < REPAIR ? `It builds. Tried in the wallet, this went wrong:\n\n${bad}${errs}\n\nAnswer with the whole corrected src/App.tsx in one \`\`\`tsx block.` : null;
+        next = repairs++ < REPAIR ? `It builds. Tried in the wallet, this went wrong:\n\n${bad}${errs}\n\n${HOW}` : null;
       }
     }
   }

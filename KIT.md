@@ -81,6 +81,12 @@ Wrap the page in `<div className="stack">` for even spacing.
   where `client = useClient()` from `./tx`. `q.data`, `q.refetch()` as with wagmi.
 - **`formatUnits(value, decimals)`.** The second argument is the token's decimals (18 for ETH, 6 for USDC), never how
   many digits to show. To show fewer digits: `Number(formatUnits(v, 18)).toFixed(4)`.
+- **What a read gives back.** It depends on the ABI's `outputs`:
+  - one output that is a struct (`tuple` with named parts): an object. Use the names: `data.currentLiquidityRate`.
+    `data[2]` is a type error.
+  - two or more outputs: an array. Use the position: `data[1]`. `data.answer` is a type error, even if the
+    outputs have names.
+  - one plain output: just the value.
 - **Reads do not refresh by themselves.** Nothing on the page changes until you `refetch()`.
 - **After a transaction**, `refetch()` every read on the page, not only the one you changed.
 - **The network.** `Gate` gives `chainId`. If the app is for one network, show `<Only>` on any other.

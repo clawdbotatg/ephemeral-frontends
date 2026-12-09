@@ -1,0 +1,130 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "wrap-eth",
+  "at": "20261209T091110",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 4,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-wrap-eth/dist"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and 0 WETH",
+        "ok": true
+      },
+      {
+        "name": "wraps 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1 and 1)",
+        "ok": true
+      },
+      {
+        "name": "unwraps 0.4 WETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update (1.4 and 0.6)",
+        "ok": true
+      },
+      {
+        "name": "stops unwrapping more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 111,
+      "usage": {
+        "completion_tokens": 4457,
+        "prompt_tokens": 15878,
+        "total_tokens": 20335,
+        "prompt_tokens_details": {
+          "cached_tokens": 1150
+        }
+      },
+      "thinking": 8360,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(96,46): error TS2365: Operator '*' cannot be applied to types 'number' and 'bigint'."
+    },
+    {
+      "n": 2,
+      "seconds": 62,
+      "usage": {
+        "completion_tokens": 2210,
+        "prompt_tokens": 18796,
+        "total_tokens": 21006,
+        "prompt_tokens_details": {
+          "cached_tokens": 1933
+        }
+      },
+      "thinking": 244,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 4,
+      "usage": {
+        "completion_tokens": 54,
+        "prompt_tokens": 21130,
+        "total_tokens": 21184,
+        "prompt_tokens_details": {
+          "cached_tokens": 18792
+        }
+      },
+      "thinking": 162,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-wrap-eth/dist"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and 0 WETH",
+            "ok": true
+          },
+          {
+            "name": "wraps 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1 and 1)",
+            "ok": true
+          },
+          {
+            "name": "unwraps 0.4 WETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update (1.4 and 0.6)",
+            "ok": true
+          },
+          {
+            "name": "stops unwrapping more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T102548",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 2,
+  "toolCalls": 37,
+  "final": {
+    "build": {
+      "ok": false,
+      "stage": "typecheck",
+      "errors": "src/App.tsx(8,3): error TS2724: '\"viem\"' has no exported member named 'randomBytes'. Did you mean 'fromBytes'?\nsrc/App.tsx(116,118): error TS2322: Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    "steps": [],
+    "passed": 0,
+    "total": 0
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 293,
+      "usage": {
+        "completion_tokens": 12151,
+        "prompt_tokens": 16695,
+        "total_tokens": 28846,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 40954,
+      "kind": "typecheck",
+      "errors": "src/main.tsx(6,17): error TS2306: File '/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/src/App.tsx' is not a module."
+    },
+    {
+      "n": 2,
+      "seconds": 187,
+      "usage": {
+        "completion_tokens": 7651,
+        "prompt_tokens": 18501,
+        "total_tokens": 26152,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 15371,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(8,3): error TS2724: '\"viem\"' has no exported member named 'randomBytes'. Did you mean 'fromBytes'?\nsrc/App.tsx(116,118): error TS2322: Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 3,
+      "seconds": 114,
+      "usage": {
+        "completion_tokens": 5370,
+        "prompt_tokens": 22146,
+        "total_tokens": 27516,
+        "prompt_tokens_details": {
+          "cached_tokens": 18497
+        }
+      },
+      "thinking": 6276,
+      "problems": [
+        "A read failed: contract 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe, function selector 0x5d78a217: reverts (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)"
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 4,
+      "seconds": 208,
+      "usage": {
+        "completion_tokens": 4757,
+        "prompt_tokens": 29191,
+        "total_tokens": 33948,
+        "prompt_tokens_details": {
+          "cached_tokens": 16691
+        }
+      },
+      "thinking": 13316,
+      "problems": [
+        "A read failed: contract 0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe, function selector 0x5d78a217: reverts (if the notes say this read reverts when there is nothing to return, that is fine as long as the app shows an empty state)"
+      ],
+      "kind": "trial run: 1 problems"
+    }
+  ]
+}

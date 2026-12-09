@@ -131,6 +131,12 @@ export async function simulate(fork, { calls = [], give: gifts = {}, reads = [] 
       }
       gas += r.gasUsed * (r.effectiveGasPrice ?? 0n); // the wallet pays no gas for itself: leave it out
       out.push(`Call ${n} (${label}): works.`);
+      const wait = Math.min(Number(c.wait) || 0, 400 * 86400);
+      if (wait > 0) {
+        await fork.call("evm_increaseTime", [toHex(Math.round(wait))]);
+        await fork.call("evm_mine");
+        out.push(`  (${Math.round(wait)} seconds pass)`);
+      }
       for (const l of r.logs) {
         if (l.topics[0] !== TRANSFER || l.topics.length !== 3) continue;
         const from = "0x" + l.topics[1].slice(26), dest = "0x" + l.topics[2].slice(26), amt = BigInt(l.data === "0x" ? 0 : l.data);

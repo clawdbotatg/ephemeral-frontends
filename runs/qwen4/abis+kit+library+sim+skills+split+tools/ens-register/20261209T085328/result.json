@@ -1,0 +1,144 @@
+{
+  "who": "qwen4",
+  "level": "abis+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T085328",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 16,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efefuuxxsgdvtest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": false,
+        "why": "After waiting for finish to turn on and pressing it, the app asked the wallet to sign, but it failed: call 2 of 4 reverts: execution reverted: custom error 0x2a7b2d20: 000000000000000000000000000000000000000000000000ffffffffffffffff"
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": false,
+        "why": "the wallet's primary name on chain is \"\", expected \"efefuuxxsgdvtest.eth\""
+      },
+      {
+        "name": "shows the primary name",
+        "ok": false,
+        "why": "locator.waitFor: Timeout 20000ms exceeded."
+      }
+    ],
+    "passed": 4,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 322,
+      "usage": {
+        "completion_tokens": 14383,
+        "prompt_tokens": 16718,
+        "total_tokens": 31101,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 35021,
+      "kind": "typecheck",
+      "errors": "src/App.tsx(9,3): error TS2724: '\"viem\"' has no exported member named 'randomBytes'. Did you mean 'fromBytes'?"
+    },
+    {
+      "n": 2,
+      "seconds": 106,
+      "usage": {
+        "completion_tokens": 4254,
+        "prompt_tokens": 21729,
+        "total_tokens": 25983,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 234,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 14,
+      "usage": {
+        "completion_tokens": 355,
+        "prompt_tokens": 26066,
+        "total_tokens": 26421,
+        "prompt_tokens_details": {
+          "cached_tokens": 21725
+        }
+      },
+      "thinking": 1504,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.work/qwen4-abis+kit+library+sim+skills+split+tools-ens-register/dist"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efefuuxxsgdvtest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": false,
+            "why": "After waiting for finish to turn on and pressing it, the app asked the wallet to sign, but it failed: call 2 of 4 reverts: execution reverted: custom error 0x2a7b2d20: 000000000000000000000000000000000000000000000000ffffffffffffffff"
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": false,
+            "why": "the wallet's primary name on chain is \"\", expected \"efefuuxxsgdvtest.eth\""
+          },
+          {
+            "name": "shows the primary name",
+            "ok": false,
+            "why": "locator.waitFor: Timeout 20000ms exceeded."
+          }
+        ],
+        "passed": 4,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

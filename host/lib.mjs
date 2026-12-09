@@ -34,14 +34,15 @@ function buildSe2(appSource) {
   fs.writeFileSync(path.join(SE2, "app/page.tsx"), appSource);
   fs.rmSync(path.join(SE2, "out"), { recursive: true, force: true });
   const bin = b => path.join(SE2, "node_modules/.bin", b);
-  const tsc = spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: SE2, encoding: "utf8" });
-  if (tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
+  const tsc = !types ? { status: 0 } : spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: SE2, encoding: "utf8" });
+  if (types && tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
   const next = spawnSync(bin("next"), ["build"], { cwd: SE2, encoding: "utf8", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" } });
   if (next.status !== 0) return { ok: false, stage: "build", errors: (next.stdout + next.stderr).trim().slice(-4000) };
   return { ok: true, dist: path.join(SE2, "out") };
 }
 
-export function build(appSource, work) {
+// types: false skips the type check (the app still has to bundle)
+export function build(appSource, work, { types = true } = {}) {
   if (SE2) return buildSe2(appSource);
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
@@ -49,8 +50,8 @@ export function build(appSource, work) {
   fs.symlinkSync(path.join(KIT, "node_modules"), path.join(work, "node_modules"));
   fs.writeFileSync(path.join(work, "src/App.tsx"), appSource);
   const bin = b => path.join(KIT, "node_modules/.bin", b);
-  const tsc = spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: work, encoding: "utf8" });
-  if (tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
+  const tsc = !types ? { status: 0 } : spawnSync(bin("tsc"), ["--noEmit", "-p", ".", "--pretty", "false"], { cwd: work, encoding: "utf8" });
+  if (types && tsc.status !== 0) return { ok: false, stage: "typecheck", errors: tscErrors(tsc.stdout + tsc.stderr) };
   const vite = spawnSync(bin("vite"), ["build", "--logLevel", "error"], { cwd: work, encoding: "utf8" });
   if (vite.status !== 0) return { ok: false, stage: "build", errors: (vite.stdout + vite.stderr).trim().slice(0, 4000) };
   return { ok: true, dist: path.join(work, "dist") };
