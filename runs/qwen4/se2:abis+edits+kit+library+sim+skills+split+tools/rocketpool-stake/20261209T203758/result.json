@@ -1,0 +1,158 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "rocketpool-stake",
+  "at": "20261209T203758",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 33,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 rETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.1774 ETH per rETH)",
+        "ok": false,
+        "why": "\"rate\" should show 1.1773980863678977. It shows: unavailable"
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.8493 rETH)",
+        "ok": false,
+        "why": "\"receive\" should show 0.8493304104857645. It shows: 0 rETH"
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "both balances update",
+        "ok": false,
+        "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 2,
+    "total": 8,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 123,
+      "usage": {
+        "completion_tokens": 2985,
+        "prompt_tokens": 19164,
+        "total_tokens": 22149,
+        "prompt_tokens_details": {
+          "cached_tokens": 18051
+        }
+      },
+      "thinking": 4302,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(110,12): error TS2552: Cannot find name 'usePublicClient'. Did you mean 'usePublicClientSafe'?"
+    },
+    {
+      "n": 2,
+      "seconds": 67,
+      "usage": {
+        "completion_tokens": 2037,
+        "prompt_tokens": 22135,
+        "total_tokens": 24172,
+        "prompt_tokens_details": {
+          "cached_tokens": 2213
+        }
+      },
+      "thinking": 1383,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 68,
+      "usage": {
+        "completion_tokens": 2051,
+        "prompt_tokens": 24440,
+        "total_tokens": 26491,
+        "prompt_tokens_details": {
+          "cached_tokens": 24124
+        }
+      },
+      "thinking": 6527,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 rETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.1774 ETH per rETH)",
+            "ok": false,
+            "why": "\"rate\" should show 1.1773980863678977. It shows: unavailable"
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.8493 rETH)",
+            "ok": false,
+            "why": "\"receive\" should show 0.8493304104857645. It shows: 0 rETH"
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "both balances update",
+            "ok": false,
+            "why": "\"eth-balance\" should show 4. It shows: 5 ETH"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 2,
+        "total": 8,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

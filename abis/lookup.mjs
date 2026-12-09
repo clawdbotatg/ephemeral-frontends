@@ -42,3 +42,28 @@ export async function describe(chainId, address, pub) {
   const text = out.join("\n");
   return text.length > 9000 ? text.slice(0, 9000) + "\n(more functions not shown)" : text;
 }
+
+/** Verified contracts on this chain whose name has every word asked for. What a model reads. */
+export async function find(chainId, name, pub) {
+  const words = String(name || "").match(/[A-Za-z0-9_]+/g) || [];
+  if (!words.length || words.join("").length < 4) return "Give a contract name, or part of one: at least 4 letters, e.g. RocketDepositPool.";
+  const where = words.map(w => `c.name ILIKE '%${w}%'`).join(" AND ");
+  const exact = words.join("").toLowerCase();
+  const sql = `SELECT '0x' || lower(hex(c.address)) AS address, c.name FROM contract c WHERE c.chain_id = ${Number(chainId)} AND ${where} ORDER BY (lower(c.name) = '${exact}') DESC, length(c.name), c.name LIMIT 40`;
+  const r = spawnSync("duckdb", ["-readonly", "-json", DB, "-c", sql], { encoding: "utf8", maxBuffer: 64e6 });
+  const rows = r.stdout.trim() ? JSON.parse(r.stdout) : [];
+  if (!rows.length) return `No verified contract on this network has "${words.join(" ")}" in its name. Try fewer or other words (names are written like RocketDepositPool, SUsds, Comet).`;
+  // which one is in use: how many events each wrote in the last 5000 blocks. An old version writes none.
+  const tip = await pub.getBlockNumber().catch(() => null);
+  const top = await Promise.all(rows.slice(0, 15).map(async x => {
+    let eth = "", events = null;
+    try { const b = await pub.getBalance({ address: x.address }); if (b > 10n ** 16n) eth = `, holds ${(Number(b) / 1e18).toFixed(2)} ETH`; } catch {}
+    try { if (tip) events = (await pub.getLogs({ address: x.address, fromBlock: tip - 5000n, toBlock: tip })).length; } catch {}
+    return { ...x, eth, events };
+  }));
+  top.sort((a, b) => (b.events ?? 0) - (a.events ?? 0));
+  const out = top.map(x => `${x.address}  ${x.name}${x.events === null ? "" : x.events ? `, IN USE: ${x.events} events in the last day` : ", quiet: no events in the last day"}${x.eth}`);
+  if (rows.length > 15) out.push(`(${rows.length >= 40 ? "40 or more" : rows.length} match: give more of the name to narrow it)`);
+  out.push("Anyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things.");
+  return out.join("\n");
+}

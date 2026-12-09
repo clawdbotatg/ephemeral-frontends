@@ -129,6 +129,26 @@ What failed, and the fix:
 A bench gap this showed: on Scaffold-ETH, a failed read of an address that came from an API is hidden by the
 background-read filter. Not fixed.
 
+## A new app, cold: Rocket Pool, and the `find` tool (12-09)
+
+One line: "I want to stake ETH with Rocket Pool and get rETH, on Ethereum." No note, then or now. Scaffold-ETH.
+
+| Run | Score | Minutes |
+|---|---|---|
+| Qwen cold | 5/8 | 10.1 |
+| Fable (`gold/rocketpool-stake.tsx`) | 8/8 | |
+| Qwen with `find` | 8/8, 2/8 | 7.3, 10.9 |
+| Qwen with `find` that says which is in use | 8/8, 8/8 | 9.2, 6.0 |
+
+- Cold, Qwen knew rETH but not the deposit contract. It typed RocketStorage's address from memory twice, right in the
+  first nine characters and wrong after. Then it invented a route through Lido and decided "no rETH can be minted".
+- This is the name-to-address gap, and a note per protocol does not close it. The fix is a tool: `find` (part of
+  `--with abis`) searches the local Sourcify copy by contract name and gives addresses on this network.
+- First version listed four `RocketDepositPool`s. One run tried one old one and gave up. Now each line says how many
+  events the contract wrote in the last 5000 blocks, most first: "IN USE: 4 events in the last day" or "quiet".
+- What `find` does not solve: a proxy. Search "RailgunSmartWallet" and you get five quiet implementations; the proxy
+  people call has another name. Railgun still needs its address in a note.
+
 ## A new app, cold: Sky savings (12-09)
 
 The loop on an app with no note. The request was one line ("I want to earn the Sky savings rate on my USDS, on

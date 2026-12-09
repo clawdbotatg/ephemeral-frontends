@@ -1,0 +1,426 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nI want to stake ETH with Rocket Pool and get rETH, on Ethereum.\n\nTest names:\n- `eth-balance`: the wallet's ETH\n- `reth-balance`: the wallet's rETH\n- `rate`: ETH per 1 rETH\n- `amount`: the amount input (ETH)\n- `receive`: rETH the typed amount will give\n- `stake`: the button\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"rocket pool rETH stake deposit\"}"
+        },
+        "id": "1W1YwkW12fJf4HJZ9pICSg1cypyQhjrg"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"rETH token exchange rate\"}"
+        },
+        "id": "7G9de8XuyCObLRUkrBDTSKOyqJJ1h2cw"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "1W1YwkW12fJf4HJZ9pICSg1cypyQhjrg",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n---\n\nAlso matching: ERC-4626 vaults (any vault that takes one coin and gives shares); Lido (stake ETH, get wstETH or stETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "7G9de8XuyCObLRUkrBDTSKOyqJJ1h2cw",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# Sky savings (sUSDS: earn the Sky Savings Rate on USDS)\nAlso: sky, maker, makerdao, usds, susds, dai, sdai, savings, ssr, dsr, save, earn, interest, yield, rate\n\n- USDS on Ethereum (1): `0xdC035D45d973E3EC169d2276DDab16f1e407384F`, 18 decimals.\n- sUSDS on Ethereum (1): `0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD`, 18 decimals. A proxy; call this address.\n  It is an ERC-4626 vault over USDS: see the ERC-4626 note for deposit, withdraw and Max.\n- Deposit: `USDS.approve(sUSDS, amount)` then `sUSDS.deposit(amount, wallet)`, one batch.\n- What the wallet could take out now: `sUSDS.maxWithdraw(wallet)`.\n- Withdraw an amount: `sUSDS.withdraw(amount, wallet, wallet)`.\n- Withdraw everything (Max): `sUSDS.redeem(shares, wallet, wallet)` with `shares = sUSDS.balanceOf(wallet)`. Not\n  `withdraw(maxWithdraw)`: interest grows every second and that leaves dust behind. Keep a flag for \"Max was pressed\".\n- Rate: `sUSDS.ssr()` is a growth factor per second, in ray (1e27), a little over 1e27. It compounds. Percent a year:\n  `(Math.exp(Math.log(Number(ssr) / 1e27) * 31_536_000) - 1) * 100` (3.80 when the simple `(ssr - 1e27) * seconds`\n  sum says 3.73: the simple sum is wrong).\n- Any per-second rate that compounds is turned into a yearly one the same way.\n\n---\n\nAlso matching: Compound v3 (Comet: deposit USDC and earn interest); Token addresses (USDC, WETH, wstETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"DepositContract\"}"
+        },
+        "id": "94yFawwKoOcdw9G7OcbikCkdWBx5IRlI"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RocketRETH\"}"
+        },
+        "id": "aLnoTnr15ad6LETV3UHklQ6miUi4gjbN"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "94yFawwKoOcdw9G7OcbikCkdWBx5IRlI",
+    "content": "0x2ba30af6eb25707a278c370e0a087c900d56ac24  DepositContract, quiet: no events in the last day\n0x0539a3be1af48f776d02f4671cbaf45272abd73e  DepositContract, quiet: no events in the last day\n0x04d040023521c932bf49443df72a2557e5025089  DepositContract, quiet: no events in the last day\n0x036936e1f9fcede20a14e891993322d1e1a695e5  DepositContract, quiet: no events in the last day\n0x038911fce0604a08672d638a5060cf6e041fae33  DepositContract, quiet: no events in the last day\n0x03a122c255b8f26727a8d7b06667526ab1f75c30  DepositContract, quiet: no events in the last day\n0x03ab658d95a014723c0aa17b699d6d0db3962a78  DepositContract, quiet: no events in the last day\n0x03b0ac780bb0c9db1ba593bad732b45660ee6ff2  DepositContract, quiet: no events in the last day\n0x03bcb4f6c2b79392402bb4453ab694b5c48f5ac5  DepositContract, quiet: no events in the last day\n0x03d42c0035cd794860311ce57fd6fe5f0bff4cb9  DepositContract, quiet: no events in the last day\n0x034cdec17b0dd491565f625f2e3c49384f3c5843  DepositContract, quiet: no events in the last day\n0x035c617dacee481d7c0d3a17c3f44b4c7cdcd238  DepositContract, quiet: no events in the last day\n0x04030ea99b08e0e6204349b93cdb85229353d00d  DepositContract, quiet: no events in the last day\n0x041c7582ad0f1cb921908147c42b267646013b59  DepositContract, quiet: no events in the last day\n0x041da3a4ffa8182f6fb3bccdf1487162b1e55b8d  DepositContract, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "aLnoTnr15ad6LETV3UHklQ6miUi4gjbN",
+    "content": "No verified contract on this network has \"RocketRETH\" in its name. Try fewer or other words (names are written like RocketDepositPool, SUsds, Comet)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RocketStorage\"}"
+        },
+        "id": "aX8he31Kcu4TU9MeGBn3DjHhsgjAXGcK"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RETH\"}"
+        },
+        "id": "UD40fJXRVI2jtZd4lF31ebTDjk9bDDyB"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "aX8he31Kcu4TU9MeGBn3DjHhsgjAXGcK",
+    "content": "0x6816184f231aa6af7f959d99ec0ace5731ab33f0  RocketStorage, quiet: no events in the last day\n0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46  RocketStorage, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "UD40fJXRVI2jtZd4lF31ebTDjk9bDDyB",
+    "content": "0x0ac318d6ec93cf6f97200e4ad6fef15391bc2f38  RETH, quiet: no events in the last day\n0x72a9432aba000f23f75fcf66592ce3d10c4b7cd4  RETH, quiet: no events in the last day\n0xa087d651dc8c2deaab84a332fe00dfb705d71660  RETH, quiet: no events in the last day\n0xecc15d84fd9af506026081cee2a3930bf7635c56  RETH, quiet: no events in the last day\n0xa5ad76eaec4a6982e79a69020e75413c9e78c32b  Reth, quiet: no events in the last day\n0xb3e64c481f0fc82344a7045592284fddb9905b8b  Reth, quiet: no events in the last day\n0x50ea7bca3088b04ff0cb69fe72d70d9daec44cc4  Reth, quiet: no events in the last day\n0xbcfed6cc8ed838b7a8433ad83c271145798a115e  Reth, quiet: no events in the last day\n0x228f6ae1c458929427253e14879711d303c328d3  Reth, quiet: no events in the last day\n0x4c15604b63234afee924e93344f62cc434f37905  rETH, quiet: no events in the last day\n0x4f54c5bcbf531ca80c01f10ebf9043e99ec6e252  rETH, quiet: no events in the last day\n0x202130058ada9538071ec8d6630847d98d843b33  reth, quiet: no events in the last day, holds 0.02 ETH\n0xf87d7a3116030b7c6a439c09b9c8c6c9481d8d21  reth, quiet: no events in the last day\n0x8ddd6dde475c6a0df1fdba30ea47269585e29512  reth, quiet: no events in the last day\n0x488c63ed7f8e4deb0b9a9c4eaf44e57848f7c643  BRETH, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\"}"
+        },
+        "id": "zeyj9BIi3HaOVKLEQzYhElWAuQ97kfTQ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RocketDepositPool\"}"
+        },
+        "id": "Vb3E8j4kEh19fgypfCIEeWjav3t75U08"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "zeyj9BIi3HaOVKLEQzYhElWAuQ97kfTQ",
+    "content": "RocketStorage:\naddUint(bytes32 _key, uint256 _amount)\nconfirmGuardian()\nconfirmWithdrawalAddress(address _nodeAddress)\ndeleteAddress(bytes32 _key)\ndeleteBool(bytes32 _key)\ndeleteBytes(bytes32 _key)\ndeleteBytes32(bytes32 _key)\ndeleteInt(bytes32 _key)\ndeleteString(bytes32 _key)\ndeleteUint(bytes32 _key)\ngetAddress(bytes32 _key) view returns (address r)\ngetBool(bytes32 _key) view returns (bool r)\ngetBytes(bytes32 _key) view returns (bytes)\ngetBytes32(bytes32 _key) view returns (bytes32 r)\ngetDeployedStatus() view returns (bool)\ngetGuardian() view returns (address)\ngetInt(bytes32 _key) view returns (int256 r)\ngetNodePendingWithdrawalAddress(address _nodeAddress) view returns (address)\ngetNodeWithdrawalAddress(address _nodeAddress) view returns (address)\ngetString(bytes32 _key) view returns (string)\ngetUint(bytes32 _key) view returns (uint256 r)\nsetAddress(bytes32 _key, address _value)\nsetBool(bytes32 _key, bool _value)\nsetBytes(bytes32 _key, bytes _value)\nsetBytes32(bytes32 _key, bytes32 _value)\nsetDeployedStatus()\nsetGuardian(address _newAddress)\nsetInt(bytes32 _key, int256 _value)\nsetString(bytes32 _key, string _value)\nsetUint(bytes32 _key, uint256 _value)\nsetWithdrawalAddress(address _nodeAddress, address _newWithdrawalAddress, bool _confirm)\nsubUint(bytes32 _key, uint256 _amount)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Vb3E8j4kEh19fgypfCIEeWjav3t75U08",
+    "content": "0xce15294273cfb9d9b628f4d61636623decdf4fdc  RocketDepositPool, IN USE: 4 events in the last day\n0xdd3f50f8a6cafbe9b31a427582963f465e745af8  RocketDepositPool, quiet: no events in the last day\n0x4d05e3d48a938db4b7a9a59a802d5b45011bde58  RocketDepositPool, quiet: no events in the last day\n0x2cac916b2a963bf162f076c0a8a4a8200bcfbfb4  RocketDepositPool, quiet: no events in the last day\n0xd95c1b65255eb69303c0159c656976389f8da225  RocketDepositPoolQueue, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0xce15294273cfb9d9b628f4d61636623decdf4fdc\"}"
+        },
+        "id": "cl7EP2bDdhbq87F7xab8B2nziWJPIVvM"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "cl7EP2bDdhbq87F7xab8B2nziWJPIVvM",
+    "content": "RocketDepositPool:\napplyCredit(address _nodeAddress, uint256 _amount)\nassignDeposits(uint256 _max)\ndeposit() payable\nexitQueue(address _nodeAddress, uint32 _validatorId, bool _expressQueue)\nfundsReturned(address _nodeAddress, uint256 _nodeAmount, uint256 _userAmount)\ngetBalance() view returns (uint256)\ngetExcessBalance() view returns (uint256)\ngetExpressQueueLength() view returns (uint256)\ngetMaximumDepositAmount() view returns (uint256)\ngetMinipoolQueueLength() view returns (uint256)\ngetNodeBalance() view returns (uint256)\ngetNodeCreditBalance(address _nodeAddress) view returns (uint256)\ngetQueueIndex() view returns (uint256)\ngetQueueTop() view returns (address receiver, bool assignmentPossible, uint256 headMovedBlock)\ngetStandardQueueLength() view returns (uint256)\ngetTotalQueueLength() view returns (uint256)\ngetUserBalance() view returns (int256)\nmaybeAssignDeposits(uint256 _max)\nnodeDeposit(uint256 _bondAmount) payable\nreceiveVaultWithdrawalETH() payable\nrecycleDissolvedDeposit() payable\nrecycleExcessCollateral() payable\nrecycleLiquidatedStake() payable\nreduceBond(address _nodeAddress, uint256 _amount)\nrequestFunds(uint256 _bondAmount, uint32 _validatorId, uint256 _amount, bool _expressQueue)\nversion() view returns (uint8)\nwithdrawCredit(uint256 _amount)\nwithdrawCreditFor(address _nodeAddress, uint256 _amount)\nwithdrawExcessBalance(uint256 _amount)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x0ac318d6ec93cf6f97200e4ad6fef15391bc2f38\"}"
+        },
+        "id": "BN9DwiwFVbGnMnLI5MA4KY8W94kbNOK7"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"getAddress(bytes32) view returns (address)\",\"args\":[\"0x7261636b65745f73746f726167652e7265746800000000000000000000000000\"]}"
+        },
+        "id": "3Eudmib7fUgYnhPhxsyWakAuGtDuHP9c"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "BN9DwiwFVbGnMnLI5MA4KY8W94kbNOK7",
+    "content": "RETH:\n_isExcludedMaxTransactionAmount(address) view returns (bool)\nallowance(address owner, address spender) view returns (uint256)\napprove(address spender, uint256 amount) returns (bool)\nautomatedMarketMakerPairs(address) view returns (bool)\nbalanceOf(address account) view returns (uint256)\nbuyDevFee() view returns (uint256)\nbuyLiquidityFee() view returns (uint256)\nbuyMarketingFee() view returns (uint256)\nbuyTotalFees() view returns (uint256)\ndeadAddress() view returns (address)\ndecimals() view returns (uint8)\ndecreaseAllowance(address spender, uint256 subtractedValue) returns (bool)\ndevWallet() view returns (address)\ndisableTransferDelay() returns (bool)\nenableTrading()\nexcludeFromFees(address account, bool excluded)\nexcludeFromMaxTransaction(address updAds, bool isEx)\nincreaseAllowance(address spender, uint256 addedValue) returns (bool)\nisExcludedFromFees(address account) view returns (bool)\nlastLpBurnTime() view returns (uint256)\nlastManualLpBurnTime() view returns (uint256)\nlimitsInEffect() view returns (bool)\nlpBurnEnabled() view returns (bool)\nlpBurnFrequency() view returns (uint256)\nmanualBurnFrequency() view returns (uint256)\nmanualBurnLiquidityPairTokens(uint256 percent) returns (bool)\nmarketingWallet() view returns (address)\nmaxTransactionAmount() view returns (uint256)\nmaxWallet() view returns (uint256)\nname() view returns (string)\nowner() view returns (address)\npercentForLPBurn() view returns (uint256)\nremoveLimits() returns (bool)\nrenounceOwnership()\nsellDevFee() view returns (uint256)\nsellLiquidityFee() view returns (uint256)\nsellMarketingFee() view returns (uint256)\nsellTotalFees() view returns (uint256)\nsetAutoLPBurnSettings(uint256 _frequencyInSeconds, uint256 _percent, bool _Enabled)\nsetAutomatedMarketMakerPair(address pair, bool value)\nswapEnabled() view returns (bool)\nswapTokensAtAmount() view returns (uint256)\nsymbol() view returns (string)\ntokensForDev() view returns (uint256)\ntokensForLiquidity() view returns (uint256)\ntokensForMarketing() view returns (uint256)\ntotalSupply() view returns (uint256)\ntradingActive() view returns (bool)\ntransfer(address recipient, uint256 amount) returns (bool)\ntransferDelayEnabled() view returns (bool)\ntransferFrom(address sender, address recipient, uint256 amount) returns (bool)\ntransferOwnership(address newOwner)\nuniswapV2Pair() view returns (address)\nuniswapV2Router() view returns (address)\nupdateBuyFees(uint256 _marketingFee, uint256 _liquidityFee, uint256 _devFee)\nupdateDevWallet(address newWallet)\nupdateMarketingWallet(address newMarketingWallet)\nupdateMaxTxnAmount(uint256 newNum)\nupdateMaxWalletAmount(uint256 newNum)\nupdateSellFees(uint256 _marketingFee, uint256 _liquidityFee, uint256 _devFee)\nupdateSwapEnabled(bool enabled)\nupdateSwapTokensAtAmount(uint256 newAmount) returns (bool)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "3Eudmib7fUgYnhPhxsyWakAuGtDuHP9c",
+    "content": "\"0x0000000000000000000000000000000000000000\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"name() view returns (string)\",\"args\":[]}"
+        },
+        "id": "tB4drJbTB7HAJIxQ562zFeittlricEyn"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"deposit security threshold rETH\"}"
+        },
+        "id": "jrMMF45rJi4qb9i34agh0qKpD7uy54I8"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "tB4drJbTB7HAJIxQ562zFeittlricEyn",
+    "content": "\"Rocket Pool ETH\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "jrMMF45rJi4qb9i34agh0qKpD7uy54I8",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n---\n\nAlso matching: ERC-4626 vaults (any vault that takes one coin and gives shares); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\"}"
+        },
+        "id": "AoDi53KIrBtiSaLFlfWEmzYlmvPQEAXC"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"getDepositSecurityThreshold() view returns (uint256)\",\"args\":[]}"
+        },
+        "id": "zoqQMOZf1ju486Aj4fofHu8gGibJEx7Z"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "AoDi53KIrBtiSaLFlfWEmzYlmvPQEAXC",
+    "content": "RocketTokenRETH:\nallowance(address owner, address spender) view returns (uint256)\napprove(address spender, uint256 amount) returns (bool)\nbalanceOf(address account) view returns (uint256)\nburn(uint256 _rethAmount)\ndecimals() view returns (uint8)\ndecreaseAllowance(address spender, uint256 subtractedValue) returns (bool)\ndepositExcess() payable\ndepositExcessCollateral()\ngetCollateralRate() view returns (uint256)\ngetEthValue(uint256 _rethAmount) view returns (uint256)\ngetExchangeRate() view returns (uint256)\ngetRethValue(uint256 _ethAmount) view returns (uint256)\ngetTotalCollateral() view returns (uint256)\nincreaseAllowance(address spender, uint256 addedValue) returns (bool)\nmint(uint256 _ethAmount, address _to)\nname() view returns (string)\nsymbol() view returns (string)\ntotalSupply() view returns (uint256)\ntransfer(address recipient, uint256 amount) returns (bool)\ntransferFrom(address sender, address recipient, uint256 amount) returns (bool)\nversion() view returns (uint8)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "zoqQMOZf1ju486Aj4fofHu8gGibJEx7Z",
+    "content": "Failed: The contract function \"getDepositSecurityThreshold\" reverted."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"getExchangeRate() view returns (uint256)\",\"args\":[]}"
+        },
+        "id": "0EncatdlHIhrBdNZHnyznQokTmbeUHPi"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"getRethValue(uint256) view returns (uint256)\",\"args\":[\"1000000000000000000\"]}"
+        },
+        "id": "hkCOZGo1SXzWgCRsftqsVeSnCRmDApPJ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xce15294273cfb9d9b628f4d61636623decdf4fdc\",\"signature\":\"getDepositContract() view returns (address)\",\"args\":[]}"
+        },
+        "id": "616CfR9dSACfoctZk3aSlc7sVUn77Q0O"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "0EncatdlHIhrBdNZHnyznQokTmbeUHPi",
+    "content": "\"1177398086367897581\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "hkCOZGo1SXzWgCRsftqsVeSnCRmDApPJ",
+    "content": "\"849330410485764452\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "616CfR9dSACfoctZk3aSlc7sVUn77Q0O",
+    "content": "Failed: The contract function \"getDepositContract\" reverted."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"getAddress(bytes32) view returns (address)\",\"args\":[\"0x6465706f7369745f636f6e747261637400000000000000000000000000000000\"]}"
+        },
+        "id": "DHINKHtG3gCXD5L57FfMSO6CvdI5pVHf"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"getRethValue(uint256) view returns (uint256)\",\"args\":[\"32000000000000000000\"]}"
+        },
+        "id": "8NCBmJF7owPuGEezH1Gc9bcogMUAlKCa"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"getUint(bytes32) view returns (uint256)\",\"args\":[\"0x6465706f7369745f73656375726974795f7468726573686f6c640000000000000000\"]}"
+        },
+        "id": "R55eDURMzUcUH2zIw4IH4xhdYNsejHON"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "DHINKHtG3gCXD5L57FfMSO6CvdI5pVHf",
+    "content": "\"0x0000000000000000000000000000000000000000\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "8NCBmJF7owPuGEezH1Gc9bcogMUAlKCa",
+    "content": "\"27178573135544462472\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "R55eDURMzUcUH2zIw4IH4xhdYNsejHON",
+    "content": "Failed: Size of bytes \"0x6465706f7369745f73656375726974795f7468726573686f6c640000000000000000\" (bytes34) does not match expected size (bytes32)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"getUint(bytes32) view returns (uint256)\",\"args\":[\"0x6465706f7369745f73656375726974795f7468726573686f6c64000000000000000000\"]}"
+        },
+        "id": "5HTx7nnrn3QH6dFaH8sOAx1XzYEPpfnv"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"getAddress(bytes32) view returns (address)\",\"args\":[\"0x6465706f7369745f636f6e74726163745f61646472657373000000000000000000\"]}"
+        },
+        "id": "T2Giy7JKUrL60XMnkNAhCq8ToWq83X3t"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "5HTx7nnrn3QH6dFaH8sOAx1XzYEPpfnv",
+    "content": "Failed: Size of bytes \"0x6465706f7369745f73656375726974795f7468726573686f6c64000000000000000000\" (bytes35) does not match expected size (bytes32)."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "T2Giy7JKUrL60XMnkNAhCq8ToWq83X3t",
+    "content": "Failed: Size of bytes \"0x6465706f7369745f636f6e74726163745f61646472657373000000000000000000\" (bytes33) does not match expected size (bytes32)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0xce15294273cfb9d9b628f4d61636623decdf4fdc\", \"signature\": \"function deposit() payable\", \"value\": \"1000000000000000000\"}],\"reads\":[{\"address\": \"0xae78736Cd615f374D3085123A210448E74Fc6393\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "cUOT7QqP0XjJ0gLUQ74LHISyWk0rSeIu"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "cUOT7QqP0XjJ0gLUQ74LHISyWk0rSeIu",
+    "content": "The test wallet starts with 10 ETH.\nCall 1 (deposit): works.\nWhat changed in the wallet:\n  -1 ETH\n  +0.84890574528052157 rETH (0xae78736Cd615f374D3085123A210448E74Fc6393)\nAfterwards balanceOf(WALLET) = \"848905745280521570\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xae78736Cd615f374D3085123A210448E74Fc6393\",\"signature\":\"function decimals() view returns (uint8)\",\"args\":[]}"
+        },
+        "id": "9DLUrEoIgOPP8uBSfxZDE7WZrFvwtaQh"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xce15294273cfb9d9b628f4d61636623decdf4fdc\",\"signature\":\"function getMaximumDepositAmount() view returns (uint256)\",\"args\":[]}"
+        },
+        "id": "fODX5czyCgQvPIl7Ez9jZgN0CbuHVyok"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "9DLUrEoIgOPP8uBSfxZDE7WZrFvwtaQh",
+    "content": "18\n\n(5 tool calls left. Then write the notes.)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "fODX5czyCgQvPIl7Ez9jZgN0CbuHVyok",
+    "content": "\"6021943663679666557258065\""
+  }
+]

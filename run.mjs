@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, grade, build, smoke, startFork } from "./host/lib.mjs";
 import { getAddress } from "viem";
-import { describe, haveAbis } from "./abis/lookup.mjs";
+import { describe, haveAbis, find } from "./abis/lookup.mjs";
 import { Agent, fetch as longFetch } from "undici";
 import { simulate, lookup, item, cast } from "./host/tools.mjs";
 import { nameErrors } from "./abis/errors.mjs";
@@ -51,7 +51,7 @@ for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (k
 const SIM = withs.includes("sim"), LIBRARY = withs.includes("library");
 const TOOLS = withs.includes("tools") || withs.includes("abis") || SIM || LIBRARY;
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
-const system = read(SE2 ? "CONTRACT-SE2.md" : "CONTRACT.md") + (TOOLS ? ("\n\n" + read("TOOLS.md") + (withs.includes("abis") ? "\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. It does not find addresses: get those from a contract that knows them." : "") + (SIM ? "\n\n" + read("TOOLS-SIM.md") : "") + (LIBRARY ? "\n\n" + read("TOOLS-LIBRARY.md") : "")).replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
+const system = read(SE2 ? "CONTRACT-SE2.md" : "CONTRACT.md") + (TOOLS ? ("\n\n" + read("TOOLS.md") + (withs.includes("abis") ? "\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again." : "") + (SIM ? "\n\n" + read("TOOLS-SIM.md") : "") + (LIBRARY ? "\n\n" + read("TOOLS-LIBRARY.md") : "")).replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
 const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + read(`tasks/${task}/task.md`)].join("\n\n---\n\n");
 
 if (opt("prompt")) {
@@ -93,7 +93,8 @@ const ABI = { type: "function", function: { name: "abi", description: "The name 
 const SIMULATE = { type: "function", function: { name: "simulate", description: "Send transactions from the test wallet on a copy of the chain, in order, and see whether each works and what tokens and ETH the wallet gained or lost. Nothing is kept. Use it to check every transaction your app will send.", parameters: { type: "object", properties: { calls: { type: "array", items: { type: "object", properties: { to: { type: "string" }, signature: { type: "string", description: "e.g. function deposit(uint256 assets, address receiver) returns (uint256). Leave out for a plain ETH transfer." }, args: { type: "array", items: { type: "string" } }, value: { type: "string", description: "ETH to send with the call, in wei" }, wait: { type: "string", description: "Seconds to move the clock forward after this call, e.g. \"65\" between an ENS commit and its register." } }, required: ["to"] } }, reads: { type: "array", description: "View calls to make after the transactions, before everything is undone: see a balance or a position as it is afterwards.", items: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, args: { type: "array", items: { type: "string" } } }, required: ["address", "signature"] } }, give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins, e.g. {\"0xA0b8...\": \"1000\"}. The wallet always has 10 ETH.", additionalProperties: { type: "string" } } }, required: ["calls"] } } };
 const LOOKUP = { type: "function", function: { name: "lookup", description: "Search the local library of checked notes on protocols and tokens: addresses, functions, units, traps. Give a few words, e.g. 'aave usdc supply' or 'ens register'.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } };
 const ABIS = withs.includes("abis");
-const toolList = [READ, ...(ABIS ? [ABI] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
+const FIND = { type: "function", function: { name: "find", description: "Find verified contracts on this network by name or part of a name (RocketDepositPool, \"rocket storage\"). Gives addresses. Use it when you know what a contract is called but not where it is, instead of writing an address from memory.", parameters: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } } };
+const toolList = [READ, ...(ABIS ? [ABI, FIND] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
 const seen = new Map(); // the same call asked again: say so, a small model can loop on one read
 if (ABIS && !haveAbis()) throw new Error("no local ABIs: abis/pull.sh");
 async function runAbi({ address }) {
@@ -172,6 +173,7 @@ async function ask(messages) {
         if (a.address !== undefined && !/^wallet$/i.test(a.address) && badAddr(a.address)) out = badAddr(a.address);
         else if (times > 2) out = "You already made this exact call " + (times - 1) + " times and the answer does not change. Do something different, or write the app.";
         else if (f === "abi") out = await runAbi(a);
+        else if (f === "find") out = await find(chainId, a.name, (toolFork ??= await startFork(chainId)).pub);
         else if (f === "simulate") out = await simulate((toolFork ??= await startFork(chainId)), a);
         else if (f === "lookup") { out = lookup(a); if (researching && !/^(Nothing matches|The library is empty)/.test(out)) lookedUp.add(out); }
         else out = await runRead(a);
