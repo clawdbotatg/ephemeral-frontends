@@ -1,0 +1,30 @@
+{
+  "mine": [
+    "wallet-usdc",
+    "wallet-usdc-usd",
+    "position",
+    "position-usd",
+    "apy",
+    "earnings",
+    "amount",
+    "max",
+    "deposit-estimate",
+    "deposit",
+    "amount-withdraw",
+    "max-withdraw",
+    "withdraw",
+    "withdraw-all",
+    "wallet",
+    "wallet-eth",
+    "result"
+  ],
+  "map": {
+    "wallet-balance": "wallet-usdc",
+    "position": "position",
+    "amount": "amount",
+    "deposit": "deposit",
+    "withdraw": "withdraw",
+    "max": "max-withdraw",
+    "result": "result"
+  }
+}

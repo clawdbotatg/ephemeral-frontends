@@ -1,0 +1,159 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261210T014736",
+  "model": "qwen4",
+  "rounds": 5,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 29,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 USDC",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (about 1474.00 USDC)",
+        "ok": true
+      },
+      {
+        "name": "swaps 1 ETH, signed once",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 105,
+      "usage": {
+        "completion_tokens": 3885,
+        "prompt_tokens": 18040,
+        "total_tokens": 21925,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 5598,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(88,40): error TS2339: Property 'status' does not exist on type 'never'.\napp/page.tsx(88,69): error TS2339: Property 'data' does not exist on type 'never'."
+    },
+    {
+      "n": 2,
+      "seconds": 33,
+      "usage": {
+        "completion_tokens": 229,
+        "prompt_tokens": 21401,
+        "total_tokens": 21630,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 607,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(88,58): error TS2339: Property 'data' does not exist on type 'never'."
+    },
+    {
+      "n": 3,
+      "seconds": 93,
+      "usage": {
+        "completion_tokens": 4277,
+        "prompt_tokens": 23807,
+        "total_tokens": 28084,
+        "prompt_tokens_details": {
+          "cached_tokens": 21397
+        }
+      },
+      "thinking": 7436,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 4,
+      "usage": {
+        "completion_tokens": 39,
+        "prompt_tokens": 26401,
+        "total_tokens": 26440,
+        "prompt_tokens_details": {
+          "cached_tokens": 23803
+        }
+      },
+      "thinking": 179,
+      "kind": "self-test"
+    },
+    {
+      "n": 5,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 27280,
+        "total_tokens": 27283,
+        "prompt_tokens_details": {
+          "cached_tokens": 26985
+        }
+      },
+      "thinking": 255,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 USDC",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (about 1474.00 USDC)",
+            "ok": true
+          },
+          {
+            "name": "swaps 1 ETH, signed once",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

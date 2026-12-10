@@ -1,0 +1,163 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Base) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nI want to send USDC to several addresses at once, on Base.\n\nTest names:\n- `wallet-balance`: USDC in the wallet\n- `to-0`, `to-1`, …: the address input of each row (it starts with one row)\n- `amount-0`, `amount-1`, …: the amount input of each row (USDC)\n- `add`: adds a row\n- `total`: the sum of all rows, USDC\n- `send`: sends them all\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"USDC base address\"}"
+        },
+        "id": "FO50sLUJOizhdxYeBOt3as0VwZlIGjag"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"ERC20 transfer decimals\"}"
+        },
+        "id": "D65BZKrPdOKbb90breg3q8jJXKeSKwRl"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "FO50sLUJOizhdxYeBOt3as0VwZlIGjag",
+    "content": "# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it.\n\n---\n\n# Morpho vaults (earn interest on USDC; ERC-4626 vaults)\nAlso: morpho, metamorpho, vault, vaults, earn, interest, yield, rate, apy, deposit, withdraw, erc4626, 4626, curator\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nThere is no contract that lists the vaults. Do not look for vault addresses with your tools and do not write any\nfrom memory. The app fetches the list from Morpho's API when it runs (this one outside call is allowed). Copy this:\n\n```ts\nconst query = `query($c:[Int!],$a:[String!],$n:Int){vaults(first:$n,orderBy:TotalAssetsUsd,orderDirection:Desc,where:{chainId_in:$c,assetAddress_in:$a,listed:true}){items{address name state{totalAssetsUsd netApy curators{name}}}}}`;\nconst res = await fetch(\"https://api.morpho.org/graphql\", { method: \"POST\", headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ query, variables: { c: [8453], a: [USDC], n: 6 } }) });\nconst items = (await res.json()).data.vaults.items;   // netApy is a fraction: 0.0421 = 4.21%. Times 100 to show a percent. netApy and curators can be null.\n```\n\nDo not trust the API's addresses blindly: before listing a vault, read `asset()` on it and keep it only if it is USDC.\n\nA vault is an ERC-4626:\n- `balanceOf(address) → shares`, `convertToAssets(uint256 shares) → USDC` (the position).\n- Deposit: `USDC.approve(vault, amount)` then `deposit(uint256 assets, address receiver)`.\n- Withdraw some: `withdraw(uint256 assets, address receiver, address owner)`.\n- Withdraw everything: `redeem(uint256 shares, address receiver, address owner)` with the whole share balance.\n  Read the share balance just before sending. `withdraw` with a typed number leaves shares behind.\n\nFor Ethereum use chain id `1` and Ethereum's USDC.\n\n---\n\nAlso matching: Compound v3 (Comet: deposit USDC and earn interest); Railgun (private balances: shield, 0zk address)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "D65BZKrPdOKbb90breg3q8jJXKeSKwRl",
+    "content": "# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"signature\":\"function symbol() view returns (string)\"}"
+        },
+        "id": "vmcFq3oRLgzm9YsI2n2EpHJL60ZKP0Gw"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"signature\":\"function decimals() view returns (uint8)\"}"
+        },
+        "id": "jwEtioYYA8bl6enl13e96pW1kDp1iPDS"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"safe batch multiSend multiple transactions one request\"}"
+        },
+        "id": "i9i2xkOiiQHCx7C7CWEpm2TIUyVwxWBO"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "vmcFq3oRLgzm9YsI2n2EpHJL60ZKP0Gw",
+    "content": "\"USDC\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "jwEtioYYA8bl6enl13e96pW1kDp1iPDS",
+    "content": "6"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "i9i2xkOiiQHCx7C7CWEpm2TIUyVwxWBO",
+    "content": "# ERC-4626 vaults (any vault that takes one coin and gives shares)\nAlso: vault, vaults, 4626, erc4626, shares, yield, savings, deposit, withdraw, redeem\n\n- `asset() → address`: the coin the vault takes. `decimals()` is the share's decimals, often not the coin's.\n- `balanceOf(address) → shares`, `convertToAssets(uint256 shares) → coins` (the position).\n- Deposit: `coin.approve(vault, amount)` then `deposit(uint256 assets, address receiver)`, one batch.\n- Withdraw some: `withdraw(uint256 assets, address receiver, address owner)`.\n- Withdraw everything: `redeem(uint256 shares, address receiver, address owner)` with the whole share balance,\n  read just before sending. `withdraw` with a typed number leaves shares behind.\n- `previewDeposit(assets)` and `previewRedeem(shares)` say what a deposit or a redeem gives.\n\n---\n\n# Railgun (private balances: shield, 0zk address)\nAlso: railgun, privacy, private, shield, unshield, 0zk, zk, anonymous, mixer\n\nRailgun holds tokens privately. A user has a Railgun wallet with a `0zk…` address (127 characters). It is made\nfrom its own seed phrase, not from the Ethereum wallet. Putting tokens in is called shielding.\n\n- RailgunSmartWallet on Ethereum (1): `0xFA7093CDD9EE6932B4eb2c9e1cde7CE00B1FA4b9` (a proxy; call this address).\n- It takes ERC-20 only. For ETH: wrap to WETH (`0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`) in the same batch.\n- Shield fee: 0.25%, taken from the amount. Shield 1 WETH → the private balance is 0.9975 WETH.\n- No contract call gives a private balance. The app reads `Shield` events and keeps the ones its own key opens.\n- Sending privately and unshielding need a zero-knowledge proof. The helper below does NOT do them.\n\n## The helper: `src/railgun.ts` (already in the kit)\n\nOn Scaffold-ETH it is `~~/utils/railgun`. There, `send` below is `sendBatch`, `client` is `usePublicClient()` and\n`safe` is the wallet `address`.\n\nThe keys and the encryption cannot be written from memory. Use the helper for all of it.\n\n```tsx\nimport { newMnemonic, wallet, shieldRequest, isMine, type Zk } from \"./railgun\";\n\nnewMnemonic()                      // a new 12-word seed phrase (string)\nwallet(mnemonic)                   // → Zk: { address: \"0zk1…\", masterPublicKey, viewPriv, viewPub }. Same phrase, same wallet.\nshieldRequest(zk, token, value)    // → one entry for shield(requests). value is a bigint in the token's smallest unit\nisMine(zk, commitment, ciphertext) // → true if this entry of a Shield event belongs to this wallet\n```\n\nKeep the seed phrase in `localStorage` so the wallet is the same after a reload. Keep the block number it was made\nat too: that is where the balance scan starts.\n\n```tsx\nconst key = \"railgun-wallet:\" + safe.toLowerCase();\nlet saved = JSON.parse(localStorage.getItem(key) || \"null\") as { mnemonic: string; from: string } | null;\nif (!saved) {\n  saved = { mnemonic: newMnemonic(), from: (await client.getBlockNumber()).toString() };   // client = useClient() from \"./tx\"\n  localStorage.setItem(key, JSON.stringify(saved));\n}\nconst zk = wallet(saved.mnemonic);\n```\n\n## ABI\n\n```tsx\nconst abi = parseAbi([\n  \"function deposit() payable\",\n  \"function approve(address spender, uint256 amount) returns (bool)\",\n  \"struct Token { uint8 tokenType; address tokenAddress; uint256 tokenSubID; }\",\n  \"struct Preimage { bytes32 npk; Token token; uint120 value; }\",\n  \"struct Ciphertext { bytes32[3] encryptedBundle; bytes32 shieldKey; }\",\n  \"struct Request { Preimage preimage; Ciphertext ciphertext; }\",\n  \"function shield(Request[] requests)\",\n  \"event Shield(uint256 treeNumber, uint256 startPosition, Preimage[] commitments, Ciphertext[] shieldCiphertext, uint256[] fees)\",\n]);\n```\n\n## Shield ETH (one batch, one signature)\n\n```tsx\nawait send([\n  { to: WETH, data: encodeFunctionData({ abi, functionName: \"deposit\" }), value: amount },\n  { to: WETH, data: encodeFunctionData({ abi, functionName: \"approve\", args: [RAILGUN, amount] }) },\n  { to: RAILGUN, data: encodeFunctionData({ abi, functionName: \"shield\", args: [[shieldRequest(zk, WETH, amount)]] }) },\n]);\n```\n\nFor a token the wallet already holds, leave out the first call.\n\n## Private balance\n\n```tsx\nconst logs = await client.getContractEvents({ address: RAILGUN, abi, eventName: \"Shield\", fromBlock: BigInt(saved.from), toBlock: \"latest\" });\nlet sum = 0n;\nfor (const l of logs)\n  l.args.commitments?.forEach((c, i) => {\n    const ct = l.args.shieldCiphertext?.[i];\n    if (ct && c.token.tokenAddress.toLowerCase() === WETH.toLowerCase() && isMine(zk, c, ct)) sum += c.value;\n  });\n```\n\n`c.value` is already after the fee. Scan again after every shield. This counts what was shielded; it does not\nsubtract private sends or unshields (the helper cannot see those).\n\n## Traps\n\n- A `0zk` address is not hex and not 42 characters. Never make one up: only `wallet(mnemonic).address` is real.\n- `shieldRequest` uses fresh randomness every call. Call it when the user presses the button, not on render.\n- In `simulate` you cannot build a shield request (it needs the helper). Simulate the wrap and approve; trust the\n  shield call above as written."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"MultiSend\"}"
+        },
+        "id": "ajwUdksLs9T9sS4xGpUYSGSKvnXIQ9Po"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "ajwUdksLs9T9sS4xGpUYSGSKvnXIQ9Po",
+    "content": "0xcdbd811616e69382b2459afe8530ce0adce0fbf1  MultiSend, quiet: no events in the last day\n0x2d300f790dcbe2c62975eee983041b7fa720e041  MultiSend, quiet: no events in the last day\n0x77235c259fcc2ff8b170c2646ba0907eacc539cb  MultiSend, quiet: no events in the last day\n0x000000f4d9e678fa47280febcf7628d364cdca95  MultiSend, quiet: no events in the last day\n0x0f87509f6f749c07a6195e28327973d4da3ea7f7  MultiSend, quiet: no events in the last day\n0xa1c5f37f15dd4c9fb5f379c5ca1dc49dbf6f1440  MultiSend, quiet: no events in the last day\n0x4e266edabf2cff0f4d10b1be4a6341cdcb79c832  MultiSend, quiet: no events in the last day\n0x5cbf8d24f67abf03595371907010f1bd938fdf38  MultiSend, quiet: no events in the last day\n0xb2b9415d13e5b64e035d0fcc97d79f258c66c814  MultiSend, quiet: no events in the last day\n0x40a8bdf5320528dcb1c3f13469328b58ff5457a7  MultiSend, quiet: no events in the last day\n0xb065816eebb74317682254acfe1ceb28ebeb1a30  MultiSend, quiet: no events in the last day\n0x14e7e8415a89d259ea181928d89346cafb3b0e0a  MultiSend, quiet: no events in the last day\n0x2868d92da3f624262512488e08423a2a08a237c5  MultiSend, quiet: no events in the last day\n0x12fd0de51cc7cd0c2372aa07344912365de4dab9  MultiSend, quiet: no events in the last day\n0x8624289640e80f63602af5a68b7ce9bcc42d0388  MultiSend, quiet: no events in the last day\n(150 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"Instant Wallet Safe apps SDK sendTransaction batch\"}"
+        },
+        "id": "suHBpoGqdBnf2W7XrWG9BnlDtmJJCVml"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "suHBpoGqdBnf2W7XrWG9BnlDtmJJCVml",
+    "content": "Nothing matches \"Instant Wallet Safe apps SDK sendTransaction batch\". Everything in the library: Aave v3 (lending: deposit, earn interest, borrow, repay); Compound v3 (Comet: deposit USDC and earn interest); ENS v2 (register a .eth name, primary name); ERC-4626 vaults (any vault that takes one coin and gives shares); Lido (stake ETH, get wstETH or stETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults); Railgun (private balances: shield, 0zk address); Sky savings (sUSDS: earn the Sky Savings Rate on USDS); Token addresses (USDC, WETH, wstETH); WETH (wrap and unwrap ETH)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x9641d764fc13c8B624c04430C7356C1E7F15945E\"}"
+        },
+        "id": "wcWjNTiJ6GPWYjcC9B1DKfeeP2va5qg6"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "wcWjNTiJ6GPWYjcC9B1DKfeeP2va5qg6",
+    "content": "There is no contract at this address on this network."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function transfer(address to, uint256 amount) returns (bool)\", \"args\": [\"WALLET\", \"1000000\"]}, {\"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function transfer(address to, uint256 amount) returns (bool)\", \"args\": [\"0x000102030405060708090a0b0c0d0e0f10111213\", \"250000\"]}, {\"to\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function transfer(address to, uint256 amount) returns (bool)\", \"args\": [\"0x000102030405060708090a0b0c0d0e0f10111213\", \"750000\"]}],\"give\":{\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\": \"5\"},\"reads\":[{\"address\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"0x000102030405060708090a0b0c0d0e0f10111213\"]}, {\"address\": \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "jYaqQUIQo7F8rQhe2tGUj3ccDJZJHnMs"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "jYaqQUIQo7F8rQhe2tGUj3ccDJZJHnMs",
+    "content": "The test wallet starts with 10 ETH and:\n  5 USDC\nCall 1 (transfer): works.\nCall 2 (transfer): works.\nCall 3 (transfer): works.\nWhat changed in the wallet:\n  -1 USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)\nAfterwards balanceOf(0x000102030405060708090a0b0c0d0e0f10111213) = \"1000000\"\nAfterwards balanceOf(WALLET) = \"4000000\""
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "mine": [
+    "wallet-usds",
+    "position",
+    "apy",
+    "shares",
+    "amount",
+    "amount-max",
+    "preview-shares",
+    "deposit",
+    "withdraw-amount",
+    "withdraw-max",
+    "take-out-now",
+    "withdraw",
+    "withdraw-all",
+    "result"
+  ],
+  "map": {
+    "wallet-balance": "wallet-usds",
+    "position": "position",
+    "rate": "apy",
+    "amount": "amount",
+    "deposit": "deposit",
+    "withdraw": "withdraw",
+    "max": "withdraw-max",
+    "result": "result"
+  }
+}

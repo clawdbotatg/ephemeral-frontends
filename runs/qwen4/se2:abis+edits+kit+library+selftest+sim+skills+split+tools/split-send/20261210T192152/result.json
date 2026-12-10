@@ -1,0 +1,169 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "split-send",
+  "at": "20261210T192152",
+  "model": "qwen4",
+  "rounds": 5,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 10,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "three rows add up (10 + 20.5 + 0.25 = 30.75)",
+        "ok": true
+      },
+      {
+        "name": "sends all three, signed once",
+        "ok": true
+      },
+      {
+        "name": "the balance updates (969.25)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "stops a bad address",
+        "ok": true
+      },
+      {
+        "name": "stops a total over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 140,
+      "usage": {
+        "completion_tokens": 5142,
+        "prompt_tokens": 18796,
+        "total_tokens": 23938,
+        "prompt_tokens_details": {
+          "cached_tokens": 1289
+        }
+      },
+      "thinking": 10594,
+      "kind": "names missing: to-0, to-1, amount-0, amount-1, add"
+    },
+    {
+      "n": 2,
+      "seconds": 82,
+      "usage": {
+        "completion_tokens": 2623,
+        "prompt_tokens": 22027,
+        "total_tokens": 24650,
+        "prompt_tokens_details": {
+          "cached_tokens": 2209
+        }
+      },
+      "thinking": 1398,
+      "kind": "names missing: to-0, to-1, amount-0, amount-1"
+    },
+    {
+      "n": 3,
+      "seconds": 119,
+      "usage": {
+        "completion_tokens": 4866,
+        "prompt_tokens": 24442,
+        "total_tokens": 29308,
+        "prompt_tokens_details": {
+          "cached_tokens": 22023
+        }
+      },
+      "thinking": 15328,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 8,
+      "usage": {
+        "completion_tokens": 172,
+        "prompt_tokens": 27303,
+        "total_tokens": 27475,
+        "prompt_tokens_details": {
+          "cached_tokens": 24438
+        }
+      },
+      "thinking": 712,
+      "kind": "self-test"
+    },
+    {
+      "n": 5,
+      "seconds": 68,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 28807,
+        "total_tokens": 28810,
+        "prompt_tokens_details": {
+          "cached_tokens": 27943
+        }
+      },
+      "thinking": 159,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "three rows add up (10 + 20.5 + 0.25 = 30.75)",
+            "ok": true
+          },
+          {
+            "name": "sends all three, signed once",
+            "ok": true
+          },
+          {
+            "name": "the balance updates (969.25)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "stops a bad address",
+            "ok": true
+          },
+          {
+            "name": "stops a total over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": []
+      }
+    }
+  ]
+}

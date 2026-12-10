@@ -1,0 +1,182 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+ask+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "susds-save",
+  "at": "20261210T183131",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 11,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDS in the wallet and 0 in savings",
+        "ok": true
+      },
+      {
+        "name": "shows the rate from the chain (3.80%)",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDS, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDS",
+        "ok": false,
+        "why": "After typing 40 and pressing withdraw, the app never asked the wallet to sign anything (waited 30 s)."
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in savings",
+        "ok": false,
+        "why": "sUSDS left in the wallet: expected 0, got 9132189458841327"
+      },
+      {
+        "name": "the position shows 0",
+        "ok": false,
+        "why": "\"position\" should show 0. It shows: 0.010222803220044876 USDS"
+      }
+    ],
+    "passed": 7,
+    "total": 10,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 172,
+      "usage": {
+        "completion_tokens": 3412,
+        "prompt_tokens": 19073,
+        "total_tokens": 22485,
+        "prompt_tokens_details": {
+          "cached_tokens": 18633
+        }
+      },
+      "thinking": 5057,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(58,22): error TS1005: ',' expected.\napp/page.tsx(59,3): error TS1135: Argument expression expected.\napp/page.tsx(59,4): error TS1005: ',' expected.\napp/page.tsx(294,1): error TS1128: Declaration or statement expected."
+    },
+    {
+      "n": 2,
+      "seconds": 166,
+      "usage": {
+        "completion_tokens": 5096,
+        "prompt_tokens": 23516,
+        "total_tokens": 28612,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 4588,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 8,
+      "usage": {
+        "completion_tokens": 103,
+        "prompt_tokens": 27591,
+        "total_tokens": 27694,
+        "prompt_tokens_details": {
+          "cached_tokens": 23512
+        }
+      },
+      "thinking": 394,
+      "kind": "self-test"
+    },
+    {
+      "n": 4,
+      "seconds": 109,
+      "usage": {
+        "completion_tokens": 77,
+        "prompt_tokens": 29790,
+        "total_tokens": 29867,
+        "prompt_tokens_details": {
+          "cached_tokens": 28808
+        }
+      },
+      "thinking": 626,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDS in the wallet and 0 in savings",
+            "ok": true
+          },
+          {
+            "name": "shows the rate from the chain (3.80%)",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDS, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDS",
+            "ok": false,
+            "why": "After typing 40 and pressing withdraw, the app never asked the wallet to sign anything (waited 30 s)."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in savings",
+            "ok": false,
+            "why": "sUSDS left in the wallet: expected 0, got 9132189458841327"
+          },
+          {
+            "name": "the position shows 0",
+            "ok": false,
+            "why": "\"position\" should show 0. It shows: 0.010222803220044876 USDS"
+          }
+        ],
+        "passed": 7,
+        "total": 10,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

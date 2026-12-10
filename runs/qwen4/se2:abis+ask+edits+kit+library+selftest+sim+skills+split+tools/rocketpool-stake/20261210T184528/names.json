@@ -1,0 +1,27 @@
+{
+  "mine": [
+    "wallet-balance",
+    "reth-balance",
+    "exchange-rate",
+    "queue-length",
+    "queue-index",
+    "amount",
+    "max",
+    "reth-estimate",
+    "deposit",
+    "result",
+    "reth-to",
+    "reth-amount",
+    "reth-send",
+    "send-result"
+  ],
+  "map": {
+    "eth-balance": "wallet-balance",
+    "reth-balance": "reth-balance",
+    "rate": "exchange-rate",
+    "amount": "amount",
+    "receive": "reth-estimate",
+    "stake": "deposit",
+    "result": "result"
+  }
+}

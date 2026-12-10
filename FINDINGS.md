@@ -149,6 +149,32 @@ What failed, and the fix:
 A bench gap this showed: on Scaffold-ETH, a failed read of an address that came from an API is hidden by the
 background-read filter. Not fixed.
 
+## One command, one-line requests, your own node (12-10)
+
+- `node make.mjs "what you want"` builds the app and opens it in a test wallet (`--open <name>` again, `--check` says
+  what is missing). **Not proven end to end with Qwen yet:** the run was killed twice by session restarts.
+- The chain is read from your own node (`RPC_URL_1` in `.env`), else Alchemy. Fork, `find`, `simulate` all checked on it.
+- `kit-se2/setup.sh` makes the Scaffold-ETH project in one step. Tested in a clean folder: builds a Qwen page.
+- `--with ask`: the request is one line (`tasks/<name>/ask.md`), no parts listed, no test names. Qwen names its own
+  elements; a second small call maps them to the check's names so the same check can grade. One run each, self-test on:
+
+| App | Score | Minutes |
+|---|---|---|
+| Rocket Pool | 8/8 | 14.3 |
+| wrap | 6/6 | 9.2 |
+| Sky savings | 7/10 | 14.0 |
+| Aave USDC | 6/9 | 12.9 |
+
+  Savings and Aave lost steps mostly to the check, not the app: Qwen gave deposit and withdraw a box each
+  (`amount`, `amount-withdraw`) and the check types into one shared box. The check needs to follow the app's layout
+  before these numbers mean much. Savings also left dust on Max (a real miss).
+- New app cold, with names (`split-send`: USDC to several addresses, one signature): 7/7, 13.5 min.
+- ENS with self-test: 4/7 and 3/7. First the tool's `wait` moved only the chain's clock (fixed: up to 120 s is a real
+  wait). Then Qwen's app showed "Start failed" and hid the reason (fixed in the guide's example: show the real
+  message). Not rerun since.
+- `find` now counts events that name the contract too (a gateway or router writes none itself) and ranks all matches:
+  it picks Aave's live `WrappedTokenGatewayV3` out of 40+.
+
 ## Qwen tests its own app: `use_app` and `--with selftest` (12-09)
 
 All twelve apps again on Scaffold-ETH after the day's fixes, one run each, no self-test: **9 of 12**. ENS passed for the

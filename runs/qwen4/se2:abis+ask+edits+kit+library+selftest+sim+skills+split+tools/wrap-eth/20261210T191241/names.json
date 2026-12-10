@@ -1,0 +1,26 @@
+{
+  "mine": [
+    "wallet-balance",
+    "wallet-balance-usd",
+    "weth-balance",
+    "weth-balance-usd",
+    "total-balance",
+    "total-balance-usd",
+    "tab-wrap",
+    "tab-unwrap",
+    "amount",
+    "max",
+    "amount-usd",
+    "wrap",
+    "unwrap",
+    "result"
+  ],
+  "map": {
+    "eth-balance": "wallet-balance",
+    "weth-balance": "weth-balance",
+    "amount": "amount",
+    "wrap": "wrap",
+    "unwrap": "unwrap",
+    "result": "result"
+  }
+}

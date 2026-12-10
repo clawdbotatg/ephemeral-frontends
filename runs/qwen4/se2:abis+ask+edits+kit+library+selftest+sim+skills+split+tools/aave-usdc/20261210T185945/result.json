@@ -1,0 +1,195 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+ask+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "aave-usdc",
+  "at": "20261210T185945",
+  "model": "qwen4",
+  "rounds": 5,
+  "fixes": 1,
+  "repairs": 1,
+  "smokes": 1,
+  "toolCalls": 9,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "the position shows 0",
+        "ok": false,
+        "why": "\"position\" should show 0. It shows: 99.999999 USDC"
+      }
+    ],
+    "passed": 6,
+    "total": 9,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 158,
+      "usage": {
+        "completion_tokens": 6136,
+        "prompt_tokens": 19430,
+        "total_tokens": 25566,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 8818,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(163,17): error TS18047: 'amount' is possibly 'null'.\napp/page.tsx(169,9): error TS2801: This condition will always return true since this 'Promise<(<config extends Config = import(\"/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/node_modules/@wagmi/core/dist/types/createConfig\").Config, context = unknown>(parameters?: import(\"/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/node_modules/wagmi/di\napp/page.tsx(171,11): error TS2304: Cannot find name 'writeContractRef'."
+    },
+    {
+      "n": 2,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 650,
+        "prompt_tokens": 24203,
+        "total_tokens": 24853,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 273,
+      "problems": [
+        "`poolAbi` is a list of plain strings, not an ABI: wrap it, `poolAbi = parseAbi([...])` (from viem). As written every call with it throws."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 25,
+      "usage": {
+        "completion_tokens": 666,
+        "prompt_tokens": 28513,
+        "total_tokens": 29179,
+        "prompt_tokens_details": {
+          "cached_tokens": 27939
+        }
+      },
+      "thinking": 527,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 34,
+      "usage": {
+        "completion_tokens": 400,
+        "prompt_tokens": 33445,
+        "total_tokens": 33845,
+        "prompt_tokens_details": {
+          "cached_tokens": 33294
+        }
+      },
+      "thinking": 1236,
+      "kind": "self-test"
+    },
+    {
+      "n": 5,
+      "seconds": 99,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 35195,
+        "total_tokens": 35198,
+        "prompt_tokens_details": {
+          "cached_tokens": 34252
+        }
+      },
+      "thinking": 0,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the position shows 0",
+            "ok": false,
+            "why": "\"position\" should show 0. It shows: 99.999999 USDC"
+          }
+        ],
+        "passed": 6,
+        "total": 9,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": []
+      }
+    }
+  ]
+}
