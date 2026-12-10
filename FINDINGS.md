@@ -2,6 +2,26 @@
 
 What a model needs to write an app Instant Wallet can run. Newest first. Numbers come from `node report.mjs`.
 
+## `find` names the proxy (12-10)
+
+`find` gave the code behind a proxy, not the address people call: five quiet `RailgunSmartWallet`s and no proxy.
+
+Now, for the quiet matches, it searches the last 5000 blocks for their events. A proxy writes the events of the code
+it runs. Each contract that wrote them is asked what it runs; one that runs a match goes on top:
+
+| Asked for | Top line now |
+|---|---|
+| RailgunSmartWallet | `0xfa70…a4b9` PausableUpgradableProxy, 1967 events |
+| PoolInstance (Aave) | `0x8787…a4e2`, 7186 events |
+| SUsds | `0xa393…7fbd` ERC1967Proxy, 831 events |
+| Lido | `0xae7a…fe84` AppProxyUpgradeable, 1514 events |
+
+- One more log search per `find`: 0.4 to 2 seconds in all.
+- A proxy that runs other code is left out. Every vault writes `Deposit`, so the first version put Stata and EETH
+  proxies above Lido. A wrong address at the top costs more than none.
+- Not found this way: a contract with only standard events (`Transfer`, `Approval`), and one nobody used that day.
+- Not rerun yet: Railgun with Qwen and no address in the note. Qwen was busy.
+
 ## Scaffold-ETH 2 on the multi-step apps (12-09)
 
 Same setup as the table below (`KIT=se2`), one run each.
@@ -177,8 +197,8 @@ One line: "I want to stake ETH with Rocket Pool and get rETH, on Ethereum." No n
   `--with abis`) searches the local Sourcify copy by contract name and gives addresses on this network.
 - First version listed four `RocketDepositPool`s. One run tried one old one and gave up. Now each line says how many
   events the contract wrote in the last 5000 blocks, most first: "IN USE: 4 events in the last day" or "quiet".
-- What `find` does not solve: a proxy. Search "RailgunSmartWallet" and you get five quiet implementations; the proxy
-  people call has another name. Railgun still needs its address in a note.
+- What `find` did not solve then: a proxy. Search "RailgunSmartWallet" and you got five quiet implementations; the
+  proxy people call has another name. Fixed 12-10, see the top.
 
 ## A new app, cold: Sky savings (12-09)
 

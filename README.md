@@ -51,7 +51,7 @@ Ethereum unless the request says Base.
 | --- | --- |
 | Rules and a guide | `CONTRACT-SE2.md`, `KIT-SE2.md`: how to read, send several calls in one signature, show errors |
 | `read` | call a view function on the chain |
-| `find` | contract name → address, from the local Sourcify copy, most used first |
+| `find` | contract name → address, from the local Sourcify copy, most used first. Names the proxy in front of it. |
 | `abi` | every function of a contract, follows proxies |
 | `simulate` | send transactions from a test wallet on a copy of the chain, see what moved |
 | `lookup` | short notes on protocols (`library/`): addresses, traps |
