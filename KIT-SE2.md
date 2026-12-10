@@ -128,7 +128,7 @@ const Home: NextPage = () => {
       setAmt("");
       await bal.refetch();
     } catch (e: any) {
-      setMsg({ ok: false, text: /reject|denied|cancel/i.test(e?.message ?? "") ? "Cancelled." : (e?.shortMessage ?? "It failed.") });
+      setMsg({ ok: false, text: /reject|denied|cancel/i.test(e?.message ?? "") ? "Cancelled." : (e?.shortMessage ?? e?.message ?? "It failed.") });   // the real reason, always: a bare "It failed." hides your own bugs from you
     } finally {
       setBusy(false);
     }

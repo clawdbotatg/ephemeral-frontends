@@ -22,7 +22,7 @@ const opt = (name, dflt) => {
   const i = args.indexOf(`--${name}`);
   return i < 0 ? dflt : args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true;
 };
-if (!task || !fs.existsSync(path.join(ROOT, "tasks", task, "task.md"))) {
+if (!task || !["task.md", "ask.md"].some(f => fs.existsSync(path.join(ROOT, "tasks", task, f)))) {
   console.error("usage: node run.mjs <task> --model <name> [--with kit,facts,skills]\ntasks: " + fs.readdirSync(path.join(ROOT, "tasks")).join(", "));
   process.exit(2);
 }
@@ -310,19 +310,19 @@ for (let n = 1; ; n++) {
       looking = true;
       t.kind = "look";
       next = `It builds and opens. The test wallet has exactly 1 ETH and no tokens. This is the text on the page:\n\n${sm.page}\n\nCheck every number against that (1 ETH must read as 1, not 1000000000000000000 or 0.000000000000000001). If something is wrong or missing, fix it. ${HOW} If it is all right, answer with only: OK`;
-    } else if (SELF && TOOLS && !(saidOk && selfs > 0) && selfs++ < 2) {
+    } else if (SELF && TOOLS && !(saidOk && selfs > 0) && selfs++ < 3) {
       // it has never pressed its own buttons. A button that stays off, a call that reverts, a number that does not
       // update: it finds these itself, with no test written by anyone
       looking = true;
       lastDist = b.dist;
       t.kind = "self-test";
       next = selfs === 1
-        ? `It builds and opens. Now use it yourself with the \`use_app\` tool, as the user would, before anyone else does. Give the wallet the tokens it needs. Do what the app is for, start to finish: type a normal amount and press each button in a sensible order (put in, then take some out, then Max and take the rest). After each step read what the page shows: did the wallet sign, did the numbers change the right way, does the result say so. A button that is OFF when it should be on is a bug in your app. Two or three calls are enough. Then fix what is wrong. ${HOW} If everything worked, answer with only: OK`
+        ? `It builds and opens. Now use it yourself with the \`use_app\` tool, as the user would, before anyone else does. Give the wallet the tokens it needs. Do what the app is for, start to finish: type a normal amount and press each button in a sensible order (put in, then take some out, then Max and take the rest). If the result only says that something failed and not why, first make it show the real error message, then try again. After each step read what the page shows: did the wallet sign, did the numbers change the right way, does the result say so. A button that is OFF when it should be on is a bug in your app. Two or three calls are enough. Then fix what is wrong. ${HOW} If everything worked, answer with only: OK`
         : `That is built. Use it once more with \`use_app\` to see that your fix works and nothing else broke. Then fix what is still wrong. ${HOW} If everything works, answer with only: OK`;
     } else {
       // --with ask: the check looks for its own names. Ask the model which of its elements is which, rename, grade that.
       let graded = src;
-      if (ASK) {
+      if (ASK && fs.existsSync(path.join(ROOT, "tasks", task, "task.md"))) {
         const mine = [...new Set([...src.matchAll(/data-test=\{?["'`]([a-z0-9-]+)["'`]/gi)].map(x => x[1]))];
         const want = read(`tasks/${task}/task.md`).split("Test names:")[1] ?? "";
         const q = await longFetch(m.url + "/chat/completions", { dispatcher: patient, method: "POST", headers: { "content-type": "application/json", ...(m.key ? { authorization: "Bearer " + m.key } : {}) },
