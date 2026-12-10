@@ -44,18 +44,24 @@ const context = {
   library: () => "", // with tools: look a protocol up by name in library/
   edits: () => "", // a fix may be a few search/replace blocks instead of the whole file again
   selftest: () => "", // the model uses its own built app (use_app) before it is graded
+  ask: () => "", // the request is one line (tasks/<task>/ask.md): no parts listed, no test names. The model names its own
   split: () => "", // with tools: look things up first and write notes; then write the app in a fresh chat with only the notes
   skills: () => SKILLS.map(s => `# ethskills: ${s}\n\n` + fs.readFileSync(path.join(SKILLS_DIR, s, "SKILL.md"), "utf8").trim()).join("\n\n"),
 };
 if (withs.includes("skills") && !fs.existsSync(SKILLS_DIR)) throw new Error("no ethskills copy: npm run skills");
-for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split, edits, selftest)`);
+for (const w of withs) if (!context[w]) throw new Error(`--with ${w}: unknown (kit, facts, skills, tools, abis, sim, library, split, edits, selftest, ask)`);
 const SIM = withs.includes("sim"), LIBRARY = withs.includes("library");
 const SELF = withs.includes("selftest"); // the model uses its own built app in the test wallet before it is graded
 let lastDist = null;
 const TOOLS = withs.includes("tools") || withs.includes("abis") || SIM || LIBRARY;
 const chainId = (await import(path.join(ROOT, "tasks", task, "check.mjs"))).chain;
 const system = read(SE2 ? "CONTRACT-SE2.md" : "CONTRACT.md") + (TOOLS ? ("\n\n" + read("TOOLS.md") + (withs.includes("abis") ? "\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again." : "") + (SIM ? "\n\n" + read("TOOLS-SIM.md") : "") + (LIBRARY ? "\n\n" + read("TOOLS-LIBRARY.md") : "")).replace("{chain}", { 1: "Ethereum mainnet", 8453: "Base" }[chainId]) : "");
-const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + read(`tasks/${task}/task.md`)].join("\n\n---\n\n");
+const ASK = withs.includes("ask");
+// --with ask: what a person would really say. Nobody lists the parts or the names; the model decides both.
+const TASK = ASK
+  ? read(`tasks/${task}/ask.md`).trim() + "\n\nThat is all the user said. Decide what the app must show and do for this to be useful: the balances and numbers that matter, every action the request implies (and its way back: if they can put in, they can take out), Max where it helps. No test names are given: give every number, input and button your own short `data-test` name (like `wallet-balance`, `amount`, `deposit`, `result`), and one element named `result` for the outcome or the error."
+  : read(`tasks/${task}/task.md`);
+const user = [...withs.map(w => context[w]()).filter(Boolean), "# The app to build\n\n" + TASK].join("\n\n---\n\n");
 
 if (opt("prompt")) {
   console.log(system + "\n\n---\n\n" + user);
@@ -97,7 +103,7 @@ const SIMULATE = { type: "function", function: { name: "simulate", description: 
 const LOOKUP = { type: "function", function: { name: "lookup", description: "Search the local library of checked notes on protocols and tokens: addresses, functions, units, traps. Give a few words, e.g. 'aave usdc supply' or 'ens register'.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } };
 const ABIS = withs.includes("abis");
 const FIND = { type: "function", function: { name: "find", description: "Find verified contracts on this network by name or part of a name (RocketDepositPool, \"rocket storage\"). Gives addresses. Use it when you know what a contract is called but not where it is, instead of writing an address from memory.", parameters: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } } };
-const USE = { type: "function", function: { name: "use_app", description: "Use your built app in the test wallet the way a person would: type into inputs, press buttons, and see what every named element shows after each step, and whether the wallet signed. A fresh wallet and a fresh copy of the chain each call. Example: {\"give\":{\"0xToken\":\"1000\"},\"steps\":[{\"type\":\"amount\",\"text\":\"100\"},{\"press\":\"deposit\"},{\"press\":\"max\"},{\"press\":\"withdraw\"}]}. One thing per step. A press already waits for the wallet and the chain.", parameters: { type: "object", properties: { give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins. The wallet always has 10 ETH.", additionalProperties: { type: "string" } }, steps: { type: "array", description: "Up to 12, in order. Names are your data-test names.", items: { type: "object", properties: { type: { type: "string", description: "data-test name of an input to type into" }, text: { type: "string", description: "what to type" }, press: { type: "string", description: "data-test name of a button to press" }, wait: { type: "string", description: "seconds to move the chain's clock forward" }, cancel: { type: "boolean", description: "true: the user cancels in the wallet from now on. false: signs again" } } } } }, required: ["steps"] } } };
+const USE = { type: "function", function: { name: "use_app", description: "Use your built app in the test wallet the way a person would: type into inputs, press buttons, and see what every named element shows after each step, and whether the wallet signed. A fresh wallet and a fresh copy of the chain each call. Example: {\"give\":{\"0xToken\":\"1000\"},\"steps\":[{\"type\":\"amount\",\"text\":\"100\"},{\"press\":\"deposit\"},{\"press\":\"max\"},{\"press\":\"withdraw\"}]}. One thing per step. A press already waits for the wallet and the chain.", parameters: { type: "object", properties: { give: { type: "object", description: "ERC-20 tokens the wallet should hold first: token address -> whole coins. The wallet always has 10 ETH.", additionalProperties: { type: "string" } }, steps: { type: "array", description: "Up to 12, in order. Names are your data-test names.", items: { type: "object", properties: { type: { type: "string", description: "data-test name of an input to type into" }, text: { type: "string", description: "what to type" }, press: { type: "string", description: "data-test name of a button to press" }, wait: { type: "string", description: "seconds to wait. Up to 120 is a real wait (a countdown in the app runs). More than 120 only moves the clock of the chain (interest grows)" }, cancel: { type: "boolean", description: "true: the user cancels in the wallet from now on. false: signs again" } } } } }, required: ["steps"] } } };
 const toolList = [READ, ...(ABIS ? [ABI, FIND] : []), ...(SIM ? [SIMULATE] : []), ...(LIBRARY ? [LOOKUP] : [])];
 const seen = new Map(); // the same call asked again: say so, a small model can loop on one read
 if (ABIS && !haveAbis()) throw new Error("no local ABIs: abis/pull.sh");
@@ -227,7 +233,7 @@ const HOW = EDITS
   ? `Answer with only the lines that change, as one or more blocks like this (SEARCH is copied exactly from the file, a few lines, enough to be found once):\n\n<<<<<<< SEARCH\nold lines\n=======\nnew lines\n>>>>>>> REPLACE\n\nOr, for a big change, the whole ${FILE} in one \`\`\`tsx block.`
   : `Answer with the whole corrected ${FILE} in one \`\`\`tsx block.`;
 // the names the task asks for: "- `amount`: ..." or "- `a`, `b`: as usual"
-const NAMES = [...new Set(read(`tasks/${task}/task.md`).split("Test names:")[1]?.split("\n").filter(l => l.startsWith("- ")).flatMap(l => [...l.split(":")[0].matchAll(/`([a-z0-9-]+)`/g)].map(x => x[1])) ?? [])];
+const NAMES = ASK ? [] : [...new Set(read(`tasks/${task}/task.md`).split("Test names:")[1]?.split("\n").filter(l => l.startsWith("- ")).flatMap(l => [...l.split(":")[0].matchAll(/`([a-z0-9-]+)`/g)].map(x => x[1])) ?? [])];
 let names = 0;
 const CALLS = Number(opt("calls", 30)), LOOK = opt("look", "1") !== "0";
 // --types N: after N rounds of type errors, build without the type check. A type error such as "string is not
@@ -243,7 +249,7 @@ if (SPLIT) {
   left = CALLS;
   const ask1 = [
     { role: "system", content: system + "\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly." },
-    { role: "user", content: "# The app to build\n\n" + read(`tasks/${task}/task.md`) },
+    { role: "user", content: "# The app to build\n\n" + TASK },
   ];
   const a = await ask(ask1);
   notes = a.text.trim();
@@ -314,7 +320,24 @@ for (let n = 1; ; n++) {
         ? `It builds and opens. Now use it yourself with the \`use_app\` tool, as the user would, before anyone else does. Give the wallet the tokens it needs. Do what the app is for, start to finish: type a normal amount and press each button in a sensible order (put in, then take some out, then Max and take the rest). After each step read what the page shows: did the wallet sign, did the numbers change the right way, does the result say so. A button that is OFF when it should be on is a bug in your app. Two or three calls are enough. Then fix what is wrong. ${HOW} If everything worked, answer with only: OK`
         : `That is built. Use it once more with \`use_app\` to see that your fix works and nothing else broke. Then fix what is still wrong. ${HOW} If everything works, answer with only: OK`;
     } else {
-      const r = await grade(task, src, work, { types: typeFails < TYPES });
+      // --with ask: the check looks for its own names. Ask the model which of its elements is which, rename, grade that.
+      let graded = src;
+      if (ASK) {
+        const mine = [...new Set([...src.matchAll(/data-test=\{?["'`]([a-z0-9-]+)["'`]/gi)].map(x => x[1]))];
+        const want = read(`tasks/${task}/task.md`).split("Test names:")[1] ?? "";
+        const q = await longFetch(m.url + "/chat/completions", { dispatcher: patient, method: "POST", headers: { "content-type": "application/json", ...(m.key ? { authorization: "Bearer " + m.key } : {}) },
+          body: JSON.stringify({ model: m.model, max_tokens: 2000, ...(THINK > 0 ? { thinking_budget_tokens: 1000 } : {}), messages: [{ role: "user", content: "A test looks for these elements in an app, by these names:\n" + want + "\n\nThe app's file is below. Its own data-test names: " + mine.join(", ") + ".\n\nFor each of the test's names, which of the app's names is that element? Answer with only JSON: {\"test name\": \"app name or null\"}.\n\n```tsx\n" + src + "\n```" }] }) }).then(r => r.json()).catch(() => null);
+        let map = {};
+        try { map = JSON.parse((q?.choices?.[0]?.message?.content ?? "").match(/\{[\s\S]*\}/)[0]); } catch {}
+        // two passes so a swap (a -> b, b -> a) cannot collide
+        const pairs = Object.entries(map).filter(([theirs, ours]) => ours && theirs !== ours && mine.includes(ours));
+        // only where it is a data-test: "deposit" is also a function name
+        pairs.forEach(([, ours], i) => (graded = graded.replace(new RegExp(`(data-test=\\{?["'\`])${ours}(["'\`])`, "g"), `$1\u0000${i}$2`)));
+        pairs.forEach(([theirs], i) => (graded = graded.split(`\u0000${i}`).join(theirs)));
+        save("names.json", { mine, map });
+        console.log(`    (names: ${Object.entries(map).map(([a, b]) => `${a}=${b}`).join(", ").slice(0, 300)})`);
+      }
+      const r = await grade(task, graded, work, { types: typeFails < TYPES });
       t.kind = "tried";
       t.result = r;
       final = r;

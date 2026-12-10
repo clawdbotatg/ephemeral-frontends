@@ -49,21 +49,26 @@ export async function find(chainId, name, pub) {
   if (!words.length || words.join("").length < 4) return "Give a contract name, or part of one: at least 4 letters, e.g. RocketDepositPool.";
   const where = words.map(w => `c.name ILIKE '%${w}%'`).join(" AND ");
   const exact = words.join("").toLowerCase();
-  const sql = `SELECT '0x' || lower(hex(c.address)) AS address, c.name FROM contract c WHERE c.chain_id = ${Number(chainId)} AND ${where} ORDER BY (lower(c.name) = '${exact}') DESC, length(c.name), c.name LIMIT 40`;
+  const sql = `SELECT '0x' || lower(hex(c.address)) AS address, c.name FROM contract c WHERE c.chain_id = ${Number(chainId)} AND ${where} ORDER BY (lower(c.name) = '${exact}') DESC, length(c.name), c.name LIMIT 150`;
   const r = spawnSync("duckdb", ["-readonly", "-json", DB, "-c", sql], { encoding: "utf8", maxBuffer: 64e6 });
   const rows = r.stdout.trim() ? JSON.parse(r.stdout) : [];
   if (!rows.length) return `No verified contract on this network has "${words.join(" ")}" in its name. Try fewer or other words (names are written like RocketDepositPool, SUsds, Comet).`;
-  // which one is in use: how many events each wrote in the last 5000 blocks. An old version writes none.
+  // which one is in use: events it wrote in the last 5000 blocks, plus events of other contracts that name it
+  // (a router or gateway writes none of its own, but every token it moves names it). An old version has neither.
   const tip = await pub.getBlockNumber().catch(() => null);
-  const top = await Promise.all(rows.slice(0, 15).map(async x => {
+  const all = await Promise.all(rows.map(async x => {
     let eth = "", events = null;
     try { const b = await pub.getBalance({ address: x.address }); if (b > 10n ** 16n) eth = `, holds ${(Number(b) / 1e18).toFixed(2)} ETH`; } catch {}
-    try { if (tip) events = (await pub.getLogs({ address: x.address, fromBlock: tip - 5000n, toBlock: tip })).length; } catch {}
+    if (tip) try {
+      const range = { fromBlock: toHex(tip - 5000n), toBlock: toHex(tip) }, t = "0x" + x.address.slice(2).padStart(64, "0");
+      const got = await Promise.all([{ address: x.address }, { topics: [null, t] }, { topics: [null, null, t] }].map(f => pub.request({ method: "eth_getLogs", params: [{ ...range, ...f }] }).then(l => l.length, () => 0)));
+      events = got[0] + got[1] + got[2];
+    } catch {}
     return { ...x, eth, events };
   }));
-  top.sort((a, b) => (b.events ?? 0) - (a.events ?? 0));
-  const out = top.map(x => `${x.address}  ${x.name}${x.events === null ? "" : x.events ? `, IN USE: ${x.events} events in the last day` : ", quiet: no events in the last day"}${x.eth}`);
-  if (rows.length > 15) out.push(`(${rows.length >= 40 ? "40 or more" : rows.length} match: give more of the name to narrow it)`);
+  all.sort((a, b) => (b.events ?? 0) - (a.events ?? 0));
+  const out = all.slice(0, 15).map(x => `${x.address}  ${x.name}${x.events === null ? "" : x.events ? `, IN USE: ${x.events} events in the last day` : ", quiet: no events in the last day"}${x.eth}`);
+  if (rows.length > 15) out.push(`(${rows.length >= 150 ? "150 or more" : rows.length} match: give more of the name to narrow it)`);
   out.push("Anyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things.");
   return out.join("\n");
 }

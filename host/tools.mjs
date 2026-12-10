@@ -273,10 +273,17 @@ export async function useApp(dist, chainId, { give: gifts = {}, steps = [] } = {
         await sleep(3500);
       } else if (st.wait !== undefined) {
         const secs = Math.min(Number(st.wait) || 0, 400 * 86400);
-        await fork.call("evm_increaseTime", [secs]);
-        await fork.call("evm_mine");
-        out.push(`${n}. ${secs} seconds pass on chain.`);
-        await sleep(Math.min(secs * 1000, 4000));
+        if (secs <= 120) {
+          // a short wait is a real one: the app's own countdown runs on the browser's clock, not the chain's
+          await sleep(secs * 1000);
+          await fork.call("evm_mine");
+          out.push(`${n}. ${secs} seconds pass (really waited: the page's clock and the chain's both moved).`);
+        } else {
+          await fork.call("evm_increaseTime", [secs]);
+          await fork.call("evm_mine");
+          out.push(`${n}. ${secs} seconds pass ON CHAIN ONLY (interest grows; a countdown on the page did not move).`);
+          await sleep(4000);
+        }
       } else if (st.cancel !== undefined) {
         await w.page.evaluate(v => (window.__reject = v), !!st.cancel);
         out.push(`${n}. from now the user ${st.cancel ? "CANCELS in the wallet" : "signs in the wallet again"}.`);
