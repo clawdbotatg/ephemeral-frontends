@@ -1,6 +1,80 @@
 # Ephemeral Frontends
 
-Describe an app or an onchain action. A local model writes it. It runs inside [Instant Wallet](https://instantwallet.io).
+Say what you want to do on Ethereum. A model on your own machine writes the app, tests it, and opens it.
+
+```sh
+node make.mjs "I want to stake ETH with Rocket Pool"
+```
+
+About 10 minutes later a browser opens with the app, in a test wallet on a private copy of the chain (10 ETH, 1000 of
+each coin the app uses). Nothing it signs is real. The app is one file, `made/<name>/page.tsx`, a Scaffold-ETH 2 page
+that runs as a Safe app, so it also loads in [Instant Wallet](https://instantwallet.io).
+
+Nothing leaves your machine: the model is local, the chain is your node, contract ABIs come from a local file.
+
+## Set up (once)
+
+You need Node 22+, [Foundry](https://getfoundry.sh) (for `anvil`), `duckdb`, and `llama-server` (llama.cpp).
+
+```sh
+npm run setup          # packages, ethskills
+kit-se2/setup.sh       # the Scaffold-ETH 2 project the app is built in (5 min, 2.3 GB)
+abis/pull.sh           # every verified contract's name and ABI, from Sourcify (about an hour, 11 GB)
+echo "RPC_URL_1=http://your-node:8545" >> .env    # your Ethereum node. Base: RPC_URL_8453
+node make.mjs --check  # says what is still missing
+```
+
+No node of your own: `ALCHEMY_API_KEY=...` in `.env` works too.
+
+### The model
+
+Qwen4-35B-A3B on llama.cpp, on port 8089 under the name `qwen4` (`models.json` says where to find it):
+
+```sh
+llama-server -hf unsloth/Qwen4-35B-A3B-GGUF -c 131072 -np 1 --temp 1.0 --top-p 0.95 --top-k 20 --port 8089 --alias qwen4
+```
+
+Any OpenAI-style server works: add it to `models.json`, then `node make.mjs "..." --model=<name>`.
+
+## Use
+
+```sh
+node make.mjs "I want to earn interest on my USDC in Aave on Base"   # build and open
+node make.mjs --open <name>                                          # open one again
+```
+
+Ethereum unless the request says Base.
+
+## What the model gets
+
+| | |
+| --- | --- |
+| Rules and a guide | `CONTRACT-SE2.md`, `KIT-SE2.md`: how to read, send several calls in one signature, show errors |
+| `read` | call a view function on the chain |
+| `find` | contract name → address, from the local Sourcify copy, most used first |
+| `abi` | every function of a contract, follows proxies |
+| `simulate` | send transactions from a test wallet on a copy of the chain, see what moved |
+| `lookup` | short notes on protocols (`library/`): addresses, traps |
+| `use_app` | type into its own built app, press its buttons, read what the page shows |
+
+It researches first, writes the page, then uses the app itself and fixes what breaks.
+
+## How well it works
+
+Qwen4 on a Mac, twelve apps, each graded by a test we wrote (`tasks/<name>/check.mjs`): 11 of 12 pass, 8 to 19 minutes
+each. ENS registration is the one that does not. Two of the twelve (Sky savings, Rocket Pool) it had no notes for.
+Everything we learned getting here is in `FINDINGS.md`.
+
+It is not safe to point at a real wallet unread. Read `page.tsx`, or keep to the test wallet.
+
+## Adding to it
+
+- A protocol it gets wrong: a short note in `library/` (see `library/sky-susds.md`).
+- A new test: `tasks/<name>/task.md` and `check.mjs`, then `KIT=se2 node run.mjs <name> --model qwen4 --with kit,skills,tools,abis,sim,library,split,edits,selftest`.
+
+---
+
+# The bench
 
 This repo is the bench that gets us there: the same apps we built by hand
 ([instant-wallet-apps](https://github.com/clawdbotatg/instant-wallet-apps)), written again by Qwen 4 on this Mac and

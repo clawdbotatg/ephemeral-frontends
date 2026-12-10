@@ -80,12 +80,31 @@ function staticServer(dir) {
 }
 
 /** An anvil fork with free gas. → helpers to read it and to give the wallet coins. */
-export async function startFork(chainId) {
+/** Where the chain is read from. Your own node first (RPC_URL_1, RPC_URL_8453 in .env), else Alchemy. */
+export function nodeUrl(chainId) {
+  const own = (() => { try { return env(`RPC_URL_${chainId}`); } catch { return null; } })();
+  if (own) return own;
   const net = { 1: "eth-mainnet", 8453: "base-mainnet" }[chainId];
-  if (!net) throw new Error(`no fork for network ${chainId}`);
+  if (!net) throw new Error(`no node for network ${chainId}: set RPC_URL_${chainId} in .env`);
+  let key;
+  try { key = env("ALCHEMY_API_KEY"); } catch { throw new Error(`No node for network ${chainId}. Put RPC_URL_${chainId}=http://your-node:8545 in .env (or ALCHEMY_API_KEY=...).`); }
+  return `https://${net}.g.alchemy.com/v2/${key}`;
+}
+
+/** For a person, not a test: serve a built app framed in the test wallet. → { url, close } */
+export async function serveWallet({ dist, fork, safe, port = 0 }) {
+  const appSrv = staticServer(dist).listen(await freePort(), "127.0.0.1");
+  const hostSrv = http.createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end(HOST)).listen(port || (await freePort()), "127.0.0.1");
+  await new Promise(r => hostSrv.once("listening", r));
+  const q = new URLSearchParams({ rpc: fork.rpc, safe, chain: String(fork.chainId), app: `http://127.0.0.1:${appSrv.address().port}/` });
+  return { url: `http://127.0.0.1:${hostSrv.address().port}/?${q}`, close: () => (appSrv.close(), hostSrv.close()) };
+}
+
+export async function startFork(chainId) {
+  const url = nodeUrl(chainId);
   const port = await freePort();
   const rpc = `http://127.0.0.1:${port}`;
-  const proc = spawn("anvil", ["--fork-url", `https://${net}.g.alchemy.com/v2/${env("ALCHEMY_API_KEY")}`, "--port", String(port), "--base-fee", "0", "--gas-price", "0", "--auto-impersonate", "--silent"], { stdio: "ignore" });
+  const proc = spawn("anvil", ["--fork-url", url, "--port", String(port), "--base-fee", "0", "--gas-price", "0", "--auto-impersonate", "--silent"], { stdio: "ignore" });
   const call = async (method, params = []) => {
     const r = await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json());
     if (r.error) throw new Error(r.error.message);

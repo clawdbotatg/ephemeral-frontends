@@ -47,7 +47,7 @@ export function item(signature, view = false) {
 }
 
 /** Give the wallet an ERC-20 balance by finding where the token keeps balances. → true when it worked. */
-async function give(fork, token, amount) {
+export async function give(fork, token, amount) {
   for (let slot = 0; slot < 60; slot++) {
     for (const key of [
       keccak256(encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [WALLET, BigInt(slot)])), // Solidity
