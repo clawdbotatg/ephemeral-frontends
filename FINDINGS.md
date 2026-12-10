@@ -172,7 +172,7 @@ background-read filter. Not fixed.
 - New app cold, with names (`split-send`: USDC to several addresses, one signature): 7/7, 13.5 min.
 - ENS with self-test: 4/7 and 3/7. First the tool's `wait` moved only the chain's clock (fixed: up to 120 s is a real
   wait). Then Qwen's app showed "Start failed" and hid the reason (fixed in the guide's example: show the real
-  message). Not rerun since.
+  message). Rerun after both: **7/7**, 21 min (one run).
 - `find` now counts events that name the contract too (a gateway or router writes none itself) and ranks all matches:
   it picks Aave's live `WrappedTokenGatewayV3` out of 40+.
 
@@ -192,17 +192,19 @@ whether the wallet signed. No test from us: it writes its own from the request.
 | wrap | 6/6 | 6/6 |
 | stake | 8/8 | 8/8 |
 | aave | 9/9 | 9/9 |
-| swap | 6/6 | ran out of 25 min |
+| swap | 6/6 | ran out of 25 min, then 6/6 |
 | morpho | 3/7 | 7/7 |
 | earn | 8/8 | 8/8 |
 | borrow | 1/7 | 7/7 |
 | railgun | 6/6 | 6/6 |
 | savings | 5/10 | 10/10, 10/10 |
 | rocket pool | 8/8 | 8/8 |
-| ENS | 7/7 | ran out of 25 min |
-| **passed** | **9 of 12** | **10 of 12** |
+| ENS | 7/7 | ran out of 25 min, 4/7, 3/7, then 7/7 after two fixes (12-10) |
+| **passed** | **9 of 12** | **12 of 12** (swap and ENS on a later run) |
 
-- With self-test no app came out wrong. The two that did not pass ran out of time in the self-test round.
+- First pass: 10 of 12, none wrong; swap and ENS ran out of time in the self-test round. Swap passed on its second run.
+  ENS then failed twice (4/7, 3/7), and passed 7/7 in 21 min once the tool's `wait` was a real wait and the guide's
+  example showed the real error (one run).
 - It costs time: 8 to 19 minutes an app, where it was 4 to 14.
 - Qwen's first calls to the tool had the arguments wrong three times. The tool now answers a bad step with the input
   names on the page and an example.
