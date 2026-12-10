@@ -1,0 +1,119 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nStake ETH with Lido, on Ethereum. The wallet gets wstETH.\n\nShow the wallet's ETH and wstETH, and how much ETH one wstETH is worth now. An amount box (ETH). As the user types,\nshow how much wstETH they will get. A Stake button.\n\nTest names:\n- `eth-balance`: the wallet's ETH\n- `wsteth-balance`: the wallet's wstETH\n- `rate`: ETH per 1 wstETH\n- `amount`: the amount input (ETH)\n- `receive`: wstETH the typed amount will give\n- `stake`: the button\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"Lido steth wsteth stake\"}"
+        },
+        "id": "JQNMLxntKZdFj5oABmX1TthshmQ22SPL"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"wsteth\"}"
+        },
+        "id": "ghzkiBm7Sd1QBJ3joe61fCFvVYmDvqbY"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "JQNMLxntKZdFj5oABmX1TthshmQ22SPL",
+    "content": "# Lido (stake ETH, get wstETH or stETH)\nAlso: lido, stake, staking, liquid, wsteth, steth, eth2, validator, rewards\n\nEthereum (1).\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals).\n- Stake: send ETH straight to the wstETH contract (a plain transfer, `data: \"0x\"`). It stakes with Lido and mints\n  wstETH to the sender in the same call.\n- `wstETH.stEthPerToken() → uint256`: ETH per 1 wstETH, 18 decimals. `wstETH.getWstETHByStETH(uint256 eth) → uint256`:\n  what an amount of ETH gives.\n- Calling Lido's own `submit` gives stETH (a balance that grows), not wstETH. For wstETH use the plain transfer above.\n\n---\n\n# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "ghzkiBm7Sd1QBJ3joe61fCFvVYmDvqbY",
+    "content": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0  WstETH, IN USE: 5449 events in the last day\n0xfcd5266fc830b0404b4f43958bd35a1ae8935fad  WstETH, quiet: no events in the last day\n0xf430e45f4001c37d2ff443e7a0405df3e592c915  WstEth, quiet: no events in the last day\n0xcac2c9f10780d2f73085a83523eecdc8bf86ae74  WstEth, quiet: no events in the last day\n0x91d4109e2058c229bb96509e0254ed50ad96ba17  WstEth, quiet: no events in the last day\n0xffd7da746c46f7f0d779a6cd6f5ff59b7b6b9ca4  WstEth, quiet: no events in the last day\n0xc57d67ca8888c74d979a4fa1c9cde0333ed76208  WstEth, quiet: no events in the last day\n0x07fa101efde726e0956edd2c4d5c8d3d1a5e9c53  rfwsteth, quiet: no events in the last day\n0xf14dc5bdfa8050a3ebf330092f71c54d3febd16b  WstethBot, quiet: no events in the last day\n0x42bb446eae6dca7723a9ebdb81ea88afe77ef4b9  WStETHMock, quiet: no events in the last day\n0xcdde8f9c3414a00f804e5c565eed9949ad17e888  WstETHHook, quiet: no events in the last day\n0xa88aacf73df2bccfabcfd1e7b597185cac9f2888  WstETHHook, quiet: no events in the last day\n0xecfa54229af789b34555e8354d8b102c641046b7  WstethFeed, quiet: no events in the last day\n0x4adc393482cada8f60e2f063a83d136b38e75977  WstethFeed, quiet: no events in the last day\n0x7ae80418051b2897729cbdf388b07c5158c557a1  VaultWstEth, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function symbol() view returns (string)\"}"
+        },
+        "id": "2NDEnEL8stoYT0rmD0MMDmdU58OjuiIU"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function decimals() view returns (uint8)\"}"
+        },
+        "id": "teKedyTiBRKqIdONxExtnEF1rojXH83E"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function stEthPerToken() view returns (uint256)\"}"
+        },
+        "id": "lqY7kp6CmoGHSg8oOffVfkl5MdluXYZQ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\",\"signature\":\"function getWstETHByStETH(uint256 _stETHAmount) view returns (uint256)\",\"args\":[\"1000000000000000000\"]}"
+        },
+        "id": "Qg8xCeJWYov89U0WPA1m86eW06gOy9H0"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "2NDEnEL8stoYT0rmD0MMDmdU58OjuiIU",
+    "content": "\"wstETH\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "teKedyTiBRKqIdONxExtnEF1rojXH83E",
+    "content": "18"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "lqY7kp6CmoGHSg8oOffVfkl5MdluXYZQ",
+    "content": "\"1251473454955466183\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Qg8xCeJWYov89U0WPA1m86eW06gOy9H0",
+    "content": "\"799058099107331930\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\", \"value\": \"100000000000000000\"}],\"reads\":[{\"address\": \"0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "0nUsSqO7A9LhHNAKuFwahCPL1iIhMgpM"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "0nUsSqO7A9LhHNAKuFwahCPL1iIhMgpM",
+    "content": "The test wallet starts with 10 ETH.\nCall 1 (plain ETH transfer): works.\nWhat changed in the wallet:\n  -0.1 ETH\n  +0.079905809910733193 wstETH (0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0)\nAfterwards balanceOf(WALLET) = \"79905809910733193\""
+  }
+]

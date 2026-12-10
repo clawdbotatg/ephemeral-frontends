@@ -1,0 +1,77 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "swap-eth-usdc",
+  "at": "20261210T001150",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 0,
+  "repairs": 0,
+  "smokes": 2,
+  "toolCalls": 31,
+  "final": null,
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 309,
+      "usage": {
+        "completion_tokens": 9161,
+        "prompt_tokens": 18962,
+        "total_tokens": 28123,
+        "prompt_tokens_details": {
+          "cached_tokens": 17280
+        }
+      },
+      "thinking": 12877,
+      "problems": [
+        "Address 0xe592427A0AEce92De3Edee1F18E0157C05861564 in the code is not a real address (its checksum is wrong, so it was mistyped or made up). Reads from it fail without a word."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 2,
+      "seconds": 88,
+      "usage": {
+        "completion_tokens": 629,
+        "prompt_tokens": 28447,
+        "total_tokens": 29076,
+        "prompt_tokens_details": {
+          "cached_tokens": 27720
+        }
+      },
+      "thinking": 2508,
+      "problems": [
+        "Address 0xE592427a0AEce92De3Edee1F18E0157C05861564 in the code is not a real address (its checksum is wrong, so it was mistyped or made up). Reads from it fail without a word."
+      ],
+      "kind": "trial run: 1 problems"
+    },
+    {
+      "n": 3,
+      "seconds": 42,
+      "usage": {
+        "completion_tokens": 822,
+        "prompt_tokens": 33733,
+        "total_tokens": 34555,
+        "prompt_tokens_details": {
+          "cached_tokens": 33471
+        }
+      },
+      "thinking": 2695,
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 59,
+      "usage": {
+        "completion_tokens": 1726,
+        "prompt_tokens": 38888,
+        "total_tokens": 40614,
+        "prompt_tokens_details": {
+          "cached_tokens": 33729
+        }
+      },
+      "thinking": 3606,
+      "kind": "self-test"
+    }
+  ]
+}

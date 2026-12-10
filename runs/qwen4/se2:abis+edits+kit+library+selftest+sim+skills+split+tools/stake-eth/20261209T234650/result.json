@@ -1,0 +1,178 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "stake-eth",
+  "at": "20261209T234650",
+  "model": "qwen4",
+  "rounds": 5,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 10,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 5 ETH and 0 wstETH",
+        "ok": true
+      },
+      {
+        "name": "shows the rate (1.2515 ETH per wstETH)",
+        "ok": true
+      },
+      {
+        "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+        "ok": true
+      },
+      {
+        "name": "stakes 1 ETH",
+        "ok": true
+      },
+      {
+        "name": "both balances update",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "errors": [
+      "⚡️ ~ file: useTransactor.ts ~ error TransactionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\n  value:  0.5 ETH\n\nDetails: User rejected the transaction\nVersion: viem@2.57.3\n "
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 121,
+      "usage": {
+        "completion_tokens": 3252,
+        "prompt_tokens": 16576,
+        "total_tokens": 19828,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 5665,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(78,67): error TS2554: Expected 2 arguments, but got 3.\napp/page.tsx(88,86): error TS2554: Expected 2 arguments, but got 3.\napp/page.tsx(126,70): error TS2554: Expected 2 arguments, but got 3."
+    },
+    {
+      "n": 2,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 465,
+        "prompt_tokens": 19293,
+        "total_tokens": 19758,
+        "prompt_tokens_details": {
+          "cached_tokens": 2213
+        }
+      },
+      "thinking": 537,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 6,
+      "usage": {
+        "completion_tokens": 47,
+        "prompt_tokens": 21205,
+        "total_tokens": 21252,
+        "prompt_tokens_details": {
+          "cached_tokens": 19289
+        }
+      },
+      "thinking": 181,
+      "kind": "self-test"
+    },
+    {
+      "n": 4,
+      "seconds": 97,
+      "usage": {
+        "completion_tokens": 579,
+        "prompt_tokens": 22589,
+        "total_tokens": 23168,
+        "prompt_tokens_details": {
+          "cached_tokens": 22207
+        }
+      },
+      "thinking": 1223,
+      "kind": "self-test"
+    },
+    {
+      "n": 5,
+      "seconds": 31,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 24999,
+        "total_tokens": 25002,
+        "prompt_tokens_details": {
+          "cached_tokens": 24487
+        }
+      },
+      "thinking": 0,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 5 ETH and 0 wstETH",
+            "ok": true
+          },
+          {
+            "name": "shows the rate (1.2515 ETH per wstETH)",
+            "ok": true
+          },
+          {
+            "name": "typing 1 ETH shows what it gives (0.7991 wstETH)",
+            "ok": true
+          },
+          {
+            "name": "stakes 1 ETH",
+            "ok": true
+          },
+          {
+            "name": "both balances update",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          }
+        ],
+        "passed": 8,
+        "total": 8,
+        "errors": [
+          "⚡️ ~ file: useTransactor.ts ~ error TransactionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0\n  value:  0.5 ETH\n\nDetails: User rejected the transaction\nVersion: viem@2.57.3\n "
+        ],
+        "external": []
+      }
+    }
+  ]
+}

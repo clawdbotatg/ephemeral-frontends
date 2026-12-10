@@ -1,0 +1,496 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nI want to stake ETH with Rocket Pool and get rETH, on Ethereum.\n\nTest names:\n- `eth-balance`: the wallet's ETH\n- `reth-balance`: the wallet's rETH\n- `rate`: ETH per 1 rETH\n- `amount`: the amount input (ETH)\n- `receive`: rETH the typed amount will give\n- `stake`: the button\n- `result`: where it says it worked, or the error"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"rocket pool rETH stake deposit\"}"
+        },
+        "id": "prjevcor27b8rMS7poDyO9res0LhfcwJ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"reth rate exchange rate eth\"}"
+        },
+        "id": "btbq3ZoaImrqhidZ4GL99DYiC7MnAs0k"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "prjevcor27b8rMS7poDyO9res0LhfcwJ",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# Compound v3 (Comet: deposit USDC and earn interest)\nAlso: compound, comet, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, cUSDCv3\n\nBase (8453). USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n\nCompound v3 (the USDC market, \"Comet\"): `0xb125E6687d4313864e53df431d5425969c15Eb2F`.\n- Position: `comet.balanceOf(wallet)`, in USDC.\n- Deposit: `USDC.approve(comet, amount)` then `comet.supply(address asset, uint256 amount)`.\n- Withdraw: `comet.withdraw(address asset, uint256 amount)`; `maxUint256` takes everything.\n- Rate: `comet.getSupplyRate(comet.getUtilization())` is per second, 18 decimals: `Number(r) / 1e18 * 31_536_000` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n---\n\nAlso matching: ERC-4626 vaults (any vault that takes one coin and gives shares); Lido (stake ETH, get wstETH or stETH); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "btbq3ZoaImrqhidZ4GL99DYiC7MnAs0k",
+    "content": "# Aave v3 (lending: deposit, earn interest, borrow, repay)\nAlso: aave, lend, lending, supply, deposit, withdraw, earn, interest, yield, rate, apy, borrow, loan, repay, collateral, health, aUSDC, aWETH, debt\n\n## Deposit and withdraw USDC on Base\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals).\n- Aave v3 Pool: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`.\n- aUSDC (what the wallet holds while deposited; its `balanceOf` is the position, in USDC, growing each second):\n  `0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB`.\n- Deposit: `USDC.approve(pool, amount)` then `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)`.\n- Withdraw: `pool.withdraw(address asset, uint256 amount, address to)`. To take everything, pass\n  `type(uint256).max` (viem: `maxUint256`) as the amount. A typed number leaves dust, because the position grows.\n- `pool.getReserveData(address asset)` returns a struct; with this ABI the rate is field `[2]`:\n  `function getReserveData(address) view returns ((uint256,uint128,uint128,uint128,uint128,uint128,uint40,uint16,address,address,address,address,uint128,uint128,uint128))`\n- Aave's rate: `pool.getReserveData(USDC).currentLiquidityRate` is a yearly rate in ray: `Number(rate) / 1e27` = 0.0421 for 4.21%. Times 100 to show a percent.\n\n## Borrow USDC against ETH on Base\n\n- WETH: `0x4200000000000000000000000000000000000006`.\n- aWETH (the ETH put up; `balanceOf` in ETH): `0xD4a0e0b9149BCee3C920d2E00b5dE09138fd8bb7`.\n- Variable debt USDC (`balanceOf` = USDC owed, growing each second): `0x59dca05b6c26dbd64b5381374aAaC5CD05644C28`.\n\nAave takes WETH, not ETH. Put up + borrow, one batch of four calls:\n1. `WETH.deposit()` with the ETH as value\n2. `WETH.approve(pool, amount)`\n3. `pool.supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)` with WETH\n4. `pool.borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf)` with USDC, mode `2`\n\n- `pool.getUserAccountData(wallet)` → `(totalCollateralBase, totalDebtBase, availableBorrowsBase, currentLiquidationThreshold, ltv, healthFactor)`.\n  The first three are US dollars with 8 decimals. `healthFactor` has 18 decimals (no debt: a huge number).\n- Before anything is put up, `getUserAccountData` is all zeros. To refuse a loan the ETH can't back, price it yourself:\n  - Aave's price oracle: `0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156`. `getAssetPrice(address asset) → uint256`, US dollars with 8 decimals (WETH's price).\n  - ETH's loan-to-value on Aave Base is 80%: the most it will lend is `ethAmount × price × 0.80` dollars.\n    Refuse above that. (Do the math in bigint.)\n- With no debt the health factor is a huge number: show \"—\", not the number.\n- Repay all, one batch: read what is owed just before sending; `USDC.approve(pool, owed + owed / 1000 + 1)` (the debt\n  grows until it lands), `pool.repay(USDC, maxUint256, 2, wallet)` (max = exactly what is owed), then\n  `USDC.approve(pool, 0)` so nothing stays approved.\n- Take back all, one batch: `pool.withdraw(WETH, maxUint256, wallet)`, then `WETH.withdraw(x)` with `x` = the aWETH\n  balance read just before sending (the few wei it grew stay as WETH).\n- `interestRateMode` and amounts are `bigint` (`2n`); `referralCode` is a `number` (`0`).\n\nOn another network or for another coin: the pool's `getReserveData(asset)` gives that coin's aToken and debt token\naddresses. Read them, never guess them.\n\n---\n\n# ENS v2 (register a .eth name, primary name)\nAlso: ens, name, names, domain, eth, register, registrar, resolver, reverse, primary\n\nEthereum (1). This is ENS v2 (live since October 2026). The old ETHRegistrarController flow does not work.\nRegistration is paid in USDC, not ETH.\n\n- ETHRegistrar: `0xD6D8369e55c94Ae8AFA714E6cF7AB5bE54D5CC81`\n- VerifiableFactory (deploys the name's resolver): `0x77510ba162dfeA3d8989E3f0928a691B345730D2`\n- PermissionedResolver implementation: `0x565b0F456a04Ac9b48758190e90030623Cff57C5`\n- Reverse registrar: `0xa58E81fe9b61B5c3fE2AFD33CF304c454AbFc7Cb`\n- Universal resolver: `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n\n```ts\nconst registrarAbi = parseAbi([\n  \"function isAvailable(string label) view returns (bool)\",\n  \"function getRegisterPrice(string label, uint64 duration, address paymentToken) view returns (uint256 base, uint256 premium)\",\n  \"function makeCommitment(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, bytes32 referrer) pure returns (bytes32)\",\n  \"function commit(bytes32 commitment)\",\n  \"function register(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, address paymentToken, bytes32 referrer) returns (uint256 tokenId)\",\n  \"function MIN_COMMITMENT_AGE() view returns (uint64)\",\n]);\nconst factoryAbi = parseAbi([\n  \"function predictProxyAddress(address sender, uint256 salt) view returns (address)\",\n  \"function deployProxy(address implementation, uint256 salt, bytes data) returns (address)\",\n]);\nconst resolverAbi = parseAbi([\n  \"struct Grant { address account; uint256 roleBitmap; }\",\n  \"function initialize(Grant[] grants, bytes[] calls)\",\n  \"function setAddress(bytes name, uint256 coinType, bytes addressBytes)\",\n]);\nconst reverseAbi = parseAbi([\"function setName(string name) returns (bytes32)\"]);\nconst universalAbi = parseAbi([\"function reverse(bytes lookupAddress, uint256 coinType) view returns (string primary, address resolver, address reverseResolver)\"]);\n```\n\n`label` is the name without \".eth\". `duration` = `365n * 24n * 60n * 60n`. Price = `base + premium`, in USDC.\nPrimary name now: `universal.reverse(wallet, 60n)` → `primary` (`\"\"` when there is none; treat a revert the same).\n\n`getRegisterPrice` reverts for a taken name: read it only after `isAvailable` is true. Say \"available\" or \"taken\",\nnever \"not available\". Names are 3 characters or more.\n\nStart (one call):\n1. Make a random 32-byte `secret` and a random `salt` (uint256). Keep both (and the label) until Finish.\n2. `resolver = factory.predictProxyAddress(wallet, salt)`.\n3. `commitment = registrar.makeCommitment(label, wallet, secret, zeroAddress, resolver, duration, zeroHash)`.\n4. Send `registrar.commit(commitment)`.\n\nWait `MIN_COMMITMENT_AGE()` seconds (60) after that lands. Count from when the Start transaction landed, plus 3 s.\nFinishing too early reverts with a custom error. Keep `label`, `secret`, `salt` and `resolver` in `localStorage`\nbetween the two signatures. Show the wait with `<Progress startedAt ms exact label />`.\n\n`const ALL_ROLES = BigInt(\"0x\" + \"1\".repeat(64));` That is the hex digit 1 written 64 times\n(0x1111…1111). Copy this line as it is. It is NOT `2n ** 64n - 1n` and NOT `2n ** 256n - 1n`: those revert with\n`EACInvalidRoleBitmap`.\n\nFinish (one batch of four calls):\n1. `USDC.approve(registrar, price)`\n2. `factory.deployProxy(RESOLVER_IMPL, salt, init)` where\n   `init = encodeFunctionData({ abi: resolverAbi, functionName: \"initialize\", args: [[{ account: wallet, roleBitmap: ALL_ROLES }], [encodeFunctionData({ abi: resolverAbi, functionName: \"setAddress\", args: [dnsName, 60n, wallet] })]] })`\n   and `dnsName` is the DNS wire form of \"label.eth\": `concat([numberToHex(labelBytes.length, { size: 1 }), toHex(label), \"0x03\", toHex(\"eth\"), \"0x00\"])`.\n3. `registrar.register(label, wallet, secret, zeroAddress, resolver, duration, USDC, zeroHash)`\n4. `reverseRegistrar.setName(\"label.eth\")`\n\n---\n\nAlso matching: Lido (stake ETH, get wstETH or stETH); Sky savings (sUSDS: earn the Sky Savings Rate on USDS); WETH (wrap and unwrap ETH); Compound v3 (Comet: deposit USDC and earn interest); Morpho vaults (earn interest on USDC; ERC-4626 vaults)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"Rocket Deposit Pool\"}"
+        },
+        "id": "adBNVo9sGSwladMCM4fVb9524taeLutN"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"Rocket Pool\"}"
+        },
+        "id": "76KXlP6bZfJc8vKh8jMDZq0NH8Q2LXmT"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "adBNVo9sGSwladMCM4fVb9524taeLutN",
+    "content": "0xce15294273cfb9d9b628f4d61636623decdf4fdc  RocketDepositPool, IN USE: 4 events in the last day\n0x2cac916b2a963bf162f076c0a8a4a8200bcfbfb4  RocketDepositPool, quiet: no events in the last day\n0xdd3f50f8a6cafbe9b31a427582963f465e745af8  RocketDepositPool, quiet: no events in the last day\n0x4d05e3d48a938db4b7a9a59a802d5b45011bde58  RocketDepositPool, quiet: no events in the last day\n0xbf4088d31ec800d68b9e7bc65d77a317a42aedc4  RocketPoolDeposit, quiet: no events in the last day\n0xecd33c7d6c11d3658f1ce0a7588ff571140c5795  RocketPoolDeposit, quiet: no events in the last day\n0x1b2e7146f3f2a982c661171f83fdae55786a4e24  RocketPoolDeposit, quiet: no events in the last day\n0xab1613fffe52105015987110aca72315b5825597  RocketPoolDeposit, quiet: no events in the last day\n0xb0b78860170875774d2bed91bfc5f08808a936f6  RocketPoolDeposit, quiet: no events in the last day\n0x0406e8df8b4e6c794ef410db53f6ebe44a3c1498  RocketPoolDeposit, quiet: no events in the last day\n0xb362f15d00bc39426dc83e49eab4014af070951a  RocketPoolDeposit, quiet: no events in the last day\n0xd08fb6fea060394630497b2231cac657445bdbf7  RocketPoolDeposit, quiet: no events in the last day\n0xd08fb6fea060394630497b2231cac657445bdbf7  RocketPoolDeposit, quiet: no events in the last day\n0xd95c1b65255eb69303c0159c656976389f8da225  RocketDepositPoolQueue, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "76KXlP6bZfJc8vKh8jMDZq0NH8Q2LXmT",
+    "content": "0x06a7d2221dea98aef75b503ee92c84e908d23c94  RocketMinipool, quiet: no events in the last day\n0x072fa75f0f58e0fd071551319c2c01ef208aba23  RocketMinipool, quiet: no events in the last day, holds 5.20 ETH\n0x06aaeadcb155e78a98da5fce6458c7fa164fb5b3  RocketMinipool, quiet: no events in the last day, holds 0.35 ETH\n0x06b78664042543aa36647d11d215380b39de13f8  RocketMinipool, quiet: no events in the last day\n0x06bacb45411cdf59dd64fdb8931a99c55945136f  RocketMinipool, quiet: no events in the last day\n0x06bc8b8d545842054051d490a5ddcd004d3e90af  RocketMinipool, quiet: no events in the last day\n0x06bd66d34a000e2258228550aa1dd68af985249a  RocketMinipool, quiet: no events in the last day, holds 1.32 ETH\n0x06d57e1f297f8bc689cf89faec6791f4ad98940a  RocketMinipool, quiet: no events in the last day\n0x06dcd946c3999975a1e9b6868a65f08843305183  RocketMinipool, quiet: no events in the last day\n0x06dd9225cf24eac0492f005b2b47627f01678d4a  RocketMinipool, quiet: no events in the last day, holds 0.85 ETH\n0x06a8ce576ac24c9215c3db758044f581cbf1d35f  RocketMinipool, quiet: no events in the last day\n0x06e70bb33478f697813f532615a80f49d60fdca9  RocketMinipool, quiet: no events in the last day, holds 0.81 ETH\n0x06e993a12c8e81100013ada76e5a7119758f07fa  RocketMinipool, quiet: no events in the last day\n0x06ec5601ef919d48d842d4affd46f17e4825c257  RocketMinipool, quiet: no events in the last day\n0x06f1bd4276d2a1f66761e1edc09de2bcd9ecc15d  RocketMinipool, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xce15294273cfb9d9b628f4d61636623decdf4fdc\",\"signature\":\"function getDepositContract() view returns (address)\"}"
+        },
+        "id": "PrjUaqnfHabRLbiozvexnblpsAnClsbN"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0xce15294273cfb9d9b628f4d61636623decdf4fdc\"}"
+        },
+        "id": "m5aXlbXoYxbU2xL0RfhNlnWsWO44Ru0a"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "PrjUaqnfHabRLbiozvexnblpsAnClsbN",
+    "content": "Failed: The contract function \"getDepositContract\" reverted."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "m5aXlbXoYxbU2xL0RfhNlnWsWO44Ru0a",
+    "content": "RocketDepositPool:\napplyCredit(address _nodeAddress, uint256 _amount)\nassignDeposits(uint256 _max)\ndeposit() payable\nexitQueue(address _nodeAddress, uint32 _validatorId, bool _expressQueue)\nfundsReturned(address _nodeAddress, uint256 _nodeAmount, uint256 _userAmount)\ngetBalance() view returns (uint256)\ngetExcessBalance() view returns (uint256)\ngetExpressQueueLength() view returns (uint256)\ngetMaximumDepositAmount() view returns (uint256)\ngetMinipoolQueueLength() view returns (uint256)\ngetNodeBalance() view returns (uint256)\ngetNodeCreditBalance(address _nodeAddress) view returns (uint256)\ngetQueueIndex() view returns (uint256)\ngetQueueTop() view returns (address receiver, bool assignmentPossible, uint256 headMovedBlock)\ngetStandardQueueLength() view returns (uint256)\ngetTotalQueueLength() view returns (uint256)\ngetUserBalance() view returns (int256)\nmaybeAssignDeposits(uint256 _max)\nnodeDeposit(uint256 _bondAmount) payable\nreceiveVaultWithdrawalETH() payable\nrecycleDissolvedDeposit() payable\nrecycleExcessCollateral() payable\nrecycleLiquidatedStake() payable\nreduceBond(address _nodeAddress, uint256 _amount)\nrequestFunds(uint256 _bondAmount, uint32 _validatorId, uint256 _amount, bool _expressQueue)\nversion() view returns (uint8)\nwithdrawCredit(uint256 _amount)\nwithdrawCreditFor(address _nodeAddress, uint256 _amount)\nwithdrawExcessBalance(uint256 _amount)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"IDepositContract\"}"
+        },
+        "id": "xIePZw269C9kAMXKtQ37z9lqoNYhxmBz"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RocketStorageV2\"}"
+        },
+        "id": "QpUAWmZXocClgk49bFsOA2NkB2cyVHQI"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "xIePZw269C9kAMXKtQ37z9lqoNYhxmBz",
+    "content": "0xc3fa01de87168b9b22696fd576b58effd968c7d9  IAIDepositContract, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "QpUAWmZXocClgk49bFsOA2NkB2cyVHQI",
+    "content": "No verified contract on this network has \"RocketStorageV2\" in its name. Try fewer or other words (names are written like RocketDepositPool, SUsds, Comet)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RethToken\"}"
+        },
+        "id": "zxLlr7KvoaScMxBR3XqxfZv1vyBjC1d5"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"deposit contract\"}"
+        },
+        "id": "a2DHxBWkFumObo3JcHiHBtAmwyegN64v"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "zxLlr7KvoaScMxBR3XqxfZv1vyBjC1d5",
+    "content": "0x993551184c994737dada24d6a0c6b54ee0196971  RETHToken, quiet: no events in the last day\n0x73d46e164437e0268a7addefcad825ab84f599dd  RETHToken, quiet: no events in the last day\n0x9559aaa82d9649c7a7b220e7c461d2e74c9a3593  RETHToken, quiet: no events in the last day\n0xd1ec19a773de54897487dd4007f8cca5e220633b  rETHToken, quiet: no events in the last day\n0x3f4acfe09f8538b0c21e40f19177adea5d2b1680  StrETHToken, quiet: no events in the last day\n0x2a9451be6cd91393c1590f0cbff0afacdc72a000  StrETHToken, quiet: no events in the last day\n0x67083b62dfc40faaaaee7a0361473dcfa4c6738b  RethTokenDualOracle, quiet: no events in the last day\n0x8161edd2208247066fa213eda909b0d351543b3d  RethTokenDualOracle, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "a2DHxBWkFumObo3JcHiHBtAmwyegN64v",
+    "content": "0x2f2fe1088f35d24f24f13f879dede0a4e8863f9a  DepositContract, quiet: no events in the last day\n0x15038b2d904e12e8cb468576b77a5085ddd35952  DepositContract, quiet: no events in the last day\n0x2f6b14403c6b7d48cb080262fbec1915a3c11090  DepositContract, quiet: no events in the last day\n0x2f6b990ed24112e185f9979aaaad73a1d99609b5  DepositContract, quiet: no events in the last day\n0x2f795e30fabbe6c50a8aa6aa5169ffd9b8378bae  DepositContract, quiet: no events in the last day\n0x2f8364d1373cde3531f1a09bcdb2148fa5be63fe  DepositContract, quiet: no events in the last day\n0x2f857238279ecff0dce4bc41c055e93b55209897  DepositContract, quiet: no events in the last day\n0x2f8c9f3a5f5e1a1f841edc1bc0a7a86671360545  DepositContract, quiet: no events in the last day\n0x10c429f2f8ce2c54db830ea5c1496432b1f83f69  DepositContract, quiet: no events in the last day\n0x10c61f48fdc59d6ce529031d50bc572505ea9e07  DepositContract, quiet: no events in the last day\n0x2f61bc97800c93ea3b8659f5589ab43aa9fc1311  DepositContract, quiet: no events in the last day\n0x10d6b0f12262191689a60dd92ee4583b2f035dd5  DepositContract, quiet: no events in the last day\n0x10df4831dd9b9fdf3a369d53be68e24a21c3ff65  DepositContract, quiet: no events in the last day\n0x10e3aa368ba3745ffe84413a81fbc10e745158e9  DepositContract, quiet: no events in the last day\n0x10e45e40f164abdc26210e86e778bdd8bc361c83  DepositContract, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"reth\"}"
+        },
+        "id": "DFh7Phkgz0WD87s3EWD9Z1W7jxaWuNvy"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"Rocket Storage\"}"
+        },
+        "id": "DJdHS9OJWRF0IRRHJQSL4Y058AaVgOfS"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "DFh7Phkgz0WD87s3EWD9Z1W7jxaWuNvy",
+    "content": "0x72a9432aba000f23f75fcf66592ce3d10c4b7cd4  RETH, quiet: no events in the last day\n0x0ac318d6ec93cf6f97200e4ad6fef15391bc2f38  RETH, quiet: no events in the last day\n0xa087d651dc8c2deaab84a332fe00dfb705d71660  RETH, quiet: no events in the last day\n0xecc15d84fd9af506026081cee2a3930bf7635c56  RETH, quiet: no events in the last day\n0x228f6ae1c458929427253e14879711d303c328d3  Reth, quiet: no events in the last day\n0x50ea7bca3088b04ff0cb69fe72d70d9daec44cc4  Reth, quiet: no events in the last day\n0xbcfed6cc8ed838b7a8433ad83c271145798a115e  Reth, quiet: no events in the last day\n0xb3e64c481f0fc82344a7045592284fddb9905b8b  Reth, quiet: no events in the last day\n0xa5ad76eaec4a6982e79a69020e75413c9e78c32b  Reth, quiet: no events in the last day\n0x4c15604b63234afee924e93344f62cc434f37905  rETH, quiet: no events in the last day\n0x4f54c5bcbf531ca80c01f10ebf9043e99ec6e252  rETH, quiet: no events in the last day\n0x8ddd6dde475c6a0df1fdba30ea47269585e29512  reth, quiet: no events in the last day\n0xf87d7a3116030b7c6a439c09b9c8c6c9481d8d21  reth, quiet: no events in the last day\n0x202130058ada9538071ec8d6630847d98d843b33  reth, quiet: no events in the last day, holds 0.02 ETH\n0x488c63ed7f8e4deb0b9a9c4eaf44e57848f7c643  BRETH, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "DJdHS9OJWRF0IRRHJQSL4Y058AaVgOfS",
+    "content": "0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46  RocketStorage, quiet: no events in the last day\n0x6816184f231aa6af7f959d99ec0ace5731ab33f0  RocketStorage, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"function addressByPath(string calldata _key) view returns (address)\",\"args\":[\"deposit_contract.address\"]}"
+        },
+        "id": "ueZ3iUKurPeBVWUMcOS0stj3ZtxiGEoh"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function addressByPath(string calldata _key) view returns (address)\",\"args\":[\"deposit_contract.address\"]}"
+        },
+        "id": "v9S2kcJqqfkgQtLlH0AwiRJQoCTLZezF"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x2f2fe1088f35d24f24f13f879dede0a4e8863f9a\"}"
+        },
+        "id": "Dy9O3m5OosYCqNhNZtR5VnRjGkpLvNIs"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "ueZ3iUKurPeBVWUMcOS0stj3ZtxiGEoh",
+    "content": "Failed: The contract function \"addressByPath\" reverted."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "v9S2kcJqqfkgQtLlH0AwiRJQoCTLZezF",
+    "content": "Failed: The contract function \"addressByPath\" reverted."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Dy9O3m5OosYCqNhNZtR5VnRjGkpLvNIs",
+    "content": "DepositContract:\nbalanceManager() view returns (address)\ntokenFallback(address, uint256 _value, bytes)\nbetherToken() view returns (address)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"DepositSecurityModule\"}"
+        },
+        "id": "RXCFYY9FsVXV1Arso0nmzqlR8XEbTZUJ"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"RocketNodeManager\"}"
+        },
+        "id": "y8Z8ubpUaoTzkHagruTwQ4wQEcrEt7ar"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"staking router\"}"
+        },
+        "id": "NqMobJeU5pGPPtqDXfSPnWsTyteLpNFn"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "RXCFYY9FsVXV1Arso0nmzqlR8XEbTZUJ",
+    "content": "0x39bb5d491e98a44d1bfe8047a737a81e296a63e0  DepositSecurityModule, IN USE: 5 events in the last day\n0x05290165b3feed5adf35daf480d8a51fa03ff9cd  DepositSecurityModule, quiet: no events in the last day\n0xc77f8768774e1c9244beed705c4354f2113cfc09  DepositSecurityModule, quiet: no events in the last day\n0x0dca6e1cc2c3816f1c880c9861e6c2478dd0e052  DepositSecurityModule, quiet: no events in the last day\n0xf573e9e3de1f86b085417ab294f56e7920b4e9be  DepositSecurityModule, quiet: no events in the last day\n0xdb149235b6f40dc08810aa69869783be101790e7  DepositSecurityModule, quiet: no events in the last day\n0xffa96d84def2ea035c7ab153d8b991128e3d72fd  DepositSecurityModule, quiet: no events in the last day\n0x710b3303fb508a84f10793c1106e32be873c24cd  DepositSecurityModule, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "y8Z8ubpUaoTzkHagruTwQ4wQEcrEt7ar",
+    "content": "0xcf2d76a7499d3acb5a22ce83c027651e8d76e250  RocketNodeManager, IN USE: 21 events in the last day\n0x372236c940f572020c0c0eb1ac7212460e4e5a33  RocketNodeManager, quiet: no events in the last day\n0x4477fbf4af5b34e49662d9217681a763ddc0a322  RocketNodeManager, quiet: no events in the last day\n0x89f478e6cc24f052103628f36598d4c14da3d287  RocketNodeManager, quiet: no events in the last day\n0x67cde7af920682a29fcfea1a179ef0f30f48df3e  RocketNodeManager, quiet: no events in the last day\n0x2b52479f6ea009907e46fc43e91064d1b92fdc86  RocketNodeManager, quiet: no events in the last day\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "NqMobJeU5pGPPtqDXfSPnWsTyteLpNFn",
+    "content": "0x226f9265cbc37231882b7409658c18bb7738173a  StakingRouter, quiet: no events in the last day\n0xc31d405b52b4d96a5fbcfabec9df423225e76331  StakingRouter, quiet: no events in the last day\n0x61c466bf288a4843e902751a99765afc6045492c  StakingRouter, quiet: no events in the last day\n0xd8784e748f59ba711fb5643191ec3fadd50fb6df  StakingRouter, quiet: no events in the last day\n0x1cf03e48b5a328eb1e907f527700617f450ec305  StakingRouter, quiet: no events in the last day\n0xf3b8a052f95b6e5cbb4bce60dde674e8aab4094b  StakingRouter, quiet: no events in the last day\n0x43aa014fb255769b5d80a9681c16f83df8458321  StakingRouter, quiet: no events in the last day\n0x89eda99c0551d4320b56f82dde8df2f8d2ef81aa  StakingRouter, quiet: no events in the last day\n0xdd76927045435c7605cf6f5f978cfb8cabdb5f80  StakingRouter, quiet: no events in the last day\n0x6032e07e5117907af8b8d24426c4a99647ed0bfd  StakingRouter, quiet: no events in the last day\n0x9bcf19b36770969979840a91d1b4dc352b1bd648  StakingRouter, quiet: no events in the last day\n0x26d04a025245e75fb90a11e5c02095488bc1ca9f  StakingRouter, quiet: no events in the last day\n0xde182ecd28ab3486c51b499296832baf1ec86266  StakingRouter, quiet: no events in the last day\n0xb7ea25805dc6337f8b0394fa146a868967d0061f  RestakingRouter, quiet: no events in the last day\n0x93bd231a6d7121ec2978433c7365b129cd0e932c  RestakingRouter, quiet: no events in the last day\n(32 match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x39bb5d491e98a44d1bfe8047a737a81e296a63e0\"}"
+        },
+        "id": "HgRS4DFjLxPmqRR1D688LUqg1y4LDno3"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "HgRS4DFjLxPmqRR1D688LUqg1y4LDno3",
+    "content": "DepositSecurityModule:\nATTEST_MESSAGE_PREFIX() view returns (bytes32)\nDEPOSIT_CONTRACT() view returns (address)\nPAUSE_MESSAGE_PREFIX() view returns (bytes32)\nSTAKING_ROUTER() view returns (address)\nUNVET_MESSAGE_PREFIX() view returns (bytes32)\nVERSION() view returns (uint256)\naddGuardian(address addr, uint256 newQuorum)\naddGuardians(address[] addresses, uint256 newQuorum)\ndepositBufferedEther(uint256 blockNumber, bytes32 blockHash, bytes32 depositRoot, uint256 stakingModuleId, uint256 nonce, (address guardian, bytes signature)[] sortedGuardianSignatures)\ngetGuardianIndex(address addr) view returns (int256)\ngetGuardianQuorum() view returns (uint256)\ngetGuardians() view returns (address[])\ngetLastDepositBlock() view returns (uint256)\ngetMaxOperatorsPerUnvetting() view returns (uint256)\ngetOwner() view returns (address)\ngetPauseIntentValidityPeriodBlocks() view returns (uint256)\nisDepositsPaused() view returns (bool)\nisGuardian(address addr) view returns (bool)\nisMinDepositDistancePassed(uint256 stakingModuleId) view returns (bool)\npauseDeposits(uint256 blockNumber, (address guardian, bytes signature) sig)\nremoveGuardian(address addr, uint256 newQuorum)\nsetGuardianQuorum(uint256 newValue)\nsetMaxOperatorsPerUnvetting(uint256 newValue)\nsetOwner(address newValue)\nsetPauseIntentValidityPeriodBlocks(uint256 newValue)\nunpauseDeposits()\nunvetSigningKeys(uint256 blockNumber, bytes32 blockHash, uint256 stakingModuleId, uint256 nonce, bytes nodeOperatorIds, bytes vettedSigningKeysCounts, (address guardian, bytes signature) sig)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\"}"
+        },
+        "id": "FwgIsBXtpTvTUHICDzTx4MFSRxE0SJlm"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "FwgIsBXtpTvTUHICDzTx4MFSRxE0SJlm",
+    "content": "RocketStorage:\naddUint(bytes32 _key, uint256 _amount)\nconfirmGuardian()\nconfirmWithdrawalAddress(address _nodeAddress)\ndeleteAddress(bytes32 _key)\ndeleteBool(bytes32 _key)\ndeleteBytes(bytes32 _key)\ndeleteBytes32(bytes32 _key)\ndeleteInt(bytes32 _key)\ndeleteString(bytes32 _key)\ndeleteUint(bytes32 _key)\ngetAddress(bytes32 _key) view returns (address r)\ngetBool(bytes32 _key) view returns (bool r)\ngetBytes(bytes32 _key) view returns (bytes)\ngetBytes32(bytes32 _key) view returns (bytes32 r)\ngetDeployedStatus() view returns (bool)\ngetGuardian() view returns (address)\ngetInt(bytes32 _key) view returns (int256 r)\ngetNodePendingWithdrawalAddress(address _nodeAddress) view returns (address)\ngetNodeWithdrawalAddress(address _nodeAddress) view returns (address)\ngetString(bytes32 _key) view returns (string)\ngetUint(bytes32 _key) view returns (uint256 r)\nsetAddress(bytes32 _key, address _value)\nsetBool(bytes32 _key, bool _value)\nsetBytes(bytes32 _key, bytes _value)\nsetBytes32(bytes32 _key, bytes32 _value)\nsetDeployedStatus()\nsetGuardian(address _newAddress)\nsetInt(bytes32 _key, int256 _value)\nsetString(bytes32 _key, string _value)\nsetUint(bytes32 _key, uint256 _value)\nsetWithdrawalAddress(address _nodeAddress, address _newWithdrawalAddress, bool _confirm)\nsubUint(bytes32 _key, uint256 _amount)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\"}"
+        },
+        "id": "oMviGB3NaYDkVwQsyBbDgp1t6X3bFjLS"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x39bb5d491e98a44d1bfe8047a737a81e296a63e0\",\"signature\":\"function DEPOSIT_CONTRACT() view returns (address)\"}"
+        },
+        "id": "OunfIBWVhc8iyucP631BwWvBEXbVdaor"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "oMviGB3NaYDkVwQsyBbDgp1t6X3bFjLS",
+    "content": "RocketStorage:\ndeleteAddress(bytes32 _key)\ngetAddress(bytes32 _key) view returns (address)\ndeleteBool(bytes32 _key)\nsetBytes(bytes32 _key, bytes _value)\nsetInt(bytes32 _key, int256 _value)\nkcck256strstr(string _key1, string _key2) pure returns (bytes32)\nkcck256str(string _key1) pure returns (bytes32)\ndeleteBytes(bytes32 _key)\nsetString(bytes32 _key, string _value)\ngetBool(bytes32 _key) view returns (bool)\ndeleteInt(bytes32 _key)\ngetString(bytes32 _key) view returns (string)\nsetBool(bytes32 _key, bool _value)\ngetUint(bytes32 _key) view returns (uint256)\ngetBytes(bytes32 _key) view returns (bytes)\nsetAddress(bytes32 _key, address _value)\nkcck256stradd(string _key1, address _key2) pure returns (bytes32)\ngetInt(bytes32 _key) view returns (int256)\nsetUint(bytes32 _key, uint256 _value)\ndeleteUint(bytes32 _key)\nkcck256straddadd(string _key1, address _key2, address _key3) pure returns (bytes32)\ndeleteString(bytes32 _key)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "OunfIBWVhc8iyucP631BwWvBEXbVdaor",
+    "content": "\"0x00000000219ab540356cBB839Cbe05303d7705Fa\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function getAddress(bytes32) view returns (address)\",\"args\":[\"0xb6da603+0x000000000000000000000000000000000000000000000000000000000000\"]}"
+        },
+        "id": "w4fTuRMXGripIY1NG7vRjSH3RDjGrtyh"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "w4fTuRMXGripIY1NG7vRjSH3RDjGrtyh",
+    "content": "Failed: Size of bytes \"0xb6da603+0x000000000000000000000000000000000000000000000000000000000000\" (bytes35) does not match expected size (bytes32)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function kcck256str(string) view returns (bytes32)\",\"args\":[\"deposit_contract.address\"]}"
+        },
+        "id": "BsdEpHFvw08dgUbf607v0akaMjdHkbxD"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "BsdEpHFvw08dgUbf607v0akaMjdHkbxD",
+    "content": "\"0x44e91feac7aedfeef5095e049a8484c8fae292c52a7b695cf1145327143b3240\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function getAddress(bytes32) view returns (address)\",\"args\":[\"0x44e91feac7aedfeef5095e049a8484c8fae292c52a7b695cf1145327143b3240\"]}"
+        },
+        "id": "o9WxJrgjnFt8Lf6KWWWIg0gStc0w9r12"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function kcck256str(string) view returns (bytes32)\",\"args\":[\"rethtoken.address\"]}"
+        },
+        "id": "gvucGrotui1JaBFLyj0V4leHPtfrIVs0"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "o9WxJrgjnFt8Lf6KWWWIg0gStc0w9r12",
+    "content": "\"0x0000000000000000000000000000000000000000\"\n\n(5 tool calls left. Then write the notes.)"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "gvucGrotui1JaBFLyj0V4leHPtfrIVs0",
+    "content": "\"0xa05e72efee679dd3735257419c8e2c801f2a80672311da2819363b1e3fd8f87f\""
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x6816184f231aa6af7f959d99ec0ace5731ab33f0\",\"signature\":\"function getAddress(bytes32) view returns (address)\",\"args\":[\"0xa05e72efee679dd3735257419c8e2c801f2a80672311da2819363b1e3fd8f87f\"]}"
+        },
+        "id": "CFwz1MRmwQAzW3UrPbzKxI6BV3v2VcyN"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"IDeposits\"}"
+        },
+        "id": "fMp70fu7OX61pdLNheZ4xEJDSjIazY9F"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "CFwz1MRmwQAzW3UrPbzKxI6BV3v2VcyN",
+    "content": "\"0x0000000000000000000000000000000000000000\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "fMp70fu7OX61pdLNheZ4xEJDSjIazY9F",
+    "content": "No verified contract on this network has \"IDeposits\" in its name. Try fewer or other words (names are written like RocketDepositPool, SUsds, Comet)."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46\",\"signature\":\"function getBool(bytes32) view returns (bool)\",\"args\":[\"0x44e91feac7aedfeef5095e049a8484c8fae292c52a7b695cf1145327143b3240\"]}"
+        },
+        "id": "gD6YWDGs17RavIFRNWrrDLuHidZS6AtR"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"DepositContract\"}"
+        },
+        "id": "q49NuNHgkhPwpdX5f0CNYRv6rzEIkcrv"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "gD6YWDGs17RavIFRNWrrDLuHidZS6AtR",
+    "content": "false"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "q49NuNHgkhPwpdX5f0CNYRv6rzEIkcrv",
+    "content": "0x034cdec17b0dd491565f625f2e3c49384f3c5843  DepositContract, quiet: no events in the last day\n0x2bb79a22c8b41a33ca94b5d93e922eeada61e0be  DepositContract, quiet: no events in the last day\n0x10c61f48fdc59d6ce529031d50bc572505ea9e07  DepositContract, quiet: no events in the last day\n0x10d5d324007c42afa5d93badb8b2fd56cf02d116  DepositContract, quiet: no events in the last day\n0x10d6b0f12262191689a60dd92ee4583b2f035dd5  DepositContract, quiet: no events in the last day\n0x10df4831dd9b9fdf3a369d53be68e24a21c3ff65  DepositContract, quiet: no events in the last day\n0x10e3aa368ba3745ffe84413a81fbc10e745158e9  DepositContract, quiet: no events in the last day\n0x10e45e40f164abdc26210e86e778bdd8bc361c83  DepositContract, quiet: no events in the last day\n0x10e7c98133184b436f08a8f7402f94f8b45c172e  DepositContract, quiet: no events in the last day\n0x10e8d5b5d5d2c7420abd5fd5cec7acd38f4936d9  DepositContract, quiet: no events in the last day\n0x10c429f2f8ce2c54db830ea5c1496432b1f83f69  DepositContract, quiet: no events in the last day\n0x1100fc234e4f71cb9b9ed354d99f60fa8f8195b1  DepositContract, quiet: no events in the last day\n0x06d0869b2508ae6231088fe3a324dbdd6e83c988  DepositContract, quiet: no events in the last day\n0x06d2df26fffc00b020388330370c688577bebf85  DepositContract, quiet: no events in the last day\n0x06d369546aa531fb33d0cf1e862e089a5b664d2f  DepositContract, quiet: no events in the last day\n(40 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. All quiet can mean these are the code behind a proxy (the proxy has another name and address) or a contract that only stores things.\n\n(That was your last tool call. Now write the notes.)"
+  }
+]

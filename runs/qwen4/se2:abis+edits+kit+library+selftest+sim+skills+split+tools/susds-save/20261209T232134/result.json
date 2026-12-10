@@ -1,0 +1,176 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "susds-save",
+  "at": "20261209T232134",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 10,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDS in the wallet and 0 in savings",
+        "ok": true
+      },
+      {
+        "name": "shows the rate from the chain (3.80%)",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDS, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDS",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in savings",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 10,
+    "total": 10,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 116,
+      "usage": {
+        "completion_tokens": 4503,
+        "prompt_tokens": 18155,
+        "total_tokens": 22658,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 5989,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(59,31): error TS18048: 'reads.data' is possibly 'undefined'.\napp/page.tsx(60,27): error TS18048: 'reads.data' is possibly 'undefined'.\napp/page.tsx(61,29): error TS18048: 'reads.data' is possibly 'undefined'.\napp/page.tsx(62,24): error TS18048: 'reads.data' is possibly 'undefined'.\napp/page.tsx(63,30): error TS18048: 'reads.data' is possibly 'undefined'."
+    },
+    {
+      "n": 2,
+      "seconds": 35,
+      "usage": {
+        "completion_tokens": 336,
+        "prompt_tokens": 22185,
+        "total_tokens": 22521,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 43,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 10,
+      "usage": {
+        "completion_tokens": 250,
+        "prompt_tokens": 25364,
+        "total_tokens": 25614,
+        "prompt_tokens_details": {
+          "cached_tokens": 22181
+        }
+      },
+      "thinking": 879,
+      "kind": "self-test"
+    },
+    {
+      "n": 4,
+      "seconds": 89,
+      "usage": {
+        "completion_tokens": 39,
+        "prompt_tokens": 27141,
+        "total_tokens": 27180,
+        "prompt_tokens_details": {
+          "cached_tokens": 26330
+        }
+      },
+      "thinking": 362,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDS in the wallet and 0 in savings",
+            "ok": true
+          },
+          {
+            "name": "shows the rate from the chain (3.80%)",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDS, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDS",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in savings",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 10,
+        "total": 10,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

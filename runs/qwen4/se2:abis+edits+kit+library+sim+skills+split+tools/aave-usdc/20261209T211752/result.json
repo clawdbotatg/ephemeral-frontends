@@ -1,0 +1,158 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "aave-usdc",
+  "at": "20261209T211752",
+  "model": "qwen4",
+  "rounds": 3,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 6,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 1000 USDC in the wallet and 0 in Aave",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC, signed once",
+        "ok": true
+      },
+      {
+        "name": "leaves nothing approved",
+        "ok": true
+      },
+      {
+        "name": "both numbers update (900 and 100)",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "withdraws 40 USDC",
+        "ok": true
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in Aave",
+        "ok": true
+      },
+      {
+        "name": "the position shows 0",
+        "ok": true
+      }
+    ],
+    "passed": 9,
+    "total": 9,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 108,
+      "usage": {
+        "completion_tokens": 4118,
+        "prompt_tokens": 17940,
+        "total_tokens": 22058,
+        "prompt_tokens_details": {
+          "cached_tokens": 1289
+        }
+      },
+      "thinking": 5636,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(103,42): error TS2339: Property 'shortMessage' does not exist on type 'Error'."
+    },
+    {
+      "n": 2,
+      "seconds": 28,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 21498,
+        "total_tokens": 21564,
+        "prompt_tokens_details": {
+          "cached_tokens": 1935
+        }
+      },
+      "thinking": 17,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 8,
+      "usage": {
+        "completion_tokens": 145,
+        "prompt_tokens": 24312,
+        "total_tokens": 24457,
+        "prompt_tokens_details": {
+          "cached_tokens": 21494
+        }
+      },
+      "thinking": 505,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 1000 USDC in the wallet and 0 in Aave",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC, signed once",
+            "ok": true
+          },
+          {
+            "name": "leaves nothing approved",
+            "ok": true
+          },
+          {
+            "name": "both numbers update (900 and 100)",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "withdraws 40 USDC",
+            "ok": true
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in Aave",
+            "ok": true
+          },
+          {
+            "name": "the position shows 0",
+            "ok": true
+          }
+        ],
+        "passed": 9,
+        "total": 9,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": []
+      }
+    }
+  ]
+}

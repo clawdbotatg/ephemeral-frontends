@@ -1,0 +1,158 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "send-eth",
+  "at": "20261209T233040",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 1,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 6,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows the wallet's ETH balance (2)",
+        "ok": true
+      },
+      {
+        "name": "sends 0.5 ETH to the address",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the balance updates to 1.5",
+        "ok": true
+      },
+      {
+        "name": "stops a bad address",
+        "ok": true
+      },
+      {
+        "name": "stops an amount over the balance",
+        "ok": true
+      },
+      {
+        "name": "shows an error when the user cancels, then works again",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra",
+      "⚡️ ~ file: useTransactor.ts ~ error TransactionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x00000000000000000000000000000000000a11ce\n  value:  0.1 ETH\n\nDetails: User rejected the transaction\nVersion: viem@2.57.3\n "
+    ],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 123,
+      "usage": {
+        "completion_tokens": 4208,
+        "prompt_tokens": 18607,
+        "total_tokens": 22815,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "thinking": 10285,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(63,35): error TS2345: Argument of type '{ strict: boolean; }' is not assignable to parameter of type 'number'."
+    },
+    {
+      "n": 2,
+      "seconds": 61,
+      "usage": {
+        "completion_tokens": 1586,
+        "prompt_tokens": 21002,
+        "total_tokens": 22588,
+        "prompt_tokens_details": {
+          "cached_tokens": 1935
+        }
+      },
+      "thinking": 5544,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 3,
+      "seconds": 3,
+      "usage": {
+        "completion_tokens": 49,
+        "prompt_tokens": 22591,
+        "total_tokens": 22640,
+        "prompt_tokens_details": {
+          "cached_tokens": 20998
+        }
+      },
+      "thinking": 175,
+      "kind": "self-test"
+    },
+    {
+      "n": 4,
+      "seconds": 98,
+      "usage": {
+        "completion_tokens": 48,
+        "prompt_tokens": 24352,
+        "total_tokens": 24400,
+        "prompt_tokens_details": {
+          "cached_tokens": 23664
+        }
+      },
+      "thinking": 816,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows the wallet's ETH balance (2)",
+            "ok": true
+          },
+          {
+            "name": "sends 0.5 ETH to the address",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the balance updates to 1.5",
+            "ok": true
+          },
+          {
+            "name": "stops a bad address",
+            "ok": true
+          },
+          {
+            "name": "stops an amount over the balance",
+            "ok": true
+          },
+          {
+            "name": "shows an error when the user cancels, then works again",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra",
+          "⚡️ ~ file: useTransactor.ts ~ error TransactionExecutionError: An unknown RPC error occurred.\n\nRequest Arguments:\n  from:   0x5afe5afE5afE5afE5afE5aFe5aFe5Afe5Afe5AfE\n  to:     0x00000000000000000000000000000000000a11ce\n  value:  0.1 ETH\n\nDetails: User rejected the transaction\nVersion: viem@2.57.3\n "
+        ],
+        "external": []
+      }
+    }
+  ]
+}

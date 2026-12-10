@@ -1,0 +1,139 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "morpho-vaults",
+  "at": "20261209T213354",
+  "model": "qwen4",
+  "rounds": 2,
+  "fixes": 0,
+  "repairs": 1,
+  "smokes": 0,
+  "toolCalls": 21,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "lists at least 3 real USDC vaults, each with a rate",
+        "ok": true
+      },
+      {
+        "name": "shows 1000 USDC in the wallet",
+        "ok": true
+      },
+      {
+        "name": "deposits 100 USDC into the first vault, signed once",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      },
+      {
+        "name": "the numbers update (900 in the wallet, 100 in the vault)",
+        "ok": false,
+        "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+      },
+      {
+        "name": "says it worked",
+        "ok": false,
+        "why": "\"result\" is empty after a transaction that worked"
+      },
+      {
+        "name": "stops a deposit over the wallet's balance",
+        "ok": true
+      },
+      {
+        "name": "Max then withdraw leaves nothing in the vault",
+        "ok": false,
+        "why": "locator.click: Timeout 15000ms exceeded."
+      }
+    ],
+    "passed": 3,
+    "total": 7,
+    "errors": [
+      "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+    ],
+    "external": [
+      "api.morpho.org"
+    ]
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 125,
+      "usage": {
+        "completion_tokens": 5068,
+        "prompt_tokens": 19170,
+        "total_tokens": 24238,
+        "prompt_tokens_details": {
+          "cached_tokens": 1289
+        }
+      },
+      "thinking": 7074,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 2,
+      "seconds": 62,
+      "usage": {
+        "completion_tokens": 1584,
+        "prompt_tokens": 23725,
+        "total_tokens": 25309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1935
+        }
+      },
+      "thinking": 4204,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "lists at least 3 real USDC vaults, each with a rate",
+            "ok": true
+          },
+          {
+            "name": "shows 1000 USDC in the wallet",
+            "ok": true
+          },
+          {
+            "name": "deposits 100 USDC into the first vault, signed once",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          },
+          {
+            "name": "the numbers update (900 in the wallet, 100 in the vault)",
+            "ok": false,
+            "why": "\"wallet-balance\" should show 900. It shows: 1000 USDC"
+          },
+          {
+            "name": "says it worked",
+            "ok": false,
+            "why": "\"result\" is empty after a transaction that worked"
+          },
+          {
+            "name": "stops a deposit over the wallet's balance",
+            "ok": true
+          },
+          {
+            "name": "Max then withdraw leaves nothing in the vault",
+            "ok": false,
+            "why": "locator.click: Timeout 15000ms exceeded."
+          }
+        ],
+        "passed": 3,
+        "total": 7,
+        "errors": [
+          "useNativeCurrencyPrice - Error fetching ETH price from Uniswap:  ContractFunctionExecutionError: The contract function \"getReserves\" returned no data (\"0x\").\n\nThis could be due to any of the following:\n  - The contract does not have the function \"getReserves\",\n  - The parameters passed to the contra"
+        ],
+        "external": [
+          "api.morpho.org"
+        ]
+      }
+    }
+  ]
+}

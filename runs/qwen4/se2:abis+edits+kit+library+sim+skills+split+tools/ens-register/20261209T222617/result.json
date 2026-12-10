@@ -1,0 +1,153 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+sim+skills+split+tools",
+  "task": "ens-register",
+  "at": "20261209T222617",
+  "model": "qwen4",
+  "rounds": 4,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 14,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "says \"vitalik\" is taken",
+        "ok": true
+      },
+      {
+        "name": "says \"efduxxzswxxwtest\" is available",
+        "ok": true
+      },
+      {
+        "name": "shows one year's price from the chain",
+        "ok": true
+      },
+      {
+        "name": "Start reserves the name (first signature)",
+        "ok": true
+      },
+      {
+        "name": "Finish registers it after the wait (second signature)",
+        "ok": true
+      },
+      {
+        "name": "the name is the wallet's primary name on chain",
+        "ok": true
+      },
+      {
+        "name": "shows the primary name",
+        "ok": true
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 141,
+      "usage": {
+        "completion_tokens": 5866,
+        "prompt_tokens": 18211,
+        "total_tokens": 24077,
+        "prompt_tokens_details": {
+          "cached_tokens": 1293
+        }
+      },
+      "thinking": 7366,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(139,5): error TS2322: Type '[string, bigint] | undefined' is not assignable to type 'readonly [`0x${string}`, coinType: bigint] | undefined'.\n    Type 'string' is not assignable to type '`0x${string}`'.\napp/page.tsx(205,7): error TS2552: Cannot find name 'notification'. Did you mean 'Notification'?\napp/page.tsx(209,7): error TS2552: Cannot find name 'notification'. Did you mean 'Notification'?\napp/page.tsx(224,51): error TS2322: Type 'boolean' is not assignable to type 'number'.\napp/page.tsx(231,100): error TS2322: Type 'string' is not assignable to type '`0x${string}`'.\napp/page.tsx(241,13): error TS2322: Type '\"deployProxy\"' is not assignable to type '\"predictProxyAddress\" | `0x${string}` | undefined'.\napp/page.tsx(242,13): error TS2322: Type '[string, bigint, `0x${string}`]' is not assignable to type 'readonly [sender: string, salt: bigint]'.\n    Source has 3 element(s) but target allows only 2.\napp/page.tsx(265,7): error TS2552: Cannot find name 'notification'. Did you mean 'Notification'?\napp/page.tsx(270,7): error TS2552: Cannot find name 'notification'. Did you mean 'Notification'?\napp/page.tsx(294,17): error TS2552: Cannot find name 'Address'. Did you mean 'address'?"
+    },
+    {
+      "n": 2,
+      "seconds": 188,
+      "usage": {
+        "completion_tokens": 7904,
+        "prompt_tokens": 23495,
+        "total_tokens": 31399,
+        "prompt_tokens_details": {
+          "cached_tokens": 2213
+        }
+      },
+      "thinking": 12846,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(19,10): error TS2305: Module '\"~~/hooks/scaffold-eth\"' has no exported member 'notification'.\napp/page.tsx(240,100): error TS2322: Type 'string' is not assignable to type '`0x${string}`'."
+    },
+    {
+      "n": 3,
+      "seconds": 7,
+      "usage": {
+        "completion_tokens": 110,
+        "prompt_tokens": 27557,
+        "total_tokens": 27667,
+        "prompt_tokens_details": {
+          "cached_tokens": 23491
+        }
+      },
+      "thinking": 0,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 14,
+      "usage": {
+        "completion_tokens": 331,
+        "prompt_tokens": 31762,
+        "total_tokens": 32093,
+        "prompt_tokens_details": {
+          "cached_tokens": 27553
+        }
+      },
+      "thinking": 1248,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "says \"vitalik\" is taken",
+            "ok": true
+          },
+          {
+            "name": "says \"efduxxzswxxwtest\" is available",
+            "ok": true
+          },
+          {
+            "name": "shows one year's price from the chain",
+            "ok": true
+          },
+          {
+            "name": "Start reserves the name (first signature)",
+            "ok": true
+          },
+          {
+            "name": "Finish registers it after the wait (second signature)",
+            "ok": true
+          },
+          {
+            "name": "the name is the wallet's primary name on chain",
+            "ok": true
+          },
+          {
+            "name": "shows the primary name",
+            "ok": true
+          }
+        ],
+        "passed": 7,
+        "total": 7,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}

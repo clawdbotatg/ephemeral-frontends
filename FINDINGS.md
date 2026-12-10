@@ -129,6 +129,37 @@ What failed, and the fix:
 A bench gap this showed: on Scaffold-ETH, a failed read of an address that came from an API is hidden by the
 background-read filter. Not fixed.
 
+## Qwen tests its own app: `use_app` and `--with selftest` (12-09)
+
+All twelve apps again on Scaffold-ETH after the day's fixes, one run each, no self-test: **9 of 12**. ENS passed for the
+first time (7/7). Morpho (3/7), borrow (1/7) and savings (5/10) failed, all with buttons that stayed off, and all three
+had passed hours before. So a pass was worth about 3 in 4, and fixing one bug per app by hand was not closing that.
+
+What closes it: after the app builds and opens, Qwen gets a `use_app` tool and is told to use its app as the user would.
+It gives the test wallet tokens, types, presses, and reads back what every named element shows after each step and
+whether the wallet signed. No test from us: it writes its own from the request.
+
+| | No self-test | Self-test |
+|---|---|---|
+| send | 7/7 | 7/7 |
+| wrap | 6/6 | 6/6 |
+| stake | 8/8 | 8/8 |
+| aave | 9/9 | 9/9 |
+| swap | 6/6 | ran out of 25 min |
+| morpho | 3/7 | 7/7 |
+| earn | 8/8 | 8/8 |
+| borrow | 1/7 | 7/7 |
+| railgun | 6/6 | 6/6 |
+| savings | 5/10 | 10/10, 10/10 |
+| rocket pool | 8/8 | 8/8 |
+| ENS | 7/7 | ran out of 25 min |
+| **passed** | **9 of 12** | **10 of 12** |
+
+- With self-test no app came out wrong. The two that did not pass ran out of time in the self-test round.
+- It costs time: 8 to 19 minutes an app, where it was 4 to 14.
+- Qwen's first calls to the tool had the arguments wrong three times. The tool now answers a bad step with the input
+  names on the page and an example.
+
 ## A new app, cold: Rocket Pool, and the `find` tool (12-09)
 
 One line: "I want to stake ETH with Rocket Pool and get rETH, on Ethereum." No note, then or now. Scaffold-ETH.

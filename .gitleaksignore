@@ -13,3 +13,9 @@ runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/borrow-usdc/2026120
 runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T182408/notes.md:generic-api-key:5
 runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/borrow-usdc/20261209T172825/transcript.json:generic-api-key:8
 runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/earn-usdc/20261209T182408/transcript.json:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+selftest+sim+skills+split+tools/earn-usdc/20261210T003650/notes.md:generic-api-key:5
+runs/qwen4/se2:abis+edits+kit+library+selftest+sim+skills+split+tools/susds-save/20261209T232134/notes.md:generic-api-key:4
+runs/qwen4/se2:abis+edits+kit+library+selftest+sim+skills+split+tools/earn-usdc/20261210T003650/transcript.json:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+selftest+sim+skills+split+tools/susds-save/20261209T232134/transcript.json:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/stake-eth/20261209T211342/notes.md:generic-api-key:8
+runs/qwen4/se2:abis+edits+kit+library+sim+skills+split+tools/stake-eth/20261209T211342/transcript.json:generic-api-key:8
