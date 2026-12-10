@@ -20,7 +20,8 @@ it runs. Each contract that wrote them is asked what it runs; one that runs a ma
 - A proxy that runs other code is left out. Every vault writes `Deposit`, so the first version put Stata and EETH
   proxies above Lido. A wrong address at the top costs more than none.
 - Not found this way: a contract with only standard events (`Transfer`, `Approval`), and one nobody used that day.
-- Not rerun yet: Railgun with Qwen and no address in the note. Qwen was busy.
+- Railgun with the address taken out of the note, Qwen with self-test: **6/6** in 19.2 min (one run). It got the
+  address from `find`. With the address in the note it took 8 to 12 min, so the note still saves time.
 
 ## Scaffold-ETH 2 on the multi-step apps (12-09)
 

@@ -1,0 +1,173 @@
+{
+  "who": "qwen4",
+  "level": "se2:abis+edits+kit+library+selftest+sim+skills+split+tools",
+  "task": "railgun-shield",
+  "at": "20261210T201616",
+  "model": "qwen4",
+  "rounds": 6,
+  "fixes": 2,
+  "repairs": 0,
+  "smokes": 0,
+  "toolCalls": 10,
+  "final": {
+    "build": {
+      "ok": true,
+      "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends-rg/.se2/out"
+    },
+    "steps": [
+      {
+        "name": "shows 2 ETH and a 0zk address",
+        "ok": true
+      },
+      {
+        "name": "shields 1 ETH, signed once",
+        "ok": true
+      },
+      {
+        "name": "says it worked",
+        "ok": true
+      },
+      {
+        "name": "the wallet's ETH balance updates (1)",
+        "ok": true
+      },
+      {
+        "name": "shows the private balance (0.9975 WETH)",
+        "ok": true
+      },
+      {
+        "name": "stops shielding more than it holds",
+        "ok": true
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "errors": [],
+    "external": []
+  },
+  "tries": [
+    {
+      "n": 1,
+      "seconds": 163,
+      "usage": {
+        "completion_tokens": 5486,
+        "prompt_tokens": 17413,
+        "total_tokens": 22899,
+        "prompt_tokens_details": {
+          "cached_tokens": 1293
+        }
+      },
+      "thinking": 8160,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(157,37): error TS2345: Argument of type 'string' is not assignable to parameter of type '`0x${string}`'."
+    },
+    {
+      "n": 2,
+      "seconds": 137,
+      "usage": {
+        "completion_tokens": 4123,
+        "prompt_tokens": 21589,
+        "total_tokens": 25712,
+        "prompt_tokens_details": {
+          "cached_tokens": 2213
+        }
+      },
+      "thinking": 12160,
+      "kind": "typecheck",
+      "errors": "app/page.tsx(157,37): error TS2345: Argument of type 'string' is not assignable to parameter of type '`0x${string}`'.\napp/page.tsx(166,13): error TS2322: Type '[readonly unknown[]]' is not assignable to type 'readonly [requests: readonly { preimage: { npk: `0x${string}`; value: bigint; token: { tokenType: number; tokenAddress: string; tokenSubID: bigint; }; }; ciphertext: { encryptedBundle: readonly [`0x${string}`, `0x${string}`, `0x${string}`]; shieldKey: `0x${string}`; }; }[]]'.\n    Type 'unknown' is not assignable to type '{ preimage: { npk: `0x${string}`; value: bigint; token: { tokenType: number; tokenAddress: string; tokenSubID: bigint; }; }; ciphertext: { encryptedBundle: readonly [`0x${string}`, `0x${string}`, `0x${string}`]; shieldKey: `0x${string}`; }; }'."
+    },
+    {
+      "n": 3,
+      "seconds": 109,
+      "usage": {
+        "completion_tokens": 4026,
+        "prompt_tokens": 25073,
+        "total_tokens": 29099,
+        "prompt_tokens_details": {
+          "cached_tokens": 21585
+        }
+      },
+      "thinking": 3247,
+      "problems": [],
+      "kind": "look"
+    },
+    {
+      "n": 4,
+      "seconds": 13,
+      "usage": {
+        "completion_tokens": 176,
+        "prompt_tokens": 28686,
+        "total_tokens": 28862,
+        "prompt_tokens_details": {
+          "cached_tokens": 25069
+        }
+      },
+      "thinking": 640,
+      "kind": "self-test"
+    },
+    {
+      "n": 5,
+      "seconds": 131,
+      "usage": {
+        "completion_tokens": 344,
+        "prompt_tokens": 30213,
+        "total_tokens": 30557,
+        "prompt_tokens_details": {
+          "cached_tokens": 29729
+        }
+      },
+      "thinking": 1215,
+      "kind": "self-test"
+    },
+    {
+      "n": 6,
+      "seconds": 52,
+      "usage": {
+        "completion_tokens": 3,
+        "prompt_tokens": 33993,
+        "total_tokens": 33996,
+        "prompt_tokens_details": {
+          "cached_tokens": 33565
+        }
+      },
+      "thinking": 0,
+      "kind": "tried",
+      "result": {
+        "build": {
+          "ok": true,
+          "dist": "/Users/austingriffith/clawd/clawd-harness/projects/ephemeral-frontends-rg/.se2/out"
+        },
+        "steps": [
+          {
+            "name": "shows 2 ETH and a 0zk address",
+            "ok": true
+          },
+          {
+            "name": "shields 1 ETH, signed once",
+            "ok": true
+          },
+          {
+            "name": "says it worked",
+            "ok": true
+          },
+          {
+            "name": "the wallet's ETH balance updates (1)",
+            "ok": true
+          },
+          {
+            "name": "shows the private balance (0.9975 WETH)",
+            "ok": true
+          },
+          {
+            "name": "stops shielding more than it holds",
+            "ok": true
+          }
+        ],
+        "passed": 6,
+        "total": 6,
+        "errors": [],
+        "external": []
+      }
+    }
+  ]
+}
