@@ -1,0 +1,112 @@
+[
+  {
+    "role": "system",
+    "content": "You write small web apps that run inside a crypto wallet (Instant Wallet, a Safe smart account). The wallet shows\nyour app in an iframe and talks to it with the Safe Apps SDK. Your app reads the chain through the wallet and asks\nthe wallet to sign transactions.\n\nThe project is Scaffold-ETH 2 (Next.js app router). You write ONE file: `packages/nextjs/app/page.tsx`. It must\nstart with `\"use client\";` and `export default` a React component. Nothing else is yours to change.\n\nThe project around your file (already set up, you cannot add packages):\n\n- Next.js 16, React 19, TypeScript (strict), Tailwind 4 with daisyUI 5.\n- `viem` 2, `wagmi` 2, `@tanstack/react-query` 5.\n- Scaffold-ETH 2's components (`@scaffold-ui/components`), hooks (`~~/hooks/scaffold-eth`) and utils\n  (`~~/utils/scaffold-eth`). The layout already renders the header, the footer and the providers around your page.\n- wagmi is already connected to the wallet that frames the app. There is no connect button to add.\n\nRules:\n\n1. The wallet is a contract (a Safe), not a key. There is no MetaMask and no `window.ethereum`. The wallet's address\n   and network come from wagmi's `useAccount()`.\n2. Read the chain through wagmi only. Never use a public RPC URL.\n3. One user action = one request to the wallet.\n4. Approve the exact amount, never unlimited.\n5. Amounts the user types are in whole coins (\"1.5\"). Never let floating point touch an amount going on chain.\n6. Before asking the wallet, check what you can (a valid address, enough balance). Turn the button off or show a\n   short error instead of sending a transaction that will fail.\n7. If the wallet refuses or the user cancels, show a short error and stay usable.\n8. After a transaction lands, show that it worked and refresh every number on the page.\n9. The task lists test names. Put each one on its element as `data-test=\"name\"`. Tests find inputs, buttons and\n   numbers by these names. A number's element holds the number first (\"1.5 ETH\", not \"Balance: 1.5 ETH\").\n\nAnswer with the whole file in one ```tsx block. No other files.\n\n## You can read the chain\n\nYou have a `read` tool. It calls a view function on the live chain (Ethereum mainnet) and gives you the answer.\n\nBefore you write the app:\n\n1. Check every contract address you plan to use. Never write an address from memory without reading from it first.\n   If you need an address you don't have (a pool's token, a vault, a registry entry), read it from a contract that\n   knows it.\n2. Check every function you plan to call, with real arguments, and look at what comes back: the order of the\n   values, the decimals, the units.\n3. Then write the app. Keep the thinking short: read, decide, write. You get about 30 tool calls before the\n   first answer and 10 after each report. Do not spend them checking the same thing twice.\n\nAfter you answer, the app is opened in a test wallet. You are told which reads failed. Fix those the same way.\n\nYou also have an `abi` tool: give it an address and it lists the contract's name and functions. Use it instead of guessing a function's name or its arguments. And a `find` tool: give it a contract's name (or part) and it lists the verified contracts on this network with that name, with addresses. An address you remember is often wrong in its last digits: when a read says there is no contract there, use `find`, do not guess again.\n\n## You can try transactions\n\nYou have a `simulate` tool. It sends calls from the test wallet on a copy of the chain and tells you whether each\none works and what the wallet gained or lost. Nothing is kept.\n\nBefore you write the app, simulate every transaction it will send, in the order the app sends them (approve, then\ndeposit). Check that the wallet ends up with the token the task asks for, not a different one. If a call fails,\nthe reason is given: fix the call and simulate again. Only write calls into the app that you have seen work.\nTo see a balance or a position after the calls, put view calls in `reads`: the chain is put back when simulate\nreturns, so a later `read` sees none of it. The wallet's address in simulate is the test wallet's; the app must use\nthe address the wallet gives it.\n\nWherever an address goes (an argument, a recipient, `balanceOf`), write `WALLET` for the wallet's own address.\nA struct argument is a JSON object when the signature names its fields\n(`function f((address tokenIn, uint24 fee) p)` with `{\"tokenIn\": \"0x…\", \"fee\": \"500\"}`), or a list in order.\nKeep arguments short: never paste long hex. Give the signature and the values and the tool encodes them.\n\nA flow with a wait in it (commit, wait a minute, register) can be tried too: put `\"wait\": \"65\"` on a call and the\nclock moves forward that many seconds after it.\n\n## You have a library\n\nYou have a `lookup` tool. It searches local notes on protocols and tokens: addresses, functions, units and traps,\nall checked on chain. Look up every protocol and token in the task before anything else. Trust the notes over\nyour memory. If the library has nothing, find the addresses by reading contracts.\n\n## This step: research only\n\nDo NOT write the app in this step. Use your tools to find out everything the app needs, then answer with notes for the person who will write it (they have no tools and see only your notes). Notes, under 600 words:\n- every contract address the app uses, with what it is\n- every function the app reads or sends, as a full Solidity signature, with units and decimals of each value\n- each user action as an ordered list of calls (the ones you saw work in simulate)\n- traps you found\nWrite only what you checked with a tool or read in the library. Copy addresses exactly."
+  },
+  {
+    "role": "user",
+    "content": "# The app to build\n\nI want to wrap ETH into WETH and unwrap it On Ethereum.\n\nThat is all the user said. Decide what the app must show and do for this to be useful: the balances and numbers that matter, every action the request implies (and its way back: if they can put in, they can take out), Max where it helps. No test names are given: give every number, input and button your own short `data-test` name (like `wallet-balance`, `amount`, `deposit`, `result`), and one element named `result` for the outcome or the error."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "arguments": "{\"query\":\"WETH wrap unwrap Ethereum\"}"
+        },
+        "id": "qGR5Uh01IwrC2TZ2eXSVXsodQT4MiWcX"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "find",
+          "arguments": "{\"name\":\"WETH\"}"
+        },
+        "id": "L9KjjY1fukfbZ4gXByOTADezMgJ93DUe"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "qGR5Uh01IwrC2TZ2eXSVXsodQT4MiWcX",
+    "content": "# WETH (wrap and unwrap ETH)\nAlso: weth, wrap, unwrap, wrapped, ether, weth9\n\n- WETH on Base (8453): `0x4200000000000000000000000000000000000006` (18 decimals).\n- WETH on Ethereum (1): `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals).\n- Wrap: `deposit()` payable, send the ETH as the call's value. Unwrap: `withdraw(uint256 wad)`.\n- Many protocols take WETH, not ETH: wrap first, in the same batch.\n\n---\n\n# Token addresses (USDC, WETH, wstETH)\nAlso: token, tokens, coin, coins, usdc, weth, wsteth, address, addresses, decimals, stablecoin, dollar\n\nBase (8453):\n- USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (6 decimals)\n- WETH: `0x4200000000000000000000000000000000000006` (18 decimals)\n\nEthereum (1):\n- USDC: `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` (6 decimals)\n- WETH: `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` (18 decimals)\n- wstETH: `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0` (18 decimals)\n\nAn address from one network is a different thing, or nothing, on another. Always read `symbol()` and `decimals()`\nfrom an address before using it."
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "L9KjjY1fukfbZ4gXByOTADezMgJ93DUe",
+    "content": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2  WETH9, IN USE: 17456 events in the last day, holds 2176019.66 ETH\n0xfa2e157cfb7f16635d833d535203a2ee50a1dbb0  WETH, quiet: no events in the last day\n0x4703ec2638132c0b57291b75ac7ecf1e5e9ed597  WETH, quiet: no events in the last day\n0x9c01528137880c4e6bf9fe70322eab2f41b547b3  WETH, quiet: no events in the last day\n0x2f48e546ce12341fea4a8913707ccf4d073dfc0b  WETH, quiet: no events in the last day\n0xbfee89b1bac4ad0b34a58ada55410b30e3e4f0e5  WETH, quiet: no events in the last day\n0x3f134c47d8a7f8826afd07d5a3589dc8443bec7a  WETH, quiet: no events in the last day\n0xd5ae88f012de97be3affedd7029720a99842a770  WETH, quiet: no events in the last day\n0xbd6a0ef067c9786d6bb41e2967b84dbfe0cee5da  WETH, quiet: no events in the last day\n0x1333a9242070dfa9459357b374df507db6b3304e  WETH, quiet: no events in the last day\n0x43987bff7c162a2efa389863d4f82457f0ad745e  WETH, quiet: no events in the last day\n0x74328525d078064d0811021328ef909ed4349b4d  WETH, quiet: no events in the last day\n0x44846b0ba090413bd9781237ce03f9a166a155f1  WETH, quiet: no events in the last day\n0x4c8792864287f884045ba30fe5fe64ec8022d061  WETH, quiet: no events in the last day\n0x731997b389afe507514d33ef19a194e040dea7d3  WETH, quiet: no events in the last day\n(150 or more match: give more of the name to narrow it)\nAnyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. A line that says it is a proxy in front of a contract is the address people call: the contracts it runs are quiet because nobody calls them directly. All quiet and no proxy line can mean a proxy we could not find, or a contract that only stores things."
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "abi",
+          "arguments": "{\"address\":\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\"}"
+        },
+        "id": "RErX5Axao8qYflDXzfMQS2yfYKn9hVeF"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "RErX5Axao8qYflDXzfMQS2yfYKn9hVeF",
+    "content": "WETH9:\nname() view returns (string)\napprove(address guy, uint256 wad) returns (bool)\ntotalSupply() view returns (uint256)\ntransferFrom(address src, address dst, uint256 wad) returns (bool)\nwithdraw(uint256 wad)\ndecimals() view returns (uint8)\nbalanceOf(address) view returns (uint256)\nsymbol() view returns (string)\ntransfer(address dst, uint256 wad) returns (bool)\ndeposit() payable\nallowance(address, address) view returns (uint256)"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\",\"signature\":\"symbol() view returns (string)\"}"
+        },
+        "id": "EHBCE76J1qSEvBq4zjyf2gKIpNbkgLzD"
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "read",
+          "arguments": "{\"address\":\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\",\"signature\":\"decimals() view returns (uint8)\"}"
+        },
+        "id": "Iv6pW6Hn2PxQAc8gkqhhVQW62UTe3QbL"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "EHBCE76J1qSEvBq4zjyf2gKIpNbkgLzD",
+    "content": "\"WETH\""
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "Iv6pW6Hn2PxQAc8gkqhhVQW62UTe3QbL",
+    "content": "18"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {
+          "name": "simulate",
+          "arguments": "{\"calls\":[{\"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\", \"signature\": \"function deposit() payable\", \"value\": \"1000000000000000000\"}, {\"to\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\", \"signature\": \"function withdraw(uint256 wad)\", \"args\": [\"500000000000000000\"]}],\"reads\":[{\"address\": \"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\", \"signature\": \"function balanceOf(address) view returns (uint256)\", \"args\": [\"WALLET\"]}]}"
+        },
+        "id": "PHGgFqZjIl3MdLC5cocWlQ9wPKfGfzOW"
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "PHGgFqZjIl3MdLC5cocWlQ9wPKfGfzOW",
+    "content": "The test wallet starts with 10 ETH.\nCall 1 (deposit): works.\nCall 2 (withdraw): works.\nWhat changed in the wallet:\n  -0.5 ETH\nAfterwards balanceOf(WALLET) = \"500000000000000000\""
+  }
+]

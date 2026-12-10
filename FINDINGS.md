@@ -153,7 +153,10 @@ background-read filter. Not fixed.
 ## One command, one-line requests, your own node (12-10)
 
 - `node make.mjs "what you want"` builds the app and opens it in a test wallet (`--open <name>` again, `--check` says
-  what is missing). **Not proven end to end with Qwen yet:** the run was killed twice by session restarts.
+  what is missing). Proven end to end with Qwen (12-10): "I want to wrap ETH into WETH and unwrap it" built in 14 min and
+  opened. In its own test it wrapped 0.25 ETH and unwrapped it, one signature each. One run, on Alchemy.
+- **Our fork may hang a reth node.** Two reth v2.5.0 nodes (one archive) stopped answering state reads (balance, code,
+  calls) while our anvil fork read from them. They kept syncing. Not proven to be the fork. Until it is, use Alchemy.
 - The chain is read from your own node (`RPC_URL_1` in `.env`), else Alchemy. Fork, `find`, `simulate` all checked on it.
 - `kit-se2/setup.sh` makes the Scaffold-ETH project in one step. Tested in a clean folder: builds a Qwen page.
 - `--with ask`: the request is one line (`tasks/<name>/ask.md`), no parts listed, no test names. Qwen names its own
