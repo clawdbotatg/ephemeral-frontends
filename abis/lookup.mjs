@@ -100,12 +100,16 @@ export async function find(chainId, name, pub) {
   // which one is in use: events it wrote in the last 5000 blocks, plus events of other contracts that name it
   // (a router or gateway writes none of its own, but every token it moves names it). An old version has neither.
   const tip = await pub.getBlockNumber().catch(() => null);
+  // At most 6 requests at the node at once. 150 matches used to send 600 at once (150 balances, 450 log scans):
+  // that filled every read slot of a reth node and it never answered a state read again until restarted (12-10).
+  let busy = 0; const waiting = [];
+  const gently = async fn => { if (busy >= 6) await new Promise(r => waiting.push(r)); busy++; try { return await fn(); } finally { busy--; waiting.shift()?.(); } };
   const all = await Promise.all(rows.map(async x => {
     let eth = "", events = null;
-    try { const b = await pub.getBalance({ address: x.address }); if (b > 10n ** 16n) eth = `, holds ${(Number(b) / 1e18).toFixed(2)} ETH`; } catch {}
+    try { const b = await gently(() => pub.getBalance({ address: x.address })); if (b > 10n ** 16n) eth = `, holds ${(Number(b) / 1e18).toFixed(2)} ETH`; } catch {}
     if (tip) try {
       const range = { fromBlock: toHex(tip - 5000n), toBlock: toHex(tip) }, t = "0x" + x.address.slice(2).padStart(64, "0");
-      const got = await Promise.all([{ address: x.address }, { topics: [null, t] }, { topics: [null, null, t] }].map(f => pub.request({ method: "eth_getLogs", params: [{ ...range, ...f }] }).then(l => l.length, () => 0)));
+      const got = await Promise.all([{ address: x.address }, { topics: [null, t] }, { topics: [null, null, t] }].map(f => gently(() => pub.request({ method: "eth_getLogs", params: [{ ...range, ...f }] })).then(l => l.length, e => (/max|limit|exceed|too many|more than/i.test(e?.details || e?.message || "") ? 10000 : 0))));
       events = got[0] + got[1] + got[2];
     } catch {}
     return { ...x, eth, events };
@@ -113,7 +117,7 @@ export async function find(chainId, name, pub) {
   all.sort((a, b) => (b.events ?? 0) - (a.events ?? 0));
   const proxies = tip ? await proxiesFor(chainId, all.filter(x => x.events === 0), pub, tip).catch(() => []) : [];
   const out = proxies.map(p => `${p.address}  ${p.name}, a proxy in front of ${p.runs}${p.impl ? ` (${p.impl})` : ""}, IN USE: ${p.events} of ${p.runs}'s events in the last day. THIS is the address to call, with ${p.runs}'s functions${p.sure ? "" : " (not proven: it writes the same events; simulate before you trust it)"}.`);
-  out.push(...all.slice(0, 15).map(x => `${x.address}  ${x.name}${x.events === null ? "" : x.events ? `, IN USE: ${x.events} events in the last day` : ", quiet: no events in the last day"}${x.eth}`));
+  out.push(...all.slice(0, 15).map(x => `${x.address}  ${x.name}${x.events === null ? "" : x.events ? `, IN USE: ${x.events >= 10000 ? "more than 10000" : x.events} events in the last day` : ", quiet: no events in the last day"}${x.eth}`));
   if (rows.length > 15) out.push(`(${rows.length >= 150 ? "150 or more" : rows.length} match: give more of the name to narrow it)`);
   out.push("Anyone can publish a contract under any name, and a protocol keeps old versions around. Several with the same name: the one in use is most likely the current one. Simulate your call on it before you trust it; old versions revert. A line that says it is a proxy in front of a contract is the address people call: the contracts it runs are quiet because nobody calls them directly. All quiet and no proxy line can mean a proxy we could not find, or a contract that only stores things.");
   return out.join("\n");

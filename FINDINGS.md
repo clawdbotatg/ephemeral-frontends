@@ -155,8 +155,11 @@ background-read filter. Not fixed.
 - `node make.mjs "what you want"` builds the app and opens it in a test wallet (`--open <name>` again, `--check` says
   what is missing). Proven end to end with Qwen (12-10): "I want to wrap ETH into WETH and unwrap it" built in 14 min and
   opened. In its own test it wrapped 0.25 ETH and unwrapped it, one signature each. One run, on Alchemy.
-- **Our fork may hang a reth node.** Two reth v2.5.0 nodes (one archive) stopped answering state reads (balance, code,
-  calls) while our anvil fork read from them. They kept syncing. Not proven to be the fork. Until it is, use Alchemy.
+- **`find` hung a reth node (fixed 12-10; a second node showed the same and was not checked).** A common name (`WETH`: 150 matches) sent 600 requests at once: 150
+  balances and 450 log scans over 5000 blocks. On reth v2.5.0 that took all 512 read slots and they never came back:
+  the node kept syncing but answered no balance, code or call until restarted. Seen on the node: 492 stuck threads made
+  in the minute the run started. `find` now sends at most 6 at a time (WETH: 10 s through Alchemy). It also used to call
+  a contract with too many events to return "quiet"; it now says "more than 10000", so WETH9 comes out on top.
 - The chain is read from your own node (`RPC_URL_1` in `.env`), else Alchemy. Fork, `find`, `simulate` all checked on it.
 - `kit-se2/setup.sh` makes the Scaffold-ETH project in one step. Tested in a clean folder: builds a Qwen page.
 - `--with ask`: the request is one line (`tasks/<name>/ask.md`), no parts listed, no test names. Qwen names its own
